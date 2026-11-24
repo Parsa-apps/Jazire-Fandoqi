@@ -134,7 +134,7 @@ class _DashboardState extends ConsumerState<DashboardTab>
           emoji: '🎪',
           glow: Color(0xFF00BCD4),
           category: _GameCategory.fun,
-          subtitle: '۱۰ بازی جدید + سطح جزیره',
+          subtitle: '۱۲ بازی جدید + سطح جزیره',
         ),
         const _GameTile(
           title: 'حرف اول',
@@ -171,6 +171,15 @@ class _DashboardState extends ConsumerState<DashboardTab>
           glow: Color(0xFF5E35B1),
           category: _GameCategory.brain,
           subtitle: 'چشم تیز کارآگاه',
+        ),
+        const _GameTile(
+          title: 'عدد گم‌شده',
+          gameName: 'عدد گم‌شده',
+          route: '/mini/missing-number',
+          emoji: '❓',
+          glow: Color(0xFF43A047),
+          category: _GameCategory.base,
+          subtitle: 'عدد جاافتاده را پیدا کن',
         ),
         _GameTile(
           title: 'الفبا',
