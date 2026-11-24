@@ -358,7 +358,7 @@ class FandoqiHubs {
       // ── نسخه ۷: شهر بازی‌های تازه ──
       HubActivity(
         title: '🎪 شهر بازی‌های تازه',
-        subtitle: '۱۰ بازی جدید: کلمه‌ساز، شمارش، کارآگاه و سبد دسته‌بندی',
+        subtitle: '۱۲ بازی جدید: کلمه‌ساز، شمارش، کارآگاه، عدد گم‌شده و مادر و بچه',
         emoji: '🎪',
         route: '/games-carnival',
         gameName: 'شهر بازی‌ها',
@@ -379,6 +379,23 @@ class FandoqiHubs {
         route: '/mini/odd-one',
         gameName: 'متفاوت را پیدا کن',
         isFree: true,
+      ),
+      // ── نسخه ۸: بازی‌های تازه ──
+      HubActivity(
+        title: 'عدد گم‌شده',
+        subtitle: 'عدد جاافتادهٔ ردیف را با شمارش پیدا کن',
+        emoji: '❓',
+        route: '/mini/missing-number',
+        gameName: 'عدد گم‌شده',
+        isFree: true,
+      ),
+      HubActivity(
+        title: 'مادر و بچه',
+        subtitle: 'مادر هر نوزاد حیوان را پیدا کن',
+        emoji: '🐣',
+        route: '/mini/mother-baby',
+        gameName: 'مادر و بچه',
+        isFree: false,
       ),
     ],
   );
