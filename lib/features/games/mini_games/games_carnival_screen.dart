@@ -18,11 +18,11 @@ import '../../../shared/widgets/child_touch_target.dart';
 import '../../../shared/widgets/island_kit.dart';
 
 /// ═══════════════════════════════════════════════════════════════
-/// 🎪 شهر بازی‌های تازه — هاب ۱۰ بازی جدید (نسخه ۷.۰.۰)
+/// 🎪 شهر بازی‌های تازه — هاب ۱۲ بازی جدید (نسخهٔ ۸.۰.۰)
 ///
 /// ورودی دنیای بازی‌های نسخه ۷ از نقشهٔ جزیره:
 ///  - نمایشگر «سطح جزیره» و نوار XP کودک
-///  - ۱۰ کارت بازی؛ ۵ بازی رایگان و ۵ بازی نسخهٔ کامل
+///  - ۱۲ کارت بازی؛ ۶ بازی رایگان و ۶ بازی نسخهٔ کامل
 /// خروجی هر کارت روت اختصاصی همان بازی است.
 /// ═══════════════════════════════════════════════════════════════
 class GamesCarnivalScreen extends StatefulWidget {
@@ -126,6 +126,22 @@ class _GamesCarnivalScreenState extends State<GamesCarnivalScreen> {
       emoji: '🧺',
       glow: Color(0xFF00897B),
       route: '/mini/sort-basket',
+    ),
+    // ── نسخه ۸: دو بازی تازه ──
+    _CarnivalGame(
+      title: 'عدد گم‌شده',
+      subtitle: 'عدد جاافتاده را پیدا کن',
+      emoji: '❓',
+      glow: Color(0xFF43A047),
+      route: '/mini/missing-number',
+      isFree: true,
+    ),
+    _CarnivalGame(
+      title: 'مادر و بچه',
+      subtitle: 'مادرِ نوزاد را پیدا کن',
+      emoji: '🐣',
+      glow: Color(0xFFD81B60),
+      route: '/mini/mother-baby',
     ),
   ];
 
