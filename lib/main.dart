@@ -79,7 +79,7 @@ import 'features/games/math/compare_crocodile_game.dart';
 import 'features/games/math/clock_hour_game.dart';
 import 'features/games/math/add_subtract_game.dart';
 import 'features/games/alphabet_academy/dictation_game.dart';
-// ── نسخه ۷: شهر بازی‌های تازه (۱۰ بازی جدید) ──
+// ── نسخه ۷: شهر بازی‌های تازه (۱۲ بازی جدید) ──
 import 'features/games/mini_games/games_carnival_screen.dart';
 import 'features/games/mini_games/first_letter_game.dart';
 import 'features/games/mini_games/word_builder_game.dart';
@@ -91,6 +91,9 @@ import 'features/games/mini_games/color_mix_game.dart';
 import 'features/games/mini_games/number_order_game.dart';
 import 'features/games/mini_games/odd_one_out_game.dart';
 import 'features/games/mini_games/sort_basket_game.dart';
+// ── نسخه ۸: دو بازی تازهٔ شهر بازی‌ها ──
+import 'features/games/mini_games/missing_number_game.dart';
+import 'features/games/mini_games/mother_baby_game.dart';
 import 'features/growth/catalog_search_screen.dart';
 import 'features/growth/certificates_screen.dart';
 import 'features/growth/growth_app_shell.dart';
@@ -458,6 +461,16 @@ class _JazirehFandoghiAppState extends State<JazirehFandoghiApp>
         '/mini/sort-basket': (context) => GameAccessGate(
               gameName: 'سبد دسته‌بندی',
               child: const SortBasketGame(),
+            ),
+        // ── نسخه ۸: دو بازی تازهٔ شهر بازی‌ها — «عدد گم‌شده» رایگان
+        // است (مأموریت شمارش) و «مادر و بچه» با نسخهٔ کامل باز می‌شود.
+        '/mini/missing-number': (context) => GameAccessGate(
+              gameName: 'عدد گم‌شده',
+              child: const MissingNumberGame(),
+            ),
+        '/mini/mother-baby': (context) => GameAccessGate(
+              gameName: 'مادر و بچه',
+              child: const MotherBabyGame(),
             ),
         '/sound_match': (context) => GameAccessGate(
               gameName: 'صدا',
