@@ -67,7 +67,7 @@ class AchievementSystem {
     // ── بازی‌ها ──
     const Achievement(id: 'game_explorer', title: 'کاوشگر بازی‌ها', description: '۵ بازی مختلف رو امتحان کردی', emoji: '🎮', target: 5, type: 'games', category: 'بازی'),
     const Achievement(id: 'game_master', title: 'استاد بازی‌ها', description: '۱۰ بازی مختلف', emoji: '🕹️', target: 10, type: 'games', category: 'بازی'),
-    const Achievement(id: 'game_legend', title: 'افسانه بازی', description: '۱۶ بازی — همه را امتحان کردی!', emoji: '🏆', target: 16, type: 'games', category: 'بازی'),
+    const Achievement(id: 'game_legend', title: 'افسانه بازی', description: '۱۸ بازی — همه را امتحان کردی!', emoji: '🏆', target: 18, type: 'games', category: 'بازی'),
     // ── آموزشی تخصصی ──
     const Achievement(id: 'alphabet_master', title: 'استاد الفبا', description: 'الفبا را تمرین کردی', emoji: '🔤', target: 1, type: 'alphabet', category: 'آموزش'),
     const Achievement(id: 'alphabet_10', title: 'خوشنویس', description: '۱۰ حرف را نوشتی', emoji: '✍️', target: 10, type: 'alphabet', category: 'آموزش'),
