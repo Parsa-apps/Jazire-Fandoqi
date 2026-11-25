@@ -1,2 +1,67 @@
-  static const String hiveKey = 'growth_v62';
-  static const String appVersion = '8.1.0';
+# Flutter/Dart
+.dart_tool/
+.flutter-plugins
+.flutter-plugins-dependencies
+.packages
+.pub-cache/
+build/
+coverage/
+**/doc/api/
+
+# Generated Android local configuration
+android/local.properties
+android/.gradle/
+android/**/build/
+
+# 🔐 Release signing material must NEVER be committed.
+# CI restores it from GitHub Secrets (KEYSTORE_B64, KEYSTORE_PASSWORD;
+# alias "fandoghi" is fixed in the workflow). See KEYSTORE_ROTATION_GUIDE.md.
+key.properties
+*.keystore
+*.jks
+
+# IDE
+.idea/
+.vscode/
+*.iml
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Intermediate promo-video build artefacts (frames, scratch audio mix).
+# The finished renders in promo/ ARE committed — see tools/promo_video/README.md.
+.tmp_build/
+.tmp_preview/
+.venv/
+.venv_promo/
+
+# Python bytecode
+__pycache__/
+*.pyc
+
+# Island-map theme design scratch.
+# The transparent masters (design/theme_map/parts_cutout/), the approved
+# composition reference and make_transparent.py ARE committed so the shipping
+# assets in assets/theme_map/ can be regenerated. Raw renders and the
+# throwaway measurement overlays are not.
+design/theme_map/parts/
+design/theme_map/full_map_v1.png
+design/theme_map/full_map_v2a.png
+design/theme_map/full_map_v2b.png
+design/theme_map/*_check.png
+design/theme_map/*_grid.png
+design/theme_map/layout_preview.png
+design/theme_map/parts_contact_sheet.png
+
+# Promo video build intermediates (regenerate with promo/aurora/particles.py + build_video_fast.py)
+promo/aurora/fx/
+promo/aurora/clips/
+promo/aurora/tmp/
+
+# فایل‌های خام تولید صدا (بَچ‌های برش‌نخورده) — خروجی نهایی در assets/audio/words است
+.audio_work/
+
+# لاگ‌های موقت تشخیصی CI
+diag-logs/
+qa-gate-log/
