@@ -3,6 +3,7 @@ import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:jazireh_fandoghi/shared/widgets/animated_gold_lock.dart';
+import 'package:jazireh_fandoghi/shared/widgets/kid_motion.dart';
 
 import '../../app/app_colors.dart';
 import '../../app/app_fonts.dart';
@@ -393,7 +394,10 @@ class _StoryIslandMap extends StatelessWidget {
               top: _introHeight + index * _stepHeight,
               left: index.isEven ? 8 : null,
               right: index.isOdd ? 8 : null,
-              child: _StoryPlatform(
+              child: PopEntrance(
+                index: index,
+                dy: 22,
+                child: _StoryPlatform(
                 index: index,
                 story: stories[index],
                 width: platformWidth,
@@ -401,6 +405,7 @@ class _StoryIslandMap extends StatelessWidget {
                 locked: isLocked(stories[index]),
                 completed: GameData.hasCompletedStory(stories[index].id),
                 onTap: () => onStoryTap(stories[index]),
+              ),
               ),
             ),
         ],

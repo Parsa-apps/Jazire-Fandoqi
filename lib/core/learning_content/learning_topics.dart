@@ -1,16 +1,12 @@
 import 'dart:math';
 
 /// ────────────────────────────────────────────────────────────
-/// 📚 فاز ۲۲-۲۸ + بستهٔ محتوایی ۹.۰: آکادمی محتوای آموزشی هسته
+/// 📚 فاز ۲۲-۲۸: آکادمی محتوای آموزشی هسته
 ///
 /// یک مرجع داده مرکزی برای همه آکادمی‌ها (اعداد، رنگ، شکل،
 /// حیوانات ایران، میوه/بدن، شغل/احساس، مفاهیم). هر کارت =
 /// `LearningCard` و هر بازی = موضوعی از `learningTopics`.
 /// موتور بازی مشترک (`AcademyGame`) با همین داده‌ها کار می‌کند.
-///
-/// دو قانونی که در این فایل شکسته نمی‌شود:
-///  • ریاضی فقط تا ۲۰، بدون ضرب (تست educational_content_integrity).
-///  • عدد هر کارت خودِ رقم فارسی است، نه میوه یا کیک.
 /// ────────────────────────────────────────────────────────────
 class LearningCard {
   final String id;
@@ -80,14 +76,13 @@ const List<LearningCard> _numbersCards = <LearningCard>[
 ];
 
 /// ─────────────── فاز ۲۳ + بستهٔ ۹.۰: ۱۸ رنگ + ترکیب ───────────────
-/// هر ۱۸ رنگ نکته دارد؛ کودک باید بداند آن رنگ را کجا ببیند.
 const List<LearningCard> _colorsCards = <LearningCard>[
   LearningCard(id: 'c1', name: 'قرمز', emoji: '🔴', sound: 'قرمز', fact: 'قرمز رنگ تابلوی ایست و سیبِ رسیده است'),
   LearningCard(id: 'c2', name: 'زرد', emoji: '🟡', sound: 'زرد', fact: 'زرد رنگ خورشید و موزِ رسیده است'),
   LearningCard(id: 'c3', name: 'آبی', emoji: '🔵', sound: 'آبی', fact: 'آبی رنگ آسمانِ صاف و دریا است'),
   LearningCard(id: 'c4', name: 'سبز', emoji: '🟢', sound: 'سبز', fact: 'سبز رنگ برگِ درخت‌ها و چمن است'),
   LearningCard(id: 'c5', name: 'نارنجی', emoji: '🟠', sound: 'نارنجی', fact: 'نارنجی را با قرمز و زرد می‌سازیم'),
-  LearningCard(id: 'c6', name: 'بنفش', emoji: '🟣', sound: 'بنفش', fact: 'بنفش را با قرمز و آبی می‌سازیم'),
+  LearningCard(id: 'c6', name: 'بنفش', emoji: '🟣', sound: 'بنفش', fact: 'بنفش را با قرمز و آسمانی می‌سازیم'),
   LearningCard(id: 'c7', name: 'صورتی', emoji: '🌸', sound: 'صورتی', fact: 'صورتی، قرمزِ خیلی روشن است'),
   LearningCard(id: 'c8', name: 'قهوه‌ای', emoji: '🟤', sound: 'قهوه‌ای', fact: 'قهوه‌ای رنگ تنه‌ی درخت و شکلات است'),
   LearningCard(id: 'c9', name: 'سفید', emoji: '⚪', sound: 'سفید', fact: 'سفید رنگ برف و شیر است'),
@@ -95,7 +90,7 @@ const List<LearningCard> _colorsCards = <LearningCard>[
   LearningCard(id: 'c11', name: 'خاکستری', emoji: '🩶', sound: 'خاکستری', fact: 'خاکستری رنگ ابرِ بارانی و گربه‌ی خاکستری است'),
   LearningCard(id: 'c12', name: 'طلایی', emoji: '🥇', sound: 'طلایی', fact: 'طلایی رنگ مدال و عسل است'),
 
-  // ── افزودهٔ بستهٔ محتوایی ۹.۰: رنگ‌های دنیای واقعی کودک ──
+  // ── افزودهٔ بستهٔ محتوایی ۹.۰: رنگ‌های نزدیک به دنیای واقعی کودک ──
   LearningCard(id: 'c13', name: 'سرمه‌ای', emoji: '🌌', sound: 'سرمه ای', fact: 'رنگ آسمان در میانهٔ شب'),
   LearningCard(id: 'c14', name: 'یاسی', emoji: '🪻', sound: 'یاسی', fact: 'بنفشِ خیلی روشن، مثل گل یاس'),
   LearningCard(id: 'c15', name: 'کِرِم', emoji: '🍦', sound: 'کرم روشن', fact: 'وقتی به سفید کمی زرد اضافه کنی'),
@@ -115,7 +110,6 @@ const Map<String, String> colorMixingRules = <String, String>{
 };
 
 /// ─────────────── فاز ۲۴ + بستهٔ ۹.۰: ۲۰ شکل ───────────────
-/// ترتیب مثل کتاب ریاضی اول است: اول شکل‌های دوبُعدی، بعد حجم‌ها.
 const List<LearningCard> _shapesCards = <LearningCard>[
   LearningCard(id: 's1', name: 'دایره', emoji: '⭕', sound: 'دایره'),
   LearningCard(id: 's2', name: 'مربع', emoji: '⬜', sound: 'مربع', fact: 'چهار ضلع برابر دارد'),
@@ -128,7 +122,8 @@ const List<LearningCard> _shapesCards = <LearningCard>[
   LearningCard(id: 's9', name: 'هلال', emoji: '🌙', sound: 'هلال'),
   LearningCard(id: 's10', name: 'پنج‌ضلعی', emoji: '⬠', sound: 'پنج ضلعی', fact: 'پنج ضلع دارد؛ تابلو ایست هشت‌ضلعی است'),
 
-  // ── افزودهٔ بستهٔ محتوایی ۹.۰: چندضلعی‌ها و حجم‌ها ──
+  // ── افزودهٔ بستهٔ محتوایی ۹.۰: شکل‌های هندسی و سه‌بُعدی ──
+  // ترتیب آموزش مثل کتاب ریاضی اول است: اول شکل‌های دوبُعدی، بعد حجم‌ها.
   LearningCard(id: 's11', name: 'شش‌ضلعی', emoji: '⬡', sound: 'شش ضلعی', fact: 'خانه‌ی زنبور عسل شش‌ضلعی است'),
   LearningCard(id: 's12', name: 'هشت‌ضلعی', emoji: '🛑', sound: 'هشت ضلعی', fact: 'تابلوی ایست، هشت ضلع دارد'),
   LearningCard(id: 's13', name: 'ذوزنقه', emoji: '⏢', sound: 'ذوزنقه', fact: 'دو ضلع آن با هم برابر نیست'),
@@ -136,15 +131,14 @@ const List<LearningCard> _shapesCards = <LearningCard>[
   LearningCard(id: 's15', name: 'مکعب', emoji: '🧊', sound: 'مکعب', fact: 'مثل قوطی کبریت، شش وجهِ مربعی دارد'),
   LearningCard(id: 's16', name: 'کره', emoji: '⚽', sound: 'کره', fact: 'مثل توپ، از همه طرف گرد است'),
   LearningCard(id: 's17', name: 'استوانه', emoji: '🥫', sound: 'استوانه', fact: 'مثل قوطی کنسرو، دو سرِ گرد دارد'),
-  LearningCard(id: 's18', name: 'مخروط', emoji: '🍦', sound: 'مخروط', fact: 'نوکِ تیز دارد و پایه‌اش گرد است'),
+  LearningCard(id: 's18', name: 'مخروط', emoji: '🍦', sound: 'مخروط', fact: 'قله‌ی مخروطی، مثل کلاه جادوگری'),
+
+  // ── سه‌بُعدی‌ها در دنیای واقعی: ابزار مشاهدۀ حجم ──
   LearningCard(id: 's19', name: 'زاویه‌ی راست', emoji: '📐', sound: 'زاویه راست', fact: 'مثل گوشه‌ی کتاب و در'),
   LearningCard(id: 's20', name: 'ستاره‌ی هشت‌پر', emoji: '✴️', sound: 'ستاره هشت پر', fact: 'در کاشی‌کاری‌های ایرانی زیاد هست'),
 ];
 
-/// ─────────────── فاز ۲۵ + بستهٔ ۹.۰: ۵۰ حیوان ───────────────
-/// حیوان‌های تازه ایرانی‌اند و زیستگاه دارند (گاندو، ببر مازندرانی، قو،
-/// شغال، جغد، سگ گله، دلفین…). دسته‌بندی دانشنامه در فایل
-/// `animal_encyclopedia_screen.dart` هم به‌روز شده است.
+/// ─────────────── فاز ۲۵ + بستهٔ ۹.۰: ۵۰ حیوان (بومی و آشنا) ───────────────
 const List<LearningCard> _animalsCards = <LearningCard>[
   LearningCard(id: 'a1', name: 'یوزپلنگ', emoji: '🐆', sound: 'یوزپلنگ ایرانی', fact: 'سریع‌ترین جانور دنیا'),
   LearningCard(id: 'a2', name: 'خرس قهوه‌ای', emoji: '🐻', sound: 'خرس قهوه‌ای', fact: 'زمستان را می‌خوابد'),
@@ -177,7 +171,8 @@ const List<LearningCard> _animalsCards = <LearningCard>[
   LearningCard(id: 'a29', name: 'لاک‌پشت', emoji: '🐢', sound: 'لاک پشت', fact: 'خیلی عمر می‌کند'),
   LearningCard(id: 'a30', name: 'ماهی', emoji: '🐟', sound: 'ماهی', fact: 'در آب زندگی می‌کند'),
 
-  // ── افزودهٔ بستهٔ محتوایی ۹.۰: ۲۰ جانور دیگر ──
+  // ── افزودهٔ بستهٔ محتوایی ۹.۰: ۱۸ جانور دیگر ──
+  // شامل جانوران بومی ایران، آبزیان، پرندگان و حشره‌ها.
   LearningCard(id: 'a31', name: 'گاندو', emoji: '🐊', sound: 'گاندو', fact: 'تمساحِ رودخانه‌های جنوب ایران'),
   LearningCard(id: 'a32', name: 'گراز', emoji: '🐗', sound: 'گراز', fact: 'در جنگل‌های شمال زندگی می‌کند'),
   LearningCard(id: 'a33', name: 'قو', emoji: '🦢', sound: 'قو', fact: 'پَرهای سفید و گردنِ بلند دارد'),
@@ -276,7 +271,7 @@ const List<LearningCard> _jobsCards = <LearningCard>[
   LearningCard(id: 'j19', name: 'کتابدار', emoji: '📚', sound: 'کتابدار'),
   LearningCard(id: 'j20', name: 'گل‌فروش', emoji: '💐', sound: 'گل فروش'),
 
-  // ── افزودهٔ بستهٔ محتوایی ۹.۰: ۱۵ شغل دیگر ──
+  // ── افزودهٔ بستهٔ محتوایی ۹.۰: ۱۴ شغل دیگر ──
   LearningCard(id: 'j21', name: 'دامپزشک', emoji: '🐾', sound: 'دام پزشک', fact: 'حیوان‌های بیمار را خوب می‌کند'),
   LearningCard(id: 'j22', name: 'آرایشگر', emoji: '💇', sound: 'آرایشگر', fact: 'موها را می‌بُرد و مرتب می‌کند'),
   LearningCard(id: 'j23', name: 'خیاط', emoji: '🧵', sound: 'خیاط', fact: 'با سوزن و نخ لباس می‌دوزد'),
@@ -285,7 +280,6 @@ const List<LearningCard> _jobsCards = <LearningCard>[
   LearningCard(id: 'j26', name: 'نجار', emoji: '🪚', sound: 'نجار', fact: 'با چوب میز و صندلی می‌سازد'),
   LearningCard(id: 'j27', name: 'پستچی', emoji: '📬', sound: 'پستچی', fact: 'نامه و بسته را به خانه‌ها می‌رساند'),
   LearningCard(id: 'j28', name: 'وکیل', emoji: '⚖️', sound: 'وکیل', fact: 'از حقِ مردم دفاع می‌کند'),
-  LearningCard(id: 'j29', name: 'کشاورز برنج', emoji: '🌾', sound: 'شالیزار', fact: 'در شمال ایران برنج می‌کارد'),
   LearningCard(id: 'j30', name: 'زنبوردار', emoji: '🍯', sound: 'زنبوردار', fact: 'از زنبورها مراقبت می‌کند و عسل می‌گیرد'),
   LearningCard(id: 'j31', name: 'مربی مهدکودک', emoji: '🧸', sound: 'مربی مهدکودک', fact: 'با بازی به بچه‌ها یاد می‌دهد'),
   LearningCard(id: 'j32', name: 'لوله‌کش', emoji: '🚰', sound: 'لوله کش', fact: 'آبِ خانه را درست می‌کند'),
@@ -294,8 +288,6 @@ const List<LearningCard> _jobsCards = <LearningCard>[
   LearningCard(id: 'j35', name: 'شیرینی‌پز', emoji: '🧁', sound: 'شیرینی پز', fact: 'کیک و دسر می‌پزد'),
 ];
 
-/// نام‌گذاری احساس، اولین مهارت هوش هیجانی است؛ ۸ احساس تازه_add
-/// در هاب SEL هم با همین نام‌ها comes forward شده است.
 const List<LearningCard> _emotionsCards = <LearningCard>[
   LearningCard(id: 'e1', name: 'شادی', emoji: '😄', sound: 'شادی'),
   LearningCard(id: 'e2', name: 'ناراحتی', emoji: '😢', sound: 'ناراحتی'),
@@ -306,10 +298,10 @@ const List<LearningCard> _emotionsCards = <LearningCard>[
   LearningCard(id: 'e7', name: 'عشق', emoji: '🥰', sound: 'عشق'),
   LearningCard(id: 'e8', name: 'آرامش', emoji: '😌', sound: 'آرامش'),
 
-  // ── افزودهٔ بستهٔ محتوایی ۹.۰ ──
+  // ── افزودهٔ بستهٔ محتوایی ۹.۰: نام‌گذاری احساسات (کار تربیتی مهم) ──
   LearningCard(id: 'e9', name: 'خجالت', emoji: '😳', sound: 'خجالت', fact: 'وقتی همه نگاهمان می‌کنند صورتمان گرم می‌شود'),
   LearningCard(id: 'e10', name: 'نگرانی', emoji: '😰', sound: 'نگرانی', fact: 'یک نفس عمیق، نگرانی را کوچک می‌کند'),
-  LearningCard(id: 'e11', name: 'هیجان', emoji: '🤩', sound: 'هیجان', fact: 'وقتی هیجان داریم دلمان پروانه پر می‌کند'),
+  LearningCard(id: 'e11', name: 'هیجان', emoji: '🤩', sound: 'هیجان', fact: 'بدن توی هیجان، پروانه پر می‌کند'),
   LearningCard(id: 'e12', name: 'دلتنگی', emoji: '😔', sound: 'دلتنگی', fact: 'وقتی کسی نیست، دلمان برایش تنگ می‌شود؛ بگو تا بغلت کند'),
   LearningCard(id: 'e13', name: 'قدردانی', emoji: '🥹', sound: 'قدردانی', fact: 'وقتی کسی کمکمان می‌کند، تشکر می‌کنیم'),
   LearningCard(id: 'e14', name: 'اشتیاق', emoji: '🤗', sound: 'اشتیاق', fact: 'وقتی چیزی را خیلی دوست داریم، مشتاق می‌شویم'),
@@ -318,8 +310,6 @@ const List<LearningCard> _emotionsCards = <LearningCard>[
 ];
 
 /// ─────────────── فاز ۲۸ + بستهٔ ۹.۰: مفاهیم اولیه (۳۶) ───────────────
-/// ۲۰ مفهومِ تازه از همان سرفصل‌های ریاضی و علوم اول دبستان:
-/// جهت، زمان، دما، سرعت، مقدار و مقایسه.
 const List<LearningCard> _conceptsCards = <LearningCard>[
   LearningCard(id: 'k1', name: 'بزرگ', emoji: '🐘', sound: 'بزرگ'),
   LearningCard(id: 'k2', name: 'کوچک', emoji: '🐜', sound: 'کوچک'),
@@ -338,35 +328,27 @@ const List<LearningCard> _conceptsCards = <LearningCard>[
   LearningCard(id: 'k15', name: 'ظهر', emoji: '🌇', sound: 'ظهر'),
   LearningCard(id: 'k16', name: 'عصر', emoji: '🌆', sound: 'عصر'),
 
-  // ── جهت ──
+  // ── افزودهٔ بستهٔ محتوایی ۹.۰: زمان، جهت و اندازه ──
+  // این ۱۵ مفهوم دقیقاً همان چیزی است که در کتاب ریاضی و علوم اول دبستان
+  // به‌عنوان «الگو، جهت، زمان، مقایسه» می‌آید.
   LearningCard(id: 'k17', name: 'چپ', emoji: '⬅️', sound: 'چپ', fact: 'سمتِ چپ بدن؛ بعضی‌ها با همین دست می‌نویسند'),
   LearningCard(id: 'k18', name: 'راست', emoji: '➡️', sound: 'راست', fact: 'بیشتر آدم‌ها با دست راست می‌نویسند'),
   LearningCard(id: 'k19', name: 'بالا', emoji: '⬆️', sound: 'بالا', fact: 'جایی که ابرها هستند'),
   LearningCard(id: 'k20', name: 'پایین', emoji: '⬇️', sound: 'پایین', fact: 'جایی که ریشه‌ها هستند'),
   LearningCard(id: 'k21', name: 'جلو', emoji: '🔜', sound: 'جلو', fact: 'سمتی که به آن نگاه می‌کنیم'),
   LearningCard(id: 'k22', name: 'عقب', emoji: '🔙', sound: 'عقب', fact: 'سمتی که پشت سر ماست'),
-
-  // ── زمان ──
   LearningCard(id: 'k23', name: 'دیروز', emoji: '⏪', sound: 'دیروز', fact: 'روزِ قبل از امروز'),
   LearningCard(id: 'k24', name: 'امروز', emoji: '📅', sound: 'امروز', fact: 'همین روزی که در آن هستیم'),
   LearningCard(id: 'k25', name: 'فردا', emoji: '⏩', sound: 'فردا', fact: 'روزِ بعد از امروز'),
-
-  // ── دما ──
   LearningCard(id: 'k26', name: 'سرد', emoji: '🧊', sound: 'سرد', fact: 'مثل برف و آب یخ'),
   LearningCard(id: 'k27', name: 'گرم', emoji: '🔥', sound: 'گرم', fact: 'مثل چای و آفتاب'),
   LearningCard(id: 'k28', name: 'خنک', emoji: '🍃', sound: 'خنک', fact: 'نسیمِ بهار، خنک است'),
-
-  // ── سرعت ──
   LearningCard(id: 'k29', name: 'تند', emoji: '🐆', sound: 'تند', fact: 'مثل دویدنِ یوزپلنگ'),
   LearningCard(id: 'k30', name: 'آهسته', emoji: '🐢', sound: 'آهسته', fact: 'مثل راه رفتنِ لاک‌پشت'),
-
-  // ── وزن و مقدار ──
   LearningCard(id: 'k31', name: 'سنگین', emoji: '🪨', sound: 'سنگین', fact: 'سخت بلند می‌شود'),
   LearningCard(id: 'k32', name: 'سبک', emoji: '🪶', sound: 'سبک', fact: 'باد آن را آسان می‌برد'),
   LearningCard(id: 'k33', name: 'پُر', emoji: '🥤', sound: 'پر', fact: 'دیگر جایی ندارد'),
   LearningCard(id: 'k34', name: 'خالی', emoji: '🫙', sound: 'خالی', fact: 'چیزی داخلش نیست'),
-
-  // ── اندازه ──
   LearningCard(id: 'k35', name: 'بلند', emoji: '🦒', sound: 'بلند', fact: 'مثل گردنِ زرافه'),
   LearningCard(id: 'k36', name: 'کوتاه', emoji: '🐇', sound: 'کوتاه', fact: 'مثل دمِ خرگوش'),
 ];

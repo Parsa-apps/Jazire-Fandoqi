@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-
 /// ═══════════════════════════════════════════════════════
 /// 🎶 POEMS DATA — شعرهای کودکانه و ریتمیک جزیره فندقی
 ///
@@ -15,6 +14,7 @@ import 'package:flutter/material.dart';
 /// دسترسی: قانون «نیمهٔ رایگان، نیمهٔ کامل» — ۱۲ شعرِ نخست رایگان،
 ///   ۱۲ شعرِ دوم با نسخهٔ کامل (`ContentAccessPolicy.isPoemFree`).
 /// ═══════════════════════════════════════════════════════
+
 
 class Poem {
   final String id;

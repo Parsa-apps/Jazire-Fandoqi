@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:jazireh_fandoghi/shared/widgets/animated_gold_lock.dart';
+import 'package:jazireh_fandoghi/shared/widgets/kid_motion.dart';
 
 import '../../app/app_colors.dart';
 import '../../app/app_fonts.dart';
@@ -226,7 +227,11 @@ class _GameAccessGateState extends State<GameAccessGate>
               child: Column(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  const AnimatedGoldLock(size: 128),
+                  PopEntrance(
+                    index: 0,
+                    dy: 18,
+                    child: const AnimatedGoldLock(size: 128),
+                  ),
                   const SizedBox(height: 22),
                   Text(
                     '«${widget.gameName}»',

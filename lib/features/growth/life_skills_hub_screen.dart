@@ -127,7 +127,7 @@ class _LifeSkillsHubScreenState extends State<LifeSkillsHubScreen> {
               Padding(
                 padding: const EdgeInsets.symmetric(horizontal: 20),
                 child: Text(
-                  '۱۰ دنیای روزمره برای کودک ایرانی — ${PersianDigits.toFa(ContentAccessPolicy.freeLifeSkillCount)} دنیا رایگان و بقیه با نسخهٔ کامل — آفلاین و بدون تبلیغ',
+                  '${PersianDigits.toFa(LifeSkillsData.topics.length)} دنیای روزمره برای کودک ایرانی — ${PersianDigits.toFa(ContentAccessPolicy.freeLifeSkillCount)} دنیا رایگان و بقیه با نسخهٔ کامل — آفلاین و بدون تبلیغ',
                   textAlign: TextAlign.center,
                   style: AppFonts.vazirmatn(color: Colors.white70, fontSize: 12, fontWeight: FontWeight.w700),
                 ),

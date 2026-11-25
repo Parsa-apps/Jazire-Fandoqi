@@ -10,9 +10,9 @@ void main() {
 
   test('the complete premium achievement catalogue has unique ids', () {
     final ids = AchievementSystem.allAchievements.map((a) => a.id).toSet();
-    // نسخه ۷: ۵۲ + ۱۴ مدال جدید (XP، منطق، شمارش، واژه، شکل، رنگ) = ۶۶
-    expect(AchievementSystem.allAchievements.length, 66);
-    expect(ids.length, 66, reason: 'idها نباید تکراری باشند');
+    // نسخه ۷: ۵۲ + ۱۴ مدال جدید = ۶۶؛ بستهٔ محتوایی ۹.۰: +۲ (قصهٔ ۲۴ و حیوان ۵۰) = ۶۸
+    expect(AchievementSystem.allAchievements.length, 68);
+    expect(ids.length, 68, reason: 'idها نباید تکراری باشند');
   });
 
   test('cartoon achievements unlock after watching cartoons', () {

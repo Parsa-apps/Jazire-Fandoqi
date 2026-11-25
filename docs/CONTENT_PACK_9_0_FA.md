@@ -1,80 +1,86 @@
-# 📦 بستهٔ محتوایی ۹.۰ — فهرست فایل‌ها و قراردادها
+# 📦 بستهٔ محتوایی ۹.۰ — فهرست و قراردادها
 
-> این فایل را بخوانید اگر می‌خواهید بعداً محتوای تازه اضافه کنید. قوانین
-> پایین همان چیزی است که تست‌ها می‌پایند؛ نشستن روی آن‌ها یعنی شکست CI.
+> فایل مرجع برای کسی که بعداً محتوا اضافه می‌کند: چه فایلی، چه قالبی، چه
+> قفلی. (خلاصهٔ عددی در `docs/CONTENT_GAP_AUDIT_9_0_FA.md` و
+> `RELEASE_NOTES.md` است.)
 
-## ۱) هر مجموعه کجا زندگی می‌کند؟
+## ۱) نقشهٔ فایل‌ها
 
-| مجموعه | فایل | تابعِ دسترسی |
+| مجموعه | فایل | شناسهٔ مجموعه برای قفل |
 |---|---|---|
-| قصهٔ تعاملی | `lib/core/learning_content/children_stories_data.dart` | `ContentAccessPolicy.isStoryFree(id)` |
-| خواندنیِ کلاس اول | `lib/core/literacy/decodable_stories.dart` | همان `isStoryFree` (پیشوند `decodable-`) |
+| قصهٔ مصور/تعاملی | `lib/core/learning_content/children_stories_data.dart` | `ContentAccessPolicy.isStoryFree(id)` |
+| خواندنیِ کلاس اول | `lib/core/literacy/decodable_stories.dart` | همان `isStoryFree` (با پیشوند `decodable-`) |
 | شعر | `lib/core/learning_content/poems_data.dart` | `isPoemFree(id)` |
 | لالایی | `lib/core/learning_content/lullabies_data.dart` | `isLullabyFree(id)` |
-| قرآن کودک | `lib/core/learning_content/quran_data.dart` | `isSurahFree(id)` — عمداً همیشه true |
+| قرآن کودک | `lib/core/learning_content/quran_data.dart` | `isSurahFree(id)` — همیشه true |
 | مهارت زندگی | `lib/core/growth/life_skills_data.dart` | `isLifeSkillFree(id)` |
-| کارت آموزشی | `lib/core/learning_content/learning_topics.dart` | `isTopicCardFree(topic, cardId)` |
+| کارت آموزشی (۹ دنیا) | `lib/core/learning_content/learning_topics.dart` | `isTopicCardFree(topic, cardId)` |
 | احساسات (هاب SEL) | `lib/features/sel/sel_hub_screen.dart` | `isFreeHalfItem(id, …)` |
-| شمارش برای صفحهٔ خرید | `lib/core/content_inventory.dart` | — |
+| شمارش محتوا برای فروش | `lib/core/content_inventory.dart` | — |
 
-## ۲) دو مدل «نصف/نصف»
+## ۲) قانون نصف/نصف، یک‌بار برای همیشه
 
-1. **ثابتِ دستی** در `ContentAccessPolicy`: `freeStoryCount`،
-   `freePoemCount`، `freeLullabyCount`، `freeCartoonCount`،
-   `freeLifeSkillCount`، `freeAlphabetBundleCount`.
-   هرکدام باید **دقیقاً** `length ~/ 2` باشد؛
-   `test/core/half_free_rule_test.dart` عدد را از خودِ داده حساب می‌کند، پس
+`ContentAccessPolicy` دو مدل دارد:
+
+1. **ثابتِ دستی** (`freeStoryCount`, `freePoemCount`, `freeLullabyCount`,
+   `freeCartoonCount`, `freeLifeSkillCount`, `freeAlphabetBundleCount`, …)
+   که باید **دقیقاً** `length ~/ 2` باشد. تست
+   `test/core/half_free_rule_test.dart` همین را از خودِ داده حساب می‌کند؛
    اگر فهرست را بلند کنید و ثابت را فراموش کنید، تست قرمز می‌شود.
-2. **قاعدهٔ خودکار** `isFreeHalfItem(id, orderedIds)` — طول فهرست را می‌خواند
-   و به هیچ ثابتی نیاز ندارد (کارت‌های آموزشی، احساسات، خواندنی‌ها).
+2. **قاعدهٔ خودکار** `isFreeHalfItem(id, orderedIds)` که نیمه را از طولِ
+   فهرست می‌گیرد (کارت‌های آموزشی، احساسات، خواندنی‌ها). اینجا افزودنِ
+   محتوا به هیچ ثابتی نیاز ندارد.
 
-**ترتیب = ترتیبِ کتاب، نه ترتیبِ نمایش.** پس:
-- آیتم تازه را **انتهای** فهرست اضافه کنید تا نیمهٔ رایگان جابه‌جا نشود.
-- فیلتر/جست‌وجو/کاروسل نباید تصمیمِ دسترسی بسازد؛ همیشه با `id` و ترتیب
-  کانونی بسنجید.
-- `id` ناشناخته = قفل (fail-closed). افزوده‌شدن محتوا نباید نشت بسازد.
+**ترتیب، «ترتیب کتاب» است، نه ترتیب نمایش.** به همین دلیل:
+- آیتم تازه را **انتهای** فهرست اضافه کنید (نیمهٔ رایگان جابه‌جا نشود).
+- جست‌وجو/فیلتر/کاروسل نباید تصمیمِ دسترسی بگیرد؛ همیشه `id` را با
+  ترتیبِ کانونی بسنجید.
+- `id` ناشناخته = قفل (fail-closed).
 
-## ۳) قواعد محتوایی (قفلِ معلمِ کلاس اول)
+## ۳) قواعد محتوایی (همان «قفل معلم کلاس اول»)
 
-- اعداد ۱ تا ۲۰: فقط رقمِ فارسیِ همان عدد، نه میوه و نه کیک.
-- ریاضی: جمع و تفریق تا ۲۰؛ **هیچ ضرب**؛ هیچ عددِ بالای ۲۰؛ ارزش مکانی به
-  زبانیِ کتاب («ده و سه»، «دو بسته ده‌تایی»).
-- حیوان‌ها: واقعیت علمی لازم است (پلنگ ≠ ببر، گربه «میو» می‌گوید، قورباغه
-  دوزیست است، عنکبوت بندپا). دستهٔ دانشنامه را با هر حیوانِ تازه به‌روز کنید.
-- خواندنیِ کلاس اول: فقط نشانه‌هایی که **تا همان درس** تدریس شده، هر صفحه
-  ≤ ۵ واژه، کلِ خواندنی < ۱۲ واژه.
-- شعر/قصه/لالایی: متن اورجینال (نه بازنویسی اثر دارای حق نشرِ دیگران).
-- هر سؤال چهارگزینه‌ای: ۴ گزینهٔ یکتا، یک پاسخ درست، یک نکته، یک واژه.
-- رقم در همهٔ متن‌های نمایشی: فارسی (`PersianDigits.toFa`).
+تست `test/core/educational_content_integrity_test.dart` +
+`test/core/content_drop_v9_test.dart` این‌ها را می‌پاید:
 
-## ۴) صوت: سه الگو، نباید قاطی شود
+- اعداد ۱ تا ۲۰ فقط **خودِ رقم فارسی** را نشان می‌دهند (نه سیب و کیک).
+- ریاضی: جمع و تفریق تا ۲۰، **هیچ ضرب**، هیچ عدد بالای ۲۰؛ ارزش مکانی
+  به سبک کتاب («ده و سه»).
+- حیوان‌ها: واقعیت باید درست باشد؛ پلنگ ≠ ببر، گربه «میو» می‌گوید، و دستهٔ
+  زیست‌شناختی (پستاندار/پرنده/خزنده/آبزی/دوزیست/بندپا) اشتباه نباشد.
+- خواندنیِ کلاس اول: فقط نشانه‌هایی که تا آن درس تدریس شده، هر صفحه ≤ ۵
+  واژه، کل متن < ۱۲ واژه (`tools/check_decodable.py`).
+- شعر/قصه/لالایی: متن اورجینال (بازنویسی اثر دارای حق نشر نه)، بدون
+  نویسهٔ لاتین/چینی جاافتاده (`tools/check_content_packs.py`).
+- هر سؤال چهارگزینه‌ای: ۴ گزینهٔ یکتا، یک پاسخ درست، نکته و واژه.
+- رقم نمایشی همه‌جا فارسی (`PersianDigits.toFa`).
+
+## ۴) صوت: سه الگو، یک رفتار
 
 | الگو | کجا | اگر فایل نبود |
 |---|---|---|
 | فایل + fallback TTS | قصه (`StoryAudioService`)، شعر | متن با TTS فارسی خوانده می‌شود |
-| فقط فایل | لالایی (پلیر فایل‌محور) | پخش بی‌صدامی‌ماند → **اول فایل، بعد آیتم تازه** |
-| فایل، بدون TTS عامدانه | قرآن کودک | دکمهٔ صدا «به‌زودی»؛ تلفظِ خودکار عربی مجاز نیست |
+| فقط فایل | لالایی (پلیر فایل‌محور) | پخش بی‌صدا می‌ماند → **قبل از افزودن آیتم، فایل لازم است** |
+| فایل، بدون TTS عامدانه | قرآن کودک | دکمهٔ صدا «به‌زودی» (تلفظ خودکار عربی مجاز نیست) |
 
-قرارداد نام‌گذاری فایل:
-
-```text
+نام‌گذاری فایل‌ها:
+```
 assets/audio/stories/<storyId>_page<n>.mp3
 assets/audio/poems/poem_<poemId>.mp3
 assets/audio/quran/quran_<surahId>.mp3
 assets/audio/lullabies/<lullabyId>.mp3
 ```
 
-## ۵) صفحهٔ خرید: هیچ عددِ دستی‌ای
+## ۵) صفحهٔ خرید هرگز نباید عدد دستی داشته باشد
 
-`ContentInventory.paywallBenefits()` تنها منبعِ متن‌های عدددارِ پی‌وال است.
-مجموعهٔ پولیِ تازه ساختید؟ یک ورودی به همین فهرست اضافه کنید و عددِ
-`store/**` را هم به‌روز کنید؛ `test/core/content_drop_v9_test.dart` اگر متنِ
-خرید با داده نخواند، قرمز می‌شود.
+`ContentInventory.paywallBenefits()` تنها منبع متن‌های عدددارِ پی‌وال است.
+اگر مجموعهٔ تازه‌ای ساختید که پولی است، یک ورودی به همین فهرست اضافه
+کنید و عدد را در فایل‌های بازار (`store/**`) هم به‌روز کنید؛ تست
+`content_drop_v9_test.dart` اگر عددِ متن با داده نخواند، قرمز می‌شود.
 
-## ۶) پیش از commit
+## ۶) چک‌پیش از commit
 
 ```bash
-python3 tools/check_content_packs.py   # نویسۀ بیگانه، شناسۀ تکراری، رشته خالی، عبارت غیر-const
-python3 tools/check_decodable.py       # نشانه‌ها، طول جمله، ترتیب درس
+python3 tools/check_content_packs.py
+python3 tools/check_decodable.py
 flutter analyze && flutter test
 ```

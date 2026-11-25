@@ -16,10 +16,10 @@ import '../../core/monetization.dart';
 import '../../shared/widgets/fandoghi_premium.dart';
 import '../shop/content_lock.dart';
 
-/// ════════════════════════════════════════════════════════════
+/// ═══════════════════════════════════════════════════════════════
 /// 🦁 ANIMAL ENCYCLOPEDIA PREMIUM — پیشنهاد ۲۲
 /// دایرةالمعارف حیوانات (۵۰ حیوان) با زیستگاه، دسته‌بندی درست، نکته و پازل
-/// ════════════════════════════════════════════════════════════
+/// ═══════════════════════════════════════════════════════════════
 class AnimalEncyclopediaScreen extends StatefulWidget {
   const AnimalEncyclopediaScreen({super.key});
 
@@ -39,22 +39,20 @@ class _AnimalEncyclopediaState extends State<AnimalEncyclopediaScreen> {
   bool _hasFullVersion = false;
 
   // دسته‌بندی برای ۵۰ حیوان (۳۰ هسته + ۲۰ افزودهٔ بستهٔ ۹.۰).
-  // این فهرست‌ها باید با `_animalsCards` در `learning_topics.dart` هم‌سان
-  // بمانند. برچسبِ دستهٔ غلط یعنی دانشِ غلط، پس حیوانِ دسته‌بندی‌نشده
-  // به «جانوران» می‌رود و نه به «پستاندار».
+  // فهرست‌ها کامل‌اند تا هیچ حیوانی به‌صورت پیش‌فرض «پستاندار» برچسب نخورد؛
+  // برچسبِ دسته اشتباه، دانش غلط به کودک می‌دهد.
   String _categoryOf(String name) {
     const mammals = {
       'یوزپلنگ', 'خرس قهوه‌ای', 'روباه', 'گرگ', 'پلنگ', 'آهو', 'قوچ', 'بز کوهی',
       'گوزن', 'خرگوش', 'جوجه‌تیغی', 'سنجاب', 'موش', 'گربه', 'سگ', 'اسب', 'الاغ',
       'شتر', 'گاو', 'گوسفند', 'گراز', 'شیر', 'ببر مازندرانی', 'شغال', 'سگ گله',
-      'دلفین',
     };
     const birds = {
       'مرغ', 'خروس', 'اردک', 'غاز', 'کبوتر', 'گنجشک', 'عقاب', 'شاهین', 'قو',
       'جغد',
     };
-    const reptile = {'لاک‌پشت', 'مار', 'مارمولک', 'گاندو', 'لاک‌پشت دریایی'};
-    const sea = {'ماهی', 'ماهی قرمز', 'خرچنگ'};
+    const reptile = {'لاک‌پشت', 'مار', 'مارمولک', 'گاندو'};
+    const sea = {'ماهی', 'ماهی قرمز', 'لاک‌پشت دریایی', 'دلفین', 'خرچنگ'};
     const amphibian = {'قورباغه'};
     const arthropod = {'زنبور عسل', 'پروانه', 'کفشدوزک', 'مورچه', 'عنکبوت'};
     if (mammals.contains(name)) return 'پستاندار';
@@ -63,7 +61,7 @@ class _AnimalEncyclopediaState extends State<AnimalEncyclopediaScreen> {
     if (sea.contains(name)) return 'آبزی';
     if (amphibian.contains(name)) return 'دوزیست';
     if (arthropod.contains(name)) return 'بندپا';
-    return 'جانوران';
+    return 'پستاندار';
   }
 
   String _habitatOf(String name) {
@@ -83,6 +81,7 @@ class _AnimalEncyclopediaState extends State<AnimalEncyclopediaScreen> {
       'قو': 'تالاب‌ها و برکه‌ها',
       'شغال': 'بیابان و دشت',
       'سگ گله': 'دامنه‌های چراگاه',
+
       'ببر مازندرانی': 'جنگل‌های خزرن — امروزه در ایران نیست',
       'جغد': 'جنگل و باغ',
       'قورباغه': 'کنار برکه و جوی',
@@ -97,7 +96,6 @@ class _AnimalEncyclopediaState extends State<AnimalEncyclopediaScreen> {
       'مورچه': 'لای خاک و سنگ',
       'عنکبوت': 'گوشه‌ی دیوار و لای شاخه',
       'سنجاب': 'جنگل‌های شمال',
-      'ماهی قرمز': 'تنگ و رودخانه',
     };
     return map[name] ?? 'سراسر ایران';
   }

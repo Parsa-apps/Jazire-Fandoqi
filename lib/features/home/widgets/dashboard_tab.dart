@@ -16,6 +16,7 @@ import '../../../core/monetization.dart';
 import '../../growth/widgets/growth_home_strip.dart';
 import '../../growth/widgets/session_recap_sheet.dart';
 import '../../../presentation/providers/game_state_provider.dart';
+import '../../../shared/widgets/kid_motion.dart';
 import '../../../shared/widgets/premium_daily_missions.dart';
 import '../../../shared/widgets/premium_streak_calendar.dart';
 import '../../../shared/widgets/premium/particle_celebration.dart';
@@ -450,19 +451,32 @@ class _DashboardState extends ConsumerState<DashboardTab>
                             constraints: const BoxConstraints(maxWidth: 580),
                             child: Column(
                               children: [
-                                _buildHeading(),
+                                PopEntrance(index: 0, child: _buildHeading()),
                                 const SizedBox(height: 12),
-                                const GrowthHomeStrip(),
+                                PopEntrance(
+                                  index: 1,
+                                  child: const GrowthHomeStrip(),
+                                ),
                                 const SizedBox(height: 16),
                                 _sectionTitle('دسته‌بندی بازی‌ها'),
                                 const SizedBox(height: 8),
-                                _buildCategoryPills(),
+                                PopEntrance(
+                                  index: 2,
+                                  child: _buildCategoryPills(),
+                                ),
                                 const SizedBox(height: 14),
-                                _buildPlatformsGrid(constraints),
+                                PopEntrance(
+                                  index: 3,
+                                  dy: 34,
+                                  child: _buildPlatformsGrid(constraints),
+                                ),
                                 const SizedBox(height: 20),
                                 _sectionTitle('بازی‌های سریع'),
                                 const SizedBox(height: 8),
-                                _buildQuickGamesRow(),
+                                PopEntrance(
+                                  index: 4,
+                                  child: _buildQuickGamesRow(),
+                                ),
                                 const SizedBox(height: 16),
                                 // 🔥 پریمیوم استریک تقویم شمسی + قلب یخی (پیشنهاد ۳۳)
                                 PremiumStreakCalendar(

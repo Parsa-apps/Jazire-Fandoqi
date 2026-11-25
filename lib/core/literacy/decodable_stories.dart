@@ -235,6 +235,26 @@ const _toG = {
   'آ', 'ا', 'ب', 'د', 'م', 'س', 'و', 'ت', 'ر', 'ن', 'ی', 'ز', 'ش', 'ک', 'پ', 'گ',
 };
 
+// ── افزودهٔ بستهٔ محتوایی ۹.۰: نشانه‌های نیمهٔ دوم کتاب اول ──
+// هر مجموعه فقط نشانه‌هایی را دارد که تا آن درس مهر شده‌اند؛ ترتیب درس‌ها
+// در `g1-5-*` و `g1-6-*` با کتاب فارسی اول دبستان یکی است.
+const _toFa = {
+  'آ', 'ا', 'ب', 'د', 'م', 'س', 'و', 'ت', 'ر', 'ن', 'ی', 'ز', 'ش', 'ک', 'پ', 'گ',
+  'ف',
+};
+const _toKh = {
+  'آ', 'ا', 'ب', 'د', 'م', 'س', 'و', 'ت', 'ر', 'ن', 'ی', 'ز', 'ش', 'ک', 'پ', 'گ',
+  'ف', 'خ',
+};
+const _toJ = {
+  'آ', 'ا', 'ب', 'د', 'م', 'س', 'و', 'ت', 'ر', 'ن', 'ی', 'ز', 'ش', 'ک', 'پ', 'گ',
+  'ف', 'خ', 'ق', 'ل', 'ه', 'ج',
+};
+const _toC = {
+  'آ', 'ا', 'ب', 'د', 'م', 'س', 'و', 'ت', 'ر', 'ن', 'ی', 'ز', 'ش', 'ک', 'پ', 'گ',
+  'ف', 'خ', 'ق', 'ل', 'ه', 'ج', 'چ',
+};
+
 const List<DecodableStory> _stories = [
   DecodableStory(
     id: 'decodable-baba-ab',
@@ -521,6 +541,202 @@ const List<DecodableStory> _stories = [
         options: ['فیل 🐘', 'سگ 🐕', 'ماه 🌙'],
         correctIndex: 1,
         explanation: 'سگ آمد.',
+      ),
+    ],
+  ),
+
+  // ── افزودهٔ بستهٔ محتوایی ۹.۰ ──
+  // شش خواندنیِ تازه برای نیمهٔ دوم کتاب اول. قاعده‌ها مثل بقیه است:
+  // فقط نشانه‌های مهرشده، زیر ۱۲ واژه، جمله‌های کوتاه و واقعی.
+  DecodableStory(
+    id: 'decodable-rooster-white',
+    title: 'خروس سفید',
+    emoji: '🐓',
+    requiredKey: 'g1-5-1',
+    allowedLetters: _toKh,
+    pages: ['خروس سفید است.', 'آفتاب آمد.', 'خروس آواز داد.'],
+    newWord: 'خروس',
+    question: 'خروس کی آواز داد؟',
+    quiz: [
+      StoryQuizQuestion(
+        question: 'خروس چه رنگی است؟',
+        options: ['سفید ⬜', 'سیاه ⬛', 'قرمز 🟥'],
+        correctIndex: 0,
+        explanation: 'خروس سفید است.',
+      ),
+      StoryQuizQuestion(
+        question: 'خروس کِی آواز داد؟',
+        options: ['وقتی آفتاب آمد 🌅', 'شب 🌙', 'ظهر ☀️'],
+        correctIndex: 0,
+        explanation: 'آفتاب آمد و خروس آواز داد.',
+      ),
+    ],
+  ),
+  DecodableStory(
+    id: 'decodable-turtle-mouse',
+    title: 'لاک‌پشت و موش',
+    emoji: '🐢',
+    requiredKey: 'g1-5-3',
+    allowedLetters: _toC,
+    pages: ['لاک‌پشت راه رفت.', 'موش آب داد.'],
+    newWord: 'لاک‌پشت',
+    question: 'موش چه داد؟',
+    quiz: [
+      StoryQuizQuestion(
+        question: 'موش چه چیزی داد؟',
+        options: ['آب 💧', 'نان 🍞', 'توپ ⚽'],
+        correctIndex: 0,
+        explanation: 'موش آب داد.',
+      ),
+      StoryQuizQuestion(
+        question: 'کی راه رفت؟',
+        options: ['لاک‌پشت 🐢', 'گربه 🐱', 'پرنده 🐦'],
+        correctIndex: 0,
+        explanation: 'لاک‌پشت راه رفت.',
+      ),
+    ],
+  ),
+  DecodableStory(
+    id: 'decodable-spoon-glass',
+    title: 'قاشق و لیوان',
+    emoji: '🥄',
+    requiredKey: 'g1-5-3',
+    allowedLetters: _toC,
+    pages: ['مامان قاشق داد.', 'لیوان آب دارد.'],
+    newWord: 'قاشق',
+    question: 'لیوان چه دارد؟',
+    quiz: [
+      StoryQuizQuestion(
+        question: 'لیوان چه دارد؟',
+        options: ['آب 💧', 'گل 🌸', 'نان 🍞'],
+        correctIndex: 0,
+        explanation: 'لیوان آب دارد.',
+      ),
+      StoryQuizQuestion(
+        question: 'کی قاشق داد؟',
+        options: ['مامان 👩', 'مورچه 🐜', 'سگ 🐕'],
+        correctIndex: 0,
+        explanation: 'مامان قاشق داد.',
+      ),
+    ],
+  ),
+  DecodableStory(
+    id: 'decodable-moon-house',
+    title: 'خانهٔ ماه',
+    emoji: '🌙',
+    requiredKey: 'g1-6-3',
+    allowedLetters: _toC,
+    pages: ['ماه بالای خانه است.', 'شب شد.'],
+    newWord: 'خانه',
+    question: 'ماه کجا است؟',
+    quiz: [
+      StoryQuizQuestion(
+        question: 'ماه کجا است؟',
+        options: ['بالای خانه 🏠', 'زیر توپ ⚽', 'توی جعبه 📦'],
+        correctIndex: 0,
+        explanation: 'ماه بالای خانه است.',
+      ),
+      StoryQuizQuestion(
+        question: 'چه شد؟',
+        options: ['شب شد 🌙', 'باران آمد 🌧️', 'سحر شد 🌅'],
+        correctIndex: 0,
+        explanation: 'شب شد و ماه آمد.',
+      ),
+    ],
+  ),
+  DecodableStory(
+    id: 'decodable-red-umbrella',
+    title: 'چتر قرمز',
+    emoji: '☂️',
+    requiredKey: 'g1-6-2',
+    allowedLetters: _toC,
+    pages: ['باران آمد.', 'چتر من قرمز است.'],
+    newWord: 'چتر',
+    question: 'چتر چه رنگی است؟',
+    quiz: [
+      StoryQuizQuestion(
+        question: 'چتر چه رنگی است؟',
+        options: ['قرمز 🟥', 'سبز 🟩', 'زرد 🟨'],
+        correctIndex: 0,
+        explanation: 'چتر من قرمز است.',
+      ),
+      StoryQuizQuestion(
+        question: 'چه چیزی آمد؟',
+        options: ['باران 🌧️', 'باد 💨', 'برف ❄️'],
+        correctIndex: 0,
+        explanation: 'باران آمد.',
+      ),
+    ],
+  ),
+  DecodableStory(
+    id: 'decodable-baba-safar',
+    title: 'سفر بابا',
+    emoji: '🧳',
+    requiredKey: 'g1-5-0',
+    allowedLetters: _toFa,
+    pages: ['بابا سفر رفت.', 'آفتاب آمد.', 'بابا آب داد.'],
+    newWord: 'سفر',
+    question: 'بابا چه کرد؟',
+    quiz: [
+      StoryQuizQuestion(
+        question: 'بابا چه کرد؟',
+        options: ['سفر رفت 🧳', 'خوابید 😴', 'گریه کرد 😢'],
+        correctIndex: 0,
+        explanation: 'بابا سفر رفت و بعد آمد.',
+      ),
+      StoryQuizQuestion(
+        question: 'کی آمد؟',
+        options: ['آفتاب ☀️', 'ماه 🌙', 'باران 🌧️'],
+        correctIndex: 0,
+        explanation: 'آفتاب آمد.',
+      ),
+    ],
+  ),
+  DecodableStory(
+    id: 'decodable-chick-home',
+    title: 'جوجهٔ زرد',
+    emoji: '🐥',
+    requiredKey: 'g1-6-3',
+    allowedLetters: _toJ,
+    pages: ['جوجه خانه رفت.', 'او آب خورد.', 'مادر دید.'],
+    newWord: 'خانه',
+    question: 'جوجه کجا رفت؟',
+    quiz: [
+      StoryQuizQuestion(
+        question: 'جوجه کجا رفت؟',
+        options: ['خانه 🏠', 'دریا 🌊', 'کوه ⛰️'],
+        correctIndex: 0,
+        explanation: 'جوجه خانه رفت.',
+      ),
+      StoryQuizQuestion(
+        question: 'جوجه چه خورد؟',
+        options: ['آب 💧', 'نان 🍞', 'سیب 🍎'],
+        correctIndex: 0,
+        explanation: 'او آب خورد.',
+      ),
+    ],
+  ),
+  DecodableStory(
+    id: 'decodable-chick-ant',
+    title: 'جوجه و مورچه',
+    emoji: '🐜',
+    requiredKey: 'g1-6-3',
+    allowedLetters: _toC,
+    pages: ['جوجه و مورچه دوست‌اند.', 'توت دیدند.'],
+    newWord: 'جوجه',
+    question: 'کی دوست‌اند؟',
+    quiz: [
+      StoryQuizQuestion(
+        question: 'جوجه و مورچه چه هستند؟',
+        options: ['دوست 🤝', 'خصم 😠', 'خواب 😴'],
+        correctIndex: 0,
+        explanation: 'جوجه و مورچه دوست‌اند.',
+      ),
+      StoryQuizQuestion(
+        question: 'چه چیزی دیدند؟',
+        options: ['توت 🍓', 'سنگ 🪨', 'دریا 🌊'],
+        correctIndex: 0,
+        explanation: 'آن‌ها توت دیدند.',
       ),
     ],
   ),

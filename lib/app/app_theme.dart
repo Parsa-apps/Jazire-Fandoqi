@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import 'app_colors.dart';
 import 'design_tokens.dart';
+import 'kid_pop_style.dart';
 import 'island_page_transition.dart';
 import 'package:jazireh_fandoghi/app/app_fonts.dart';
 
@@ -49,7 +50,8 @@ class AppTheme {
     );
   }
 
-  /// دریافت تم بر اساس تم انتخابی فعال (royal_gold, island, ocean, candy, galaxy, seasonal)
+  /// دریافت تم بر اساس تم انتخابی فعال
+  /// (island_pop, island_map, royal_gold, island, ocean, candy, galaxy, seasonal)
   static ThemeData getThemeForMode(
     String modeId,
     DayCycle cycle,
@@ -57,6 +59,9 @@ class AppTheme {
     double textScale = 1.0,
   }) {
     switch (modeId) {
+      // 🍭 پرچم‌دارِ کودکانه — رنگ سیر، کارت استیکری، حرکت فنری
+      case 'island_pop':
+        return kidPopTheme(textScale: textScale);
       // 🗺️ تم اصلی برنامه — نقشهٔ جزیرهٔ فندقی
       case 'island_map':
         return _buildCustomTheme(
@@ -135,17 +140,9 @@ class AppTheme {
         return _buildTheme(isDark ? Brightness.dark : Brightness.light, textScale: textScale);
 
       // تم اصلی، برای هر شناسهٔ ناشناخته هم همین برگردانده می‌شود
+      // پیش‌فرض (و هر شناسۀ ناشناخته) = جزیرۀ آب‌نباتی
       default:
-        return _buildCustomTheme(
-          brightness: Brightness.light,
-          primary: AppColors.mapPrimary,
-          secondary: AppColors.mapAccent,
-          surface: AppColors.mapSurface,
-          background: AppColors.mapBackground,
-          cardColor: AppColors.mapCard,
-          textColor: AppColors.mapText,
-          textScale: textScale,
-        );
+        return kidPopTheme(textScale: textScale);
     }
   }
 

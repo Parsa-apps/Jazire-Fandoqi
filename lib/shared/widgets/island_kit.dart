@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
 import '../../app/app_fonts.dart';
+import '../../app/kid_pop_style.dart';
 import '../../app/island_world_style.dart';
 import '../../core/audio_service.dart';
 
@@ -117,7 +118,11 @@ class _IslandKidButtonState extends State<IslandKidButton>
           },
           child: Opacity(
             opacity: _enabled ? 1 : 0.45,
-            child: Container(
+            // 🍬 لبۀ سخت سه‌بعدی: دکمه روی سایۀ تیره‌اش می‌نشیند و موقع
+            // فشردن داخلش فرو می‌رود (حس دکمۀ پلاستیکی اسباب‌بازی).
+            child: Transform.translate(
+              offset: Offset(0, 4.5 * _press.value),
+              child: Container(
               constraints: const BoxConstraints(
                 minHeight: IslandWorldMetrics.primaryActionHeight,
               ),
@@ -139,6 +144,13 @@ class _IslandKidButtonState extends State<IslandKidButton>
                   width: 2,
                 ),
                 boxShadow: [
+                  BoxShadow(
+                    color: primary
+                        ? const Color(0xFFD08A12)
+                        : KidPop.edge(widget.accent),
+                    offset: Offset(0, 6.5 - 4.5 * _press.value),
+                    blurRadius: 0,
+                  ),
                   BoxShadow(
                     color: (primary ? IslandWorldPalette.honey : widget.accent)
                         .withOpacity(0.45),
@@ -176,6 +188,7 @@ class _IslandKidButtonState extends State<IslandKidButton>
                   ),
                 ],
               ),
+            ),
             ),
           ),
         ),

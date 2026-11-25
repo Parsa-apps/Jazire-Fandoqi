@@ -157,7 +157,13 @@ class GameData {
   static double textScale = 1.0;
 
   /// تم پویا و فعال برنامه
-  static String activeTheme = 'island_map';
+  static String activeTheme = 'island_pop';
+
+  /// آیا کاربر *خودش* تم را انتخاب کرده؟ (انتخاب‌گر تم در پنل والد)
+  /// تا وقتی این نشانه false باشد، نسخهٔ جدید تم پرچم کودکانه را تحمیل
+  /// می‌کند — وگرنه کاربری که هرگز تم عوض نکرده، بعد از آپدیت همان
+  /// `island_map` ذخیره‌شده را می‌بیند و هیچ تغییری حس نمی‌کند.
+  static bool themePickedByUser = false;
 
   /// فاز ۱۶: ترجیح دست کودک (چپ‌دست / راست‌دست)
   static bool isLeftHanded = false;
@@ -299,7 +305,9 @@ class GameData {
       soundEnabled = prefs.getBool('sn') ?? true;
       musicVolume = _normalizeMusicVolume(prefs.getDouble('mv'));
       textScale = (prefs.getDouble('tsc') ?? 1.0).clamp(0.85, 1.4).toDouble();
-      activeTheme = prefs.getString('activeTheme') ?? 'island_map';
+      activeTheme = prefs.getString('activeTheme') ?? 'island_pop';
+      themePickedByUser = prefs.getBool('thpu') ?? false;
+      if (!themePickedByUser) activeTheme = 'island_pop';
       isLeftHanded = prefs.getBool('lh') ?? false;
       classroomLightMode = prefs.getBool('clm') ?? true;
       masteredAlphabetKeys = _readList('alk');
@@ -588,7 +596,9 @@ class GameData {
     }
     final tsc = d['tsc'];
     if (tsc is num) textScale = tsc.toDouble().clamp(0.85, 1.4).toDouble();
-    activeTheme = asString('activeTheme', 'island_map');
+    themePickedByUser = asBool('themePickedByUser', false);
+    activeTheme = asString('activeTheme', 'island_pop');
+    if (!themePickedByUser) activeTheme = 'island_pop';
     lastWeekReset = asString('lwr', '');
     highScore = asInt('hs', 0).clamp(0, _maxStoredCounter);
     mathRaceHighScore = asInt('mrhs', 0).clamp(0, _maxStoredCounter);
@@ -680,6 +690,7 @@ class GameData {
         'mv': musicVolume,
         'tsc': textScale,
         'activeTheme': activeTheme,
+        'themePickedByUser': themePickedByUser,
         'lh': isLeftHanded,
         'clm': classroomLightMode,
         'tpd': todayPathDone,
@@ -842,6 +853,7 @@ class GameData {
     await prefs.setDouble('mv', musicVolume);
     await prefs.setDouble('tsc', textScale);
     await prefs.setString('activeTheme', activeTheme);
+    await prefs.setBool('thpu', themePickedByUser);
     await prefs.setBool('lh', isLeftHanded);
     await prefs.setBool('clm', classroomLightMode);
     await prefs.setStringList('tpd', List<String>.from(todayPathDone));
@@ -1443,6 +1455,7 @@ class GameData {
   static void setActiveTheme(String themeId) {
     if (themeId.isEmpty) return;
     activeTheme = themeId;
+    themePickedByUser = true;
     _notify();
     unawaited(save());
   }

@@ -79,12 +79,14 @@ class AchievementSystem {
     const Achievement(id: 'artist_10', title: 'پیکاسو کوچولو', description: '۱۰ نقاشی', emoji: '🖌️', target: 10, type: 'artist', category: 'هنر'),
     const Achievement(id: 'story_teller', title: 'قصه‌گو', description: 'یک داستان تعاملی خواندی', emoji: '📖', target: 1, type: 'stories', category: 'قصه'),
     const Achievement(id: 'story_lover', title: 'عاشق قصه', description: '۱۰ داستان', emoji: '📚', target: 10, type: 'stories', category: 'قصه'),
+    const Achievement(id: 'story_24', title: 'قصه‌خوان جزیره', description: '۲۴ قصهٔ قصه‌خانه را خواندی!', emoji: '📖', target: 24, type: 'stories', category: 'قصه'),
     const Achievement(id: 'cartoon_watcher', title: 'عاشق کارتون', description: 'یک کارتون تماشا کردی!', emoji: '🎬', target: 1, type: 'cartoons', category: 'کارتون'),
     const Achievement(id: 'cartoon_fan', title: 'سینمادوست کوچولو', description: '۵ کارتون مختلف تماشا کردی!', emoji: '🍿', target: 5, type: 'cartoons', category: 'کارتون'),
     // ── جدید: حیوانات ایران ──
     const Achievement(id: 'animal_5', title: 'دوست حیوانات', description: '۵ حیوان ایران را شناختی', emoji: '🦁', target: 5, type: 'animals', category: 'حیوانات'),
     const Achievement(id: 'animal_15', title: 'حامی حیات‌وحش', description: '۱۵ حیوان', emoji: '🐆', target: 15, type: 'animals', category: 'حیوانات'),
-    const Achievement(id: 'animal_30', title: 'دانشنامه حیوانات', description: '۳۰ حیوان — همه را شناختی!', emoji: '🌿', target: 30, type: 'animals', category: 'حیوانات'),
+    const Achievement(id: 'animal_30', title: 'دانشنامه حیوانات', description: '۳۰ حیوان را شناختی', emoji: '🌿', target: 30, type: 'animals', category: 'حیوانات'),
+    const Achievement(id: 'animal_50', title: 'همهٔ حیوانات ایران', description: '۵۰ حیوان — دایرةالمعارف کامل!', emoji: '🦁', target: 50, type: 'animals', category: 'حیوانات'),
     // ── لالایی و جزیره ──
     const Achievement(id: 'lullaby_1', title: 'خواب شیرین', description: 'یک لالایی گوش دادی', emoji: '🌙', target: 1, type: 'lullaby', category: 'لالایی'),
     const Achievement(id: 'lullaby_5', title: 'ستارهٔ شب', description: '۵ لالایی گوش دادی', emoji: '🌟', target: 5, type: 'lullaby', category: 'لالایی'),

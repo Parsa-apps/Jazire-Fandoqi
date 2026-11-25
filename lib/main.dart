@@ -27,6 +27,7 @@ import 'features/cartoons/cartoon_player_screen.dart';
 import 'features/cartoons/online_cartoon_gate.dart';
 import 'core/cartoons/cartoon_data.dart';
 import 'features/gateway/app_gateway_screen.dart';
+import 'features/splash/fandoghi_intro.dart';
 import 'features/growth/island_milestone_celebration.dart';
 import 'features/games/alphabet_academy/alphabet_academy_game.dart';
 import 'features/games/bubble_pop/bubble_pop_game.dart';
@@ -237,6 +238,9 @@ class _JazirehFandoghiAppState extends State<JazirehFandoghiApp>
   /// (همان لحظه‌ای که اسپلش کاملاً محو شده) و بعد آهسته کنار می‌رود.
   void _beginReveal() {
     if (_revealStarted) return;
+    // 🌰 پردۀ خوش‌آمدگویی فندقی: همان لحظه که اسپلش محو می‌شود،
+    // کودک را با صدای خودش و نوشتهٔ فارسی سلام می‌کند (یک‌بار در هر اجرا).
+    if (!widget.securityBlocked) FandoghiIntro.requestIfPending();
     _revealStarted = true;
     _reveal.value = 0;
     _reveal.forward();
@@ -283,9 +287,11 @@ class _JazirehFandoghiAppState extends State<JazirehFandoghiApp>
           builder: (context, child) => _StartupReveal(
             animation: _reveal,
             child: GrowthAppShell(
-              child: FandoghiCoachOverlay(
-                child: _PlayTimeTracker(
-                  child: child ?? const SizedBox.shrink(),
+              child: FandoghiIntroOverlay(
+                child: FandoghiCoachOverlay(
+                  child: _PlayTimeTracker(
+                    child: child ?? const SizedBox.shrink(),
+                  ),
                 ),
               ),
             ),

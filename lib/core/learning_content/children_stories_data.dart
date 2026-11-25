@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 
 /// ═══════════════════════════════════════════════════════════════
 /// 📚 CHILDREN STORIES DATA — قصه‌خانه مصور و آموزشی کودکان (نسخه پیشرفته)
-/// ۱۰ داستان کامل، مصور، همراه با کلمات طلایی و مسابقه درک مطلب
+/// ۲۴ داستان کامل با کلمات طلایی و مسابقه درک مطلب (۱۰ داستان اولیه + ۱۴ افزوده)
 /// ═══════════════════════════════════════════════════════════════
 
 enum StoryCategoryType {
@@ -878,6 +878,991 @@ class ChildrenStoriesData {
           options: ['پشتکار و ناامید نشدن مهم‌تر از سرعت است 🐢', 'همیشه باید سریع دوید 🏃', 'نباید در مسابقه شرکت کرد ❌'],
           correctIndex: 0,
           explanation: 'دقیقا! با قدم‌های کوچک اما پیوسته و با امیدواری می‌توان به هر هدفی رسید.',
+        ),
+      ],
+    ),
+
+    // ──────────────────────────────────────────────
+    // بستهٔ محتوایی ۹.۰ — قصه‌های تازه (۱۱ تا ۲۴)
+    // این قصه‌ها نیمهٔ «نسخهٔ کامل» را پر می‌کنند: هر قصه ۳ صفحه، ۶ واژهٔ
+    // طلایی و ۲ سؤال درک مطلب دارد و پیام تربیتی مشخصی دارد.
+    // ──────────────────────────────────────────────
+    // ۱۱. جوجه‌خرس و اولین بغل
+    ChildrenStory(
+      id: 'story_bear_hug',
+      title: 'جوجه‌خرس و اولین بغل',
+      subtitle: 'قصه مهربانی و احترام به حریم دیگران',
+      description: 'جوجه‌خرس عاشق بغل کردن است، اما نمی‌داند بعضی دوستانش دوست ندارند ناگهان بغل شوند. او یاد می‌گیرد که قبل از محبت، اجازه بپرسد.',
+      coverEmoji: '🐻',
+      coverAsset: 'assets/stories/story_bear_hug.webp',
+      category: StoryCategoryType.friendship,
+      categoryLabel: 'دوستی و مهربانی',
+      readingTime: '۴ دقیقه',
+      moralMessage: 'مهربانی واقعی وقتی است که به خواسته و راحتی دوستمان هم فکر کنیم.',
+      themeColor: Color(0xFF6D4C41),
+      gradient: LinearGradient(
+        colors: [Color(0xFF4E342E), Color(0xFFA1887F)],
+        begin: Alignment.topLeft,
+        end: Alignment.bottomRight,
+      ),
+      isFeatured: false,
+      pages: [
+        ChildrenStoryPage(
+          pageNumber: 1,
+          title: 'جوجه‌خرسی که دست‌وپای باز داشت',
+          text: 'یک روز صبح، «جوجه‌خرس» کوچولو از خواب بیدار شد و تصمیم گرفت به همهٔ دوستانش محبت کند. اول دوستش خرگوش را دید و محکم بغلش کرد. خرگوش تعادلش به هم خورد و عینکش افتاد روی چمن. جوجه‌خرس ناراحت شد. او نمی‌دانست چرا دوستش لبخند نزد وقتی او این‌قدر مهربان بود.',
+          fallbackEmoji: '🐻',
+          interactiveQuestion: 'تو اگر بغل ناگهانی دریافت کنی، چه حسی داری؟',
+          goldenWords: [
+            StoryVocabularyWord(word: 'محبت', emoji: '💛', meaning: 'مهربانی و توجه به دیگران'),
+            StoryVocabularyWord(word: 'تعادل', emoji: '⚖️', meaning: 'حالتی که بدن راست و ثابت بماند و نیفتد'),
+          ],
+        ),
+        ChildrenStoryPage(
+          pageNumber: 2,
+          title: 'مشورت با فندقی دانا',
+          text: 'جوجه‌خرس پیش «فندقی» رفت و پرسید: «چرا دوست‌هایم از بغل کردن من خوشحال نمی‌شوند؟» فندقی گفت: «بعضی‌ها با بغل خوشحال می‌شوند و بعضی‌ها نه. قبل از محبت، اجازه بپرس. یک سؤال ساده: می‌تونم بغلت کنم؟ این کار نه تو را کوچک می‌کند، نه دوستت را.»',
+          fallbackEmoji: '🌰',
+          interactiveQuestion: 'چه کارهای دیگری هست که قبل از انجام دادنش باید اجازه بپرسیم؟',
+          goldenWords: [
+            StoryVocabularyWord(word: 'اجازه', emoji: '🙋', meaning: 'پرسیدن از کسی که اجازهٔ کاری را بدهد'),
+            StoryVocabularyWord(word: 'سؤال', emoji: '❓', meaning: 'پرسشی که برای فهمیدن می‌پرسیم'),
+          ],
+        ),
+        ChildrenStoryPage(
+          pageNumber: 3,
+          title: 'بغل‌های اجازه‌گرفته‌شده',
+          text: 'روز بعد، جوجه‌خرس پیش هر دوستی رفت و اول پرسید: «بغل؟» موش کوچولو گفت «اره!» و خوشحال شد. لاک‌پشت گفت «نه، ممنون» و جوجه‌خرس برایش دست تکان داد و با او بازی کرد. فهمید که «نه» شنیدن، دوستی را خراب نمی‌کند. آن شب با دلِ شاد خوابید، چون یاد گرفته بود محبت را درست نشان بدهد.',
+          fallbackEmoji: '🤗',
+          interactiveQuestion: 'اگر دوستت گفت «نه»، تو چه کاری می‌توانی بکنی؟',
+          goldenWords: [
+            StoryVocabularyWord(word: 'حق', emoji: '✋', meaning: 'هر کسی روی بدن و وسایلش تصمیم می‌گیرد'),
+            StoryVocabularyWord(word: 'شاد', emoji: '😊', meaning: 'وقتی دلمان خوب است و می‌خندیم'),
+          ],
+        ),
+      ],
+      quizQuestions: [
+        StoryQuizQuestion(
+          question: 'جوجه‌خرس چه چیزی یاد گرفت؟',
+          options: ['قبل از بغل کردن اجازه بپرسد 🙋', 'دیگر با دوست‌هایش حرف نزند 🤐', 'هرکس را محکم‌تر بغل کند 💪'],
+          correctIndex: 0,
+          explanation: 'آفرین! پرسیدن یک سؤال ساده، مهربانی را درست می‌کند.',
+        ),
+        StoryQuizQuestion(
+          question: 'وقتی لاک‌پشت گفت «نه»، جوجه‌خرس چه کرد؟',
+          options: ['دست تکان داد و با او بازی کرد 👋', 'قهر کرد 😠', 'گریه کرد 😢'],
+          correctIndex: 0,
+          explanation: 'دقیقا! «نه» شنیدن دوستی را خراب نمی‌کند.',
+        ),
+      ],
+    ),
+
+    // ۱۲. کبک شب‌تاب
+    ChildrenStory(
+      id: 'story_firefly_light',
+      title: 'نور کوچولوی شب',
+      subtitle: 'قصهٔ باارزش بودنِ کارهای کوچک',
+      description: 'کبک شب‌تاب کوچولو فکر می‌کند نورش هیچ کاری نمی‌کند، تا شبی که با همان نور کم‌قدرتش گم‌شدگان جنگل را نجات می‌دهد.',
+      coverEmoji: '✨',
+      coverAsset: 'assets/stories/story_firefly_light.webp',
+      category: StoryCategoryType.adventure,
+      categoryLabel: 'ماجراجویی و شجاعت',
+      readingTime: '۴ دقیقه',
+      moralMessage: 'هیچ کار خوبی کوچک نیست؛ حتی یک نور کم هم می‌تواند راه را نشان بدهد.',
+      themeColor: Color(0xFF1A237E),
+      gradient: LinearGradient(
+        colors: [Color(0xFF0D1440), Color(0xFFFFD54F)],
+        begin: Alignment.topLeft,
+        end: Alignment.bottomRight,
+      ),
+      isFeatured: false,
+      pages: [
+        ChildrenStoryPage(
+          pageNumber: 1,
+          title: 'نورِ کم‌جانِ «سرابک»',
+          text: 'سرابک یک کبک شب‌تاب بود که هر شب، چراغ سبزِ کوچک روی شکمش مثل یک ستاره‌ی کم‌نور روشن می‌شد. او با حسرت به ماه نگاه می‌کرد و می‌گفت: «نورِ ماه همه‌جا را روشن می‌کند، اما نورِ من به دردِ هیچ‌کاری نمی‌خورد.» آن شب، سرابک تصمیم گرفت دیگر نورش را روشن نکند و لای برگ‌ها بخوابد.',
+          fallbackEmoji: '✨',
+          interactiveQuestion: 'تا حالا شده فکر کنی کارت کوچک است؟ بعدش چه شد؟',
+          goldenWords: [
+            StoryVocabularyWord(word: 'حسرت', emoji: '😔', meaning: 'دلخواه چیزی بودن که نداریم'),
+            StoryVocabularyWord(word: 'کم‌نور', emoji: '🕯️', meaning: 'نورش زیاد نیست اما هنوز روشن است'),
+          ],
+        ),
+        ChildrenStoryPage(
+          pageNumber: 2,
+          title: 'صدای ضعیف زیرِ پل',
+          text: 'نیمه‌های شب، صدای گریه‌ی بچه‌مورچه‌ها آمد: «کمک! راه خانه را گم کرده‌ایم!» مسیر آن‌ها از کنار جوی تاریک می‌گذشت و ماه پشت ابر سیاه پنهان شده بود. هیچ‌کس راه را نمی‌دید. لانه‌ی مورچه‌ها در آن تاریکی شبیه یک نقطه‌ی کوچک بود. بچه‌مورچه‌ها ترسیده بودند و به هم چسبیده بودند.',
+          fallbackEmoji: '🐜',
+          interactiveQuestion: 'تو در تاریکی، چه چیزی بهت آرامش می‌دهد؟',
+          goldenWords: [
+            StoryVocabularyWord(word: 'جوی', emoji: '💧', meaning: 'آبِ باریکی که از کنار جنگل رد می‌شود'),
+            StoryVocabularyWord(word: 'پنهان', emoji: '🌥️', meaning: 'قایم شده و دیده نمی‌شود'),
+          ],
+        ),
+        ChildrenStoryPage(
+          pageNumber: 3,
+          title: 'یک ستاره‌ی سبز، سه جان',
+          text: 'سرابک بال‌هایش را باز کرد و نورش را روشن کرد. نور کم بود، اما کافی بود! جلو جلو پرواز کرد و سه بچه‌مورچه را راه انداخت تا لبه‌ی جوی را نبینند و نیفتند. وقتی به تپه‌ی لانه رسیدند، مادرشان با اشکِ شوق گفت: «تو نورِ کوچکِ ما بودی، قهرمان.» آن شب سرابک فهمید که لازم نیست ماه باشد؛ همان اندازه‌ای که دارد، به دردِ کسی می‌خورد.',
+          fallbackEmoji: '🌟',
+          interactiveQuestion: 'با همان کاری که خوب بلدی، چطور می‌توانی به کسی کمک کنی؟',
+          goldenWords: [
+            StoryVocabularyWord(word: 'قهرمان', emoji: '🦸', meaning: 'کسی که کار شجاعانه می‌کند'),
+            StoryVocabularyWord(word: 'کافی', emoji: '👌', meaning: 'اندازه‌اش می‌رسد، بیشتر لازم نیست'),
+          ],
+        ),
+      ],
+      quizQuestions: [
+        StoryQuizQuestion(
+          question: 'چرا نورِ سرابک در آن شب لازم شد؟',
+          options: ['چون ماه پشت ابر بود و هیچ‌کس راه را نمی‌دید 🌥️', 'چون نورش از ماه بیشتر بود 🌕', 'چون می‌خواست بخوابد 😴'],
+          correctIndex: 0,
+          explanation: 'آفرین! در تاریکی، همان نور کم هم راه‌گشا شد.',
+        ),
+        StoryQuizQuestion(
+          question: 'سرابک چه درسی گرفت؟',
+          options: ['هیچ کار خوبی کوچک نیست 🌟', 'نباید شب‌ها پرواز کرد 🌙', 'باید منتظر ماه بمانیم 🐌'],
+          correctIndex: 0,
+          explanation: 'دقیقا! ارزش کار به اندازه‌اش نیست، به نیازی است که برطرف می‌کند.',
+        ),
+      ],
+    ),
+
+    // ۱۳. باغ مادربزرگ
+    ChildrenStory(
+      id: 'story_grandma_garden',
+      title: 'باغ مادربزرگ',
+      subtitle: 'قصهٔ صبر و رسیدن به نتیجه',
+      description: 'فندقی یک دانه‌ی سیب می‌کارند و هر روز آن را نگاه می‌کند تا رشد کند. مادربزرگ صبر کردن را به او یاد می‌دهد و چند ماه بعد، درخت کوچولو بار می‌دهد.',
+      coverEmoji: '🍏',
+      coverAsset: 'assets/stories/story_grandma_garden.webp',
+      category: StoryCategoryType.nature,
+      categoryLabel: 'طبیعت و حیوانات',
+      readingTime: '۴ دقیقه',
+      moralMessage: 'ارزشمندترین چیزها با صبر، مراقبت و زمان بزرگ می‌شوند.',
+      themeColor: Color(0xFF2E7D32),
+      gradient: LinearGradient(
+        colors: [Color(0xFF1B5E20), Color(0xFFA5D6A7)],
+        begin: Alignment.topLeft,
+        end: Alignment.bottomRight,
+      ),
+      isFeatured: true,
+      pages: [
+        ChildrenStoryPage(
+          pageNumber: 1,
+          title: 'دانه‌ای که هیچ‌چیز نشد',
+          text: 'فندقی یک دانه‌ی سیب را در گلدانِ قرمزِ مادربزرگ کاشت و خاکش را خیس کرد. صبح دوید سراغ گلدان: هیچی! روز دوم هم هیچی. روز سوم، فندقی عصبانی شد و گفت: «این دانه خراب است. من بازم نمی‌کارم.» مادربزرگ خندید و گفت: «عزیزم، زیرِ خاک دارد کار می‌کند، فقط تو نمی‌بینی.»',
+          fallbackEmoji: '🪴',
+          interactiveQuestion: 'وقتی چیزی زود درست نمی‌شود، چه کار می‌کنی؟',
+          goldenWords: [
+            StoryVocabularyWord(word: 'ریشه', emoji: '🌱', meaning: 'قسمت زیرِ خاکِ گیاه که آب می‌مکد'),
+            StoryVocabularyWord(word: 'خراب', emoji: '🚫', meaning: 'آن‌چه دیگر کار نمی‌کند و بی‌استفاده شده'),
+          ],
+        ),
+        ChildrenStoryPage(
+          pageNumber: 2,
+          title: 'نه! یک روز، یک کاری',
+          text: 'مادربزرگ به فندقی یاد داد هر روز یک کار کوچک انجام دهد: صبح‌ها کمی آب، گاهی نرم کردنِ خاک، و آفتاب. فندقی روی گلدان یک برچسب گذاشت و هر روز که مراقبت کرد، یک تیک زد. هفته‌ی سوم، یک برگِ سبزِ کوچولو از خاک بیرون آمد، مثل یک انگشتِ سبز که می‌گوید: «سلام!» فندقی آن‌قدر خوشحال شد که دستش را گذاشت روی دهانش تا جیغ نزند.',
+          fallbackEmoji: '🌿',
+          interactiveQuestion: 'برای انجام یک کار طولانی، چه برنامه‌ای می‌توانی بریزی؟',
+          goldenWords: [
+            StoryVocabularyWord(word: 'مراقبت', emoji: '🤲', meaning: 'آرام و منظم از چیزی نگه‌داری کردن'),
+            StoryVocabularyWord(word: 'جوانه', emoji: '🌱', meaning: 'سرِ کوچولویی که از دانه بیرون می‌زند'),
+          ],
+        ),
+        ChildrenStoryPage(
+          pageNumber: 3,
+          title: 'اولین سیب، کوچک اما واقعی',
+          text: 'ماه‌ها گذشت. درخت کوچولو قد کشید و گل‌های صورتی داد. بعد از گل‌ها، یک سیبِ قرمز نشست روی شاخه. فندقی منتظر ماند تا بزرگ شود، بعد با کمک مادربزرگ چیدش و نصف کرد. مادر، پدر و همسایه هم یک تکه بردند. فندقی فهمید طعم چیزی که برایش صبر کرده، با چیزهایی که زود به دست می‌آید فرق دارد.',
+          fallbackEmoji: '🍎',
+          interactiveQuestion: 'چقدر طول کشید تا به خواسته‌ات رسیدی و ارزشش چه بود؟',
+          goldenWords: [
+            StoryVocabularyWord(word: 'شاخه', emoji: '🌳', meaning: 'قسمت‌های باریک درخت که برگ دارد'),
+            StoryVocabularyWord(word: 'چیدن', emoji: '🧺', meaning: 'برداشتن میوه از درخت'),
+          ],
+        ),
+      ],
+      quizQuestions: [
+        StoryQuizQuestion(
+          question: 'چرا فندقی روز سوم عصبانی شد؟',
+          options: ['چون هنوز چیزی از خاک بیرون نیامده بود 🪴', 'چون مادربزرگ گلدان را شکست 🏺', 'چون باران آمد 🌧️'],
+          correctIndex: 0,
+          explanation: 'آفرین! رشد زیرِ خاک ادامه داشت، فقط دیده نمی‌شد.',
+        ),
+        StoryQuizQuestion(
+          question: 'مادربزرگ چه راهی به فندقی یاد داد؟',
+          options: ['هر روز یک کارِ کوچک و منظم انجام دهد ✅', 'هر روز دو بار آب بریزد 💦', 'گلدان را جابه‌جا کند 🪴'],
+          correctIndex: 0,
+          explanation: 'دقیقا! صبر یعنی کاری را هر روز، اندازه، ادامه دادن.',
+        ),
+      ],
+    ),
+
+    // ۱۴. بادکنک گم‌شده
+    ChildrenStory(
+      id: 'story_lost_balloon',
+      title: 'بادکنکِ آبیِ گم‌شده',
+      subtitle: 'قصهٔ راست‌گفتن و جبران کردن',
+      description: 'فندقی با بادکنک برادر کوچکترش بازی می‌کند و بادکنک پرواز می‌کند. او اول می‌خواهد چیزی نگفت، اما بعد راست می‌گوید و راه جبران پیدا می‌کند.',
+      coverEmoji: '🎈',
+      coverAsset: 'assets/stories/story_lost_balloon.webp',
+      category: StoryCategoryType.morals,
+      categoryLabel: 'پند و اخلاق',
+      readingTime: '۴ دقیقه',
+      moralMessage: 'راست‌گفتن زودتر دل را سبک می‌کند؛ و جبران، اعتماد را برمی‌گرداند.',
+      themeColor: Color(0xFF0277BD),
+      gradient: LinearGradient(
+        colors: [Color(0xFF01579B), Color(0xFF4FC3F7)],
+        begin: Alignment.topLeft,
+        end: Alignment.bottomRight,
+      ),
+      isFeatured: false,
+      pages: [
+        ChildrenStoryPage(
+          pageNumber: 1,
+          title: 'یه لحظه، یه باد، یه آسمون',
+          text: '«نبی» برادر کوچک فندقی بود و بادکنک آبی‌اش را مثل گنج دوست داشت. یک روز فندقی گفت «من نگهش می‌دارم» و بادکنک را گرفت. بادی آمد و نخ از دستش رها شد. بادکنک رفت بالا، از کنار پرنده‌ها رد شد و بعد دیگر نقطه‌اش هم دیده نشد. فندقی یک لحظه فکر کرد: «نباشد بهتره، شاید نفهمه.»',
+          fallbackEmoji: '🎈',
+          interactiveQuestion: 'وقتی اشتباهی می‌کنی، اولین فکرت چه می‌شود؟',
+          goldenWords: [
+            StoryVocabularyWord(word: 'رها', emoji: '🕊️', meaning: 'آزاد شده و رفته'),
+            StoryVocabularyWord(word: 'پنهان', emoji: '🙈', meaning: 'قایم کردنِ چیزی که شده'),
+          ],
+        ),
+        ChildrenStoryPage(
+          pageNumber: 2,
+          title: 'دلِ سنگین',
+          text: 'عصبانیتِ نبی نیامد، اما دلِ فندقی سنگین شد. موقع خواب، وقتی برادرش با چشم‌های خواب‌آلود گفت «کجا رفت بادکنکم؟»، فندقی نتوانست دروغ بگوید. نفس عمیق کشید و گفت: «بخاطرِ من رفت. من نگهش داشتم و رها شد. متأسفم.» بعد از گفتن، دلش سبک‌تر شد، انگار سنگی را از رویش برداشته باشد.',
+          fallbackEmoji: '😔',
+          interactiveQuestion: 'دروغ گفتن دل را سبک می‌کند یا سنگین؟ چرا؟',
+          goldenWords: [
+            StoryVocabularyWord(word: 'جبران', emoji: '🔧', meaning: 'کاری کردن تا خرابی درست شود'),
+            StoryVocabularyWord(word: 'پشیمانی', emoji: '🥺', meaning: 'بدحسلی بعد از انجام دادن کارِ اشتباه'),
+          ],
+        ),
+        ChildrenStoryPage(
+          pageNumber: 3,
+          title: 'یه بادکنک، دو تا بادکنک',
+          text: 'فندقی سکه‌های پس‌اندازش را برداشت. یک بادکنک آبی خرید و یکی هم به‌آن اضافه کرد و رویش با ماژیک نوشت: «برای نبی، از فندقی». با برادرش رفتن پارک و بادکنک‌ها را به دو بچه‌ی غمگین که بادکنک‌شان رفته بود هدیه دادند. نبی گفت: «دادنِ بادکنک به بقیه از خودِ بادکنک قشنگ‌تره.» آن روز برادری‌شان یک درجه بالاتر رفت.',
+          fallbackEmoji: '🎁',
+          interactiveQuestion: 'برای جبرانِ یک اشتباه، تو چه کاری انجام می‌دهی؟',
+          goldenWords: [
+            StoryVocabularyWord(word: 'پس‌انداز', emoji: '🪙', meaning: 'نگه‌داشتن پول برای بعد'),
+            StoryVocabularyWord(word: 'هدیه', emoji: '🎁', meaning: 'چیزی که برای خوشحال کردن کسی می‌دهیم'),
+          ],
+        ),
+      ],
+      quizQuestions: [
+        StoryQuizQuestion(
+          question: 'فندقی اول چه فکری کرد؟',
+          options: ['چیزی نگفت و خواست پنهان کند 🙈', 'فوراً راست گفت 🗣️', 'گریه کرد 😢'],
+          correctIndex: 0,
+          explanation: 'آفرین! اما دلش سنگین شد و بعد راست گفت.',
+        ),
+        StoryQuizQuestion(
+          question: 'بهترین کارِ بعد از اشتباه چه بود؟',
+          options: ['راست گفتن و جبران کردن ✅', 'سکوت کردن 🤐', 'سرِ دیگری را شلوغ کردن 👉'],
+          correctIndex: 0,
+          explanation: 'دقیقا! راست‌گفتن و جبران، اعتماد را برمی‌گرداند.',
+        ),
+      ],
+    ),
+
+    // ۱۵. اولین روز مهدکودک
+    ChildrenStory(
+      id: 'story_turtle_school',
+      title: 'اولین روز مهدکودکِ پرتقال',
+      subtitle: 'قصهٔ ترس از چیزهای نو',
+      description: 'لاک‌پشت کوچولو اولین روز می‌رود مهدکودک و هیچ‌کس را نمی‌شناسد. با یک نفس عمیق و یک لبخند، روزِ ترسناک تبدیل می‌شود به روزِ دوست‌یافتن.',
+      coverEmoji: '🐢',
+      coverAsset: 'assets/stories/story_turtle_school.webp',
+      category: StoryCategoryType.morals,
+      categoryLabel: 'پند و اخلاق',
+      readingTime: '۴ دقیقه',
+      moralMessage: 'هر چیزِ تازه، اول سخت است؛ بعد از آن آسان می‌شود.',
+      themeColor: Color(0xFF00695C),
+      gradient: LinearGradient(
+        colors: [Color(0xFF004D40), Color(0xFF4DB6AC)],
+        begin: Alignment.topLeft,
+        end: Alignment.bottomRight,
+      ),
+      isFeatured: true,
+      pages: [
+        ChildrenStoryPage(
+          pageNumber: 1,
+          title: 'کیسه‌ای که دو بار بسته شد',
+          text: 'پرتقال لاک‌پشت، کیسه‌اش را دو بار بست و باز کرد تا مطمئن شود مدادهاش ریخته نیست. دلش مثل یک طبل کوچک تندتند می‌زد. کنار درِ مهدکودک ایستاد و هیچ‌کس را نمی‌شناخت. بچه‌ها می‌خندیدند و بازی می‌کردند و او فقط محکم‌تر رفت داخل لاکش، تا وقتی که کسی صداش کند.',
+          fallbackEmoji: '🐢',
+          interactiveQuestion: 'اولین روزِ مهد یا مدرسهٔ تو چطور بود؟',
+          goldenWords: [
+            StoryVocabularyWord(word: 'اضطراب', emoji: '😬', meaning: 'نگرانی و بی‌قراریِ دل'),
+            StoryVocabularyWord(word: 'آشنایی', emoji: '👋', meaning: 'شناختنِ آدم‌ها و جاها'),
+          ],
+        ),
+        ChildrenStoryPage(
+          pageNumber: 2,
+          title: 'یک نفس، سه‌تا شمار',
+          text: 'مربی «خانمِ کبوتر» کنارش نشست و گفت: «دلِ تند خیلی‌ها این‌جوری است. سه شمردن با یک نفس عمیق کمک می‌کند.» پرتقال نفس کشید: یک… دو… سه… خانم کبوتر یک صندلی کنار «جوجه‌تیغی» گذاشت. جوجه‌تیغی مدادِ قرمزش را برداشت و گفت: «می‌خوای با هم خونه بکشیم؟» پرتقال سرش را تکان داد و همین یک «اره» یخ را شکست.',
+          fallbackEmoji: '🕊️',
+          interactiveQuestion: 'وقتی استرس داری چه کاری حالت را خوب می‌کند؟',
+          goldenWords: [
+            StoryVocabularyWord(word: 'نفس عمیق', emoji: '🌬️', meaning: 'هوای زیاد را آرام برداشتن و بیرون دادن برای آروم شدن دل'),
+            StoryVocabularyWord(word: 'شروع', emoji: '🚪', meaning: 'اولین قدم در یک کار'),
+          ],
+        ),
+        ChildrenStoryPage(
+          pageNumber: 3,
+          title: 'لاکی که فقط برای استراحت است',
+          text: 'پرتقال فهمید لاکش جای قایم‌شدن همیشگی نیست؛ جای استراحت است. تا ظهر با جوجه‌تیغی سه تا نقاشی کشیدند و با یک توله‌خرگوش بلاک خانه‌سازی کردند. وقتی مامان آمد، پرتقال گفت: «فکر می‌کردم نخواهم شد. اما خوب شد.» فردا، کیسه‌اش را بست و این‌بار بدون دل‌تپیدن رفت.',
+          fallbackEmoji: '🎒',
+          interactiveQuestion: 'چه کاری را یک‌بار امتحان کردی و بعد فهمیدی آسان است؟',
+          goldenWords: [
+            StoryVocabularyWord(word: 'تجربه', emoji: '🧪', meaning: 'انجام دادن یک کار برای فهمیدنش'),
+            StoryVocabularyWord(word: 'دوست', emoji: '🤝', meaning: 'کسی که با او بازی و هم‌بازی می‌شوی'),
+          ],
+        ),
+      ],
+      quizQuestions: [
+        StoryQuizQuestion(
+          question: 'خانم کبوتر چه کمکی به پرتقال کرد؟',
+          options: ['نفس عمیق و سه‌شمردن را یاد داد 🌬️', 'برایش نقاشی کشید 🖍️', 'کیسه‌اش را بست 🎒'],
+          correctIndex: 0,
+          explanation: 'آفرین! یک نفس عمیق، دلِ تند را آرام می‌کند.',
+        ),
+        StoryQuizQuestion(
+          question: 'چطور دوست پیدا شد؟',
+          options: ['با پیشنهاد «بیا با هم خونه بکشیم» 🏠', 'با گریه کردن 😢', 'با قایم شدن در لاک 🐢'],
+          correctIndex: 0,
+          explanation: 'دقیقا! اولین «بیا با هم» کلید دوستی است.',
+        ),
+      ],
+    ),
+
+    // ۱۶. هویج‌های دزدی
+    ChildrenStory(
+      id: 'story_carrot_share',
+      title: 'هویج‌های باغِ نارنجی',
+      subtitle: 'قصهٔ تقسیم کردن و سیر شدن دل',
+      description: 'خرگوش باغش پر از هویج شده و می‌خواهد همه را برای خودش نگه دارد، اما دوست‌های گرسنه‌ی جنگل را هم می‌بیند.',
+      coverEmoji: '🥕',
+      coverAsset: 'assets/stories/story_carrot_share.webp',
+      category: StoryCategoryType.friendship,
+      categoryLabel: 'دوستی و مهربانی',
+      readingTime: '۴ دقیقه',
+      moralMessage: 'تقسیم کردن چیزی که داریم، نه کم‌ترمان می‌کند، تنها؛ بلکه بیشترمان می‌کند.',
+      themeColor: Color(0xFFEF6C00),
+      gradient: LinearGradient(
+        colors: [Color(0xFFE65100), Color(0xFFFFB74D)],
+        begin: Alignment.topLeft,
+        end: Alignment.bottomRight,
+      ),
+      isFeatured: false,
+      pages: [
+        ChildrenStoryPage(
+          pageNumber: 1,
+          title: 'باغی که پر شد',
+          text: 'پاییز بود و باغِ «نارنجی» خرگوش پر شده بود از هویج‌های درشت. او آن‌ها را یکی‌یکی چید و توی انبار کوچکِ خانگی‌اش ریخت و در را قفل کرد: «همه‌اش مالِ منه. به هیچ‌کس نمی‌دهم.» اما بیرون از باغ، از پنجره دو تا موش کوچولو را دید که دانه‌ای برای زمستان نداشتند و به باغ نگاه می‌کردند.',
+          fallbackEmoji: '🥕',
+          interactiveQuestion: 'وقتی یک اسباب‌بازی تازه داری، چقدرش را با بقیه تقسیم می‌کنی؟',
+          goldenWords: [
+            StoryVocabularyWord(word: 'انبار', emoji: '🏠', meaning: 'جایی که غذا را برای بعد نگه می‌دارند'),
+            StoryVocabularyWord(word: 'درشت', emoji: '📏', meaning: 'بزرگ و قلمی، اندازه‌ای حسابی'),
+          ],
+        ),
+        ChildrenStoryPage(
+          pageNumber: 2,
+          title: 'زمستان زودتر از فکر آمد',
+          text: 'اولین برف، یک هفته زودتر آمد. راه جنگل سفید و بسته شد و چیزی پیدا نمی‌شد. نارنجی به سبدهای پُرِ خودش نگاه کرد: هویج زیاد داشت. اما آن دو موش کوچولو دو روز بود چیزی نخورده بودند و از سرما می‌لرزیدند. نارنجی یک سبدِ کوچک برداشت، در انبار را باز کرد و ده تا هویجِ متوسط گذاشت توش.',
+          fallbackEmoji: '❄️',
+          interactiveQuestion: 'تو اگر زیاد داشتی و کسی نیاز، چه می‌کردی؟',
+          goldenWords: [
+            StoryVocabularyWord(word: 'نیاز', emoji: '🆘', meaning: 'چیزی که آدم باید داشته باشد تا خوب شود'),
+            StoryVocabularyWord(word: 'سبد', emoji: '🧺', meaning: 'ظرفی که برای حمل چیزها استفاده می‌شود'),
+          ],
+        ),
+        ChildrenStoryPage(
+          pageNumber: 3,
+          title: 'سبدهای برگشتی',
+          text: 'فردا صبح، جلوی در خانه‌اش یک سبدِ کوچک بود توش سه تا خشکبار و یک برگ نوشته‌شده: «ممنون، برمی‌گردانیم». آن زمستان، موش‌ها هر هفته یک کار کوچک برای نارنجی کردند؛ یکی یخِ مسیر را شکست، یکی در انبار را محکم کرد. اسفند، باغِ نارنجی دیگر تنها نبود. سبدِ هویج تمام شد، اما دوست‌ها تمام نشدند.',
+          fallbackEmoji: '🧺',
+          interactiveQuestion: 'وقتی کمک می‌کنی بعدش چه حسی داری؟',
+          goldenWords: [
+            StoryVocabularyWord(word: 'خشکبار', emoji: '🌰', meaning: 'غذاهای خشک مانند مغز و میوه‌ی خشک'),
+            StoryVocabularyWord(word: 'قدردانی', emoji: '🙏', meaning: 'تشکر کردن و قدر دانستن'),
+          ],
+        ),
+      ],
+      quizQuestions: [
+        StoryQuizQuestion(
+          question: 'چرا نارنجی در انبار را قفل کرده بود؟',
+          options: ['می‌خواست همهٔ هویج‌ها برای خودش باشد 🔒', 'ترس داشت دزد بیاید 🦹', 'قفل بازی بود 🔑'],
+          correctIndex: 0,
+          explanation: 'آفرین! اما بعد فهمید تقسیم کردن بهتر است.',
+        ),
+        StoryQuizQuestion(
+          question: 'موش‌ها چطور تشکر کردند؟',
+          options: [' هر هفته با یک کارِ کوچک 🤝', 'با گرفتن هویج بیشتر 🥕', 'با رفتن از جنگل 🚪'],
+          correctIndex: 0,
+          explanation: 'دقیقا! قدردانی با کارهای کوچک نشان داده می‌شود.',
+        ),
+      ],
+    ),
+
+    // ۱۷. ماهی گرفتن ستاره
+    ChildrenStory(
+      id: 'story_star_fishing',
+      title: 'ماهی‌گیریِ ستاره',
+      subtitle: 'قصهٔ هدف‌گذاری و قدم‌به‌قدم رفتن',
+      description: 'فندقی می‌خواهد به ستاره‌ی بالای تپه برسد و هر شب یک قدم کوچک برمی‌دارد تا بفهمد بزرگ‌ترین آرزوها با کارهای کوچک ممکن می‌شوند.',
+      coverEmoji: '🌠',
+      coverAsset: 'assets/stories/story_star_fishing.webp',
+      category: StoryCategoryType.adventure,
+      categoryLabel: 'ماجراجویی و شجاعت',
+      readingTime: '۴ دقیقه',
+      moralMessage: 'برای رسیدن به هدف، نقشه و قدم‌های کوچک لازم است، نه فقط آرزو.',
+      themeColor: Color(0xFF283593),
+      gradient: LinearGradient(
+        colors: [Color(0xFF1A237E), Color(0xFF9FA8DA)],
+        begin: Alignment.topLeft,
+        end: Alignment.bottomRight,
+      ),
+      isFeatured: false,
+      pages: [
+        ChildrenStoryPage(
+          pageNumber: 1,
+          title: 'ستاره‌ای که افتاده بود تو برکه',
+          text: 'شب بود و فندقی کنار برکه نشست. تصویرِ یک ستاره روی آب می‌درخشید. خواست بگیردش؛ دستش را کرد تو آب و ستاره شکست به ده تکه و رفت. فندقی خیس و خسته نشست و گفت: «کاش می‌شد ستاره را داشت.» پیرمردِ ماهیگیر از کنار کوه صدایش کرد: «آبرو! تو را گرفتم که بیایم بالا؟ نه! باید بفهمی کجاست و خودت را برسانی.»',
+          fallbackEmoji: '🌠',
+          interactiveQuestion: 'آرزوی بزرگی داری؟ چه قدم‌هایی دارد؟',
+          goldenWords: [
+            StoryVocabularyWord(word: 'برکه', emoji: '💧', meaning: 'آبِ کم‌عمق و آرام'),
+            StoryVocabularyWord(word: 'انکسار', emoji: '🔦', meaning: 'شکستنِ نور روی آب'),
+          ],
+        ),
+        ChildrenStoryPage(
+          pageNumber: 2,
+          title: 'سه تا قدم، یک هدف',
+          text: 'فندقی یک کاغذ برداشت و نوشت: «می‌خواهم به بالای تپه برسم تا ستاره‌ها را از نزدیک ببینم.» قدم اول: پیدا کردنِ مسیر؛ قدم دوم: درست کردنِ یه طنابِ کوچک از مو؛ قدم سوم: بالا رفتن. هر شب فقط یک قدم برداشت. بعضی شب‌ها خسته بود یا ترسیده بود، اما همان یک قدم را انجام داد و کنارش تیک زد.',
+          fallbackEmoji: '🗺️',
+          interactiveQuestion: 'وقتی خسته‌ای، چه کار می‌کنی که کارت را نصفه نگذاری؟',
+          goldenWords: [
+            StoryVocabularyWord(word: 'مسیر', emoji: '🛣️', meaning: 'راهی که باید بروی تا برسی'),
+            StoryVocabularyWord(word: 'قدم', emoji: '👣', meaning: 'یک کارِ کوچک از کارهای بزرگ'),
+          ],
+        ),
+        ChildrenStoryPage(
+          pageNumber: 3,
+          title: 'ستاره‌ها از بالای تپه',
+          text: 'بعد از ده شب، فندقی به بالای تپه رسید. آنجا دست‌هاش را باز کرد؛ آسمان پر بود از ستاره‌های بزرگ و نزدیک. فهمید ستاره که روی آب نبود؛ اما او به جای آن، آسمان را گرفته بود. با خودش گفت: «دفعهٔ بعد، هم ستاره‌ی روی آب را نگاه می‌کنم، هم یه هدفِ تازه می‌گذارم.» و خوابش برد در گرمِ موفقیت.',
+          fallbackEmoji: '⛰️',
+          interactiveQuestion: 'وقتی به هدفت رسیدی، هدفِ بعدی‌ات چیست؟',
+          goldenWords: [
+            StoryVocabularyWord(word: 'تپه', emoji: '⛰️', meaning: 'بلندی کوچک‌تر از کوه'),
+            StoryVocabularyWord(word: 'موفقیت', emoji: '🏅', meaning: 'رسیدن به کاری که می‌خواستیم'),
+          ],
+        ),
+      ],
+      quizQuestions: [
+        StoryQuizQuestion(
+          question: 'چرا فندقی نتوانست ستاره را از آب بگیرد؟',
+          options: ['چون آن تصویرِ ستاره بود، نه خودِ ستاره 🌠', 'چون ستاره سنگین بود 🪨', 'چون آب سرد بود 🧊'],
+          correctIndex: 0,
+          explanation: 'آفرین! تصویر روی آب، خودِ چیز نیست.',
+        ),
+        StoryQuizQuestion(
+          question: 'فندقی چطور به هدفش رسید؟',
+          options: ['هر شب یک قدم کوچک برداشت 👣', 'یک‌شب همه را انجام داد 🌙', 'فقط آرزو کرد 🙏'],
+          correctIndex: 0,
+          explanation: 'دقیقا! هدف بزرگ با قدم‌های کوچک ممکن می‌شود.',
+        ),
+      ],
+    ),
+
+    // ۱۸. بادبادک روی درخت
+    ChildrenStory(
+      id: 'story_kite_tree',
+      title: 'بادبادکِ روی درخت',
+      subtitle: 'قصهٔ فکر کردن و کمک خواستن',
+      description: 'بادبادک فندقی روی شاخهٔ بلند گیر می‌کند. او تنها نمی‌خواهد جانش را به خطر بیندازد و یاد می‌گیرد با همفکری، راهِ امن پیدا کند.',
+      coverEmoji: '🪁',
+      coverAsset: 'assets/stories/story_kite_tree.webp',
+      category: StoryCategoryType.adventure,
+      categoryLabel: 'ماجراجویی و شجاعت',
+      readingTime: '۴ دقیقه',
+      moralMessage: 'برای کارهای خطرناک، تنهایی اقدام نکن؛ از بزرگ‌ترها کمک بخواه و اول فکر کن.',
+      themeColor: Color(0xFF00838F),
+      gradient: LinearGradient(
+        colors: [Color(0xFF006064), Color(0xFF80DEEA)],
+        begin: Alignment.topLeft,
+        end: Alignment.bottomRight,
+      ),
+      isFeatured: false,
+      pages: [
+        ChildrenStoryPage(
+          pageNumber: 1,
+          title: 'باد، بادبادک، و یک شاخه',
+          text: 'یک روز بادی، فندقی بادبادکِ کاغذی‌اش را برداشت و دوید وسط دشت. باد آن‌قدر قوی بود که بادبادک رفت بالا و بالاتر، تا اینکه روی شاخهٔ بلندِ چنار گیر کرد. فندقی پرید، دستش نرسید. خواست مثل سنجاب از تنه بالا برود، اما یادش آمد که بارها فندقیِ بزرگ‌تر به او گفته بود: «جایی که پایت محکم نیست، نرو.»',
+          fallbackEmoji: '🪁',
+          interactiveQuestion: 'وقتی چیزی دست‌نیافتنی می‌شود، چه کار می‌کنی؟',
+          goldenWords: [
+            StoryVocabularyWord(word: 'بادبادک', emoji: '🪁', meaning: 'اسباب‌بازی کاغذی که با باد پرواز می‌کند'),
+            StoryVocabularyWord(word: 'محکم', emoji: '💪', meaning: 'ثابت و استوار، که تکان نمی‌خورد'),
+          ],
+        ),
+        ChildrenStoryPage(
+          pageNumber: 2,
+          title: 'سه تا پیشنهاد روی چمن',
+          text: 'فندقی سه پیشنهاد را روی چمن نوشت. اول: بالا رفتن از درخت. دوم: تکان دادنِ تنه. سوم: صدا کردنِ دارکوب. دو اول خطر داشت؛ بادبادک پاره می‌شد یا شاخه می‌شکست. اما دارکوب نوکِ بلند و دقیق داشت و می‌توانست نخ را آزاد کند. فندقی فهمید هر ماموریتی، ابزار و یارِ خودش را می‌خواهد.',
+          fallbackEmoji: '🐦',
+          interactiveQuestion: 'تو چه کاری را با کمکِ یک دوستِ ماهر بهتر انجام می‌دهی؟',
+          goldenWords: [
+            StoryVocabularyWord(word: 'پیشنهاد', emoji: '💡', meaning: 'ایده‌ای برای درست کردن یک کار'),
+            StoryVocabularyWord(word: 'ابزار', emoji: '🛠️', meaning: 'چیزی که با آن کاری را انجام می‌دهیم'),
+          ],
+        ),
+        ChildrenStoryPage(
+          pageNumber: 3,
+          title: 'نوکِ دارکوب، نخِ فندقی',
+          text: 'دارکوب آمد و با نوکش گرهٔ نخ را شل کرد. بادبادک آرام پایین آمد. پاره نشده بود، فقط کمی خاکی شد. فندقی تشکر کرد و گفت: «فکر می‌کردم تنهایی می‌تونم، اما فهمیدم کمک خواستن هم یک مهارته.» آن شب، بادبادک را روی میز گذاشت و برای اولین بار، به‌جای پرواز، یک قصه برایش تعریف کرد.',
+          fallbackEmoji: '🤝',
+          interactiveQuestion: 'کمک خواستن را مهارت می‌داني یا سختی؟ چرا؟',
+          goldenWords: [
+            StoryVocabularyWord(word: 'مهارت', emoji: '🎓', meaning: 'کاری که با تمرین خوب بلد هستیم'),
+            StoryVocabularyWord(word: 'تشکر', emoji: '🙏', meaning: 'حرفِ قدردانی وقتی کسی کمکمان می‌کند'),
+          ],
+        ),
+      ],
+      quizQuestions: [
+        StoryQuizQuestion(
+          question: 'چرا فندقی از درخت بالا نرفت؟',
+          options: ['چون جای امنی نبود و می‌توانست بیفتد ⚠️', 'چون درخت کوتah بود 🌳', 'چون خسته بود 😴'],
+          correctIndex: 0,
+          explanation: 'آفرین! وقتی پایمان محکم نیست، کمک خواستن بهتر از خطر کردن است.',
+        ),
+        StoryQuizQuestion(
+          question: 'چه کسی بادبادک را نجات داد؟',
+          options: ['دارکوب با نوکِ دقیقش 🐦', 'خرگوش با پریدن 🐰', 'باد با شدت بیشتر 💨'],
+          correctIndex: 0,
+          explanation: 'دقیقا! هر کاری یار و ابزارِ خودش را می‌خواهد.',
+        ),
+      ],
+    ),
+
+    // ۱۹. گوسفندهای شمارشی
+    ChildrenStory(
+      id: 'story_sheep_count',
+      title: 'گوسفندهای خواب‌آلود',
+      subtitle: 'قصهٔ شمارش و آرام شدن پیش از خواب',
+      description: 'برای خوابش بردن، فندقی باید گوسفندها را از نرده رد کند و بشمارد؛ اما یکی از گوسفندها شیطنت می‌کند و شمارش خراب می‌شود.',
+      coverEmoji: '🐑',
+      coverAsset: 'assets/stories/story_sheep_count.webp',
+      category: StoryCategoryType.nature,
+      categoryLabel: 'طبیعت و حیوانات',
+      readingTime: '۴ دقیقه',
+      moralMessage: 'شمارش و کارهای آرام قبل از خواب، به بدن و ذهن کمک می‌کند خواب بروند.',
+      themeColor: Color(0xFF5C6BC0),
+      gradient: LinearGradient(
+        colors: [Color(0xFF283593), Color(0xFF9FA8DA)],
+        begin: Alignment.topLeft,
+        end: Alignment.bottomRight,
+      ),
+      isFeatured: false,
+      pages: [
+        ChildrenStoryPage(
+          pageNumber: 1,
+          title: 'شب و نردهٔ چوبی',
+          text: 'شب شده بود و فندقی خوابش نمی‌برد. پیرمردِ گله گفت: «گوسفندها را از نرده رد کن و بشمار. هر عدد که آرام‌تر بگویی، چشم‌های تو سنگین‌تر می‌شود.» فندقی روی تپه نشست. یک گوسف، دو گوسف، سه گوسف… پشم‌های سفید مثل ابرهای کوچولو یکی‌یکی پر می‌کشیدند بالا.',
+          fallbackEmoji: '🐑',
+          interactiveQuestion: 'قبل از خواب چه کاری به تو آرامش می‌دهد؟',
+          goldenWords: [
+            StoryVocabularyWord(word: 'گله', emoji: '🐑', meaning: 'گروهی از حیوانات که با هم زندگی می‌کنند'),
+            StoryVocabularyWord(word: 'شمارش', emoji: '🔢', meaning: 'با ترتیب عدد گفتن و شمردن'),
+          ],
+        ),
+        ChildrenStoryPage(
+          pageNumber: 2,
+          title: 'گوسفولای شیطون',
+          text: 'تا عدد هفت همه‌چیز درست بود که یک برهٔ کوچولو، به‌جای پریدن از نرده، رفت دورِ درخت و پنهان شد. فندقی گفت: «هشت… نُه…» اما بعد شک کرد: «صبر کن! یکی نبود که!» شمارش خراب شد و چشم‌هایش دیگر خواب‌آلود نبود. خندید و رفت سراغ بره. آن‌قدر بامزه بود که نتوانست ناراحتش باشد.',
+          fallbackEmoji: '🌳',
+          interactiveQuestion: 'وقتی وسطِ کاری چیزی عوض می‌شود، چه کار می‌کنی؟',
+          goldenWords: [
+            StoryVocabularyWord(word: 'بره', emoji: '🐑', meaning: 'بچهٔ گوسفند'),
+            StoryVocabularyWord(word: 'دوباره', emoji: '🔁', meaning: 'از نو شروع کردن'),
+          ],
+        ),
+        ChildrenStoryPage(
+          pageNumber: 3,
+          title: 'بیست تا، با صدای آروم',
+          text: 'فندقی و پیرمرد، بره را با یک تکه علوفه از پشت درخت بیرون آوردند. بعد از اول شمردند؛ آروم‌آروم، تا بیست. وقتی به «بیست» رسید، صدای فندقی کش آمد و خمیازه‌ای بلند کشید. سرش روی زانوهای پیرمرد گذاشت و خوابید. خوابِ خوب، پاداشِ شمارشِ آهسته بود.',
+          fallbackEmoji: '😴',
+          interactiveQuestion: 'صدای آرام چه فرقی با صدای بلند دارد؟ کی بهتر است؟',
+          goldenWords: [
+            StoryVocabularyWord(word: 'علوفه', emoji: '🌾', meaning: 'گیاهی که حیوانات می‌خورند'),
+            StoryVocabularyWord(word: 'خمیازه', emoji: '🥱', meaning: 'دهان باز کردن وقتی خواب‌آلودیم'),
+          ],
+        ),
+      ],
+      quizQuestions: [
+        StoryQuizQuestion(
+          question: 'چرا شمارش خراب شد؟',
+          options: ['یک بره رفت دور درخت پنهان شد 🌳', 'باد شماره‌ها را برد 💨', 'فندقی عدد هشت را بلد نبود 🔢'],
+          correctIndex: 0,
+          explanation: 'آفرین! یکی از گوسفندها جا ماند و شمارش به هم ریخت.',
+        ),
+        StoryQuizQuestion(
+          question: 'فندقی چطور خوابش برد؟',
+          options: ['با شمردنِ آرامِ یک تا بیست 🔢', 'با دویدن روی تپه 🏃', 'با خوردن شام 🍚'],
+          correctIndex: 0,
+          explanation: 'دقیقا! صدای آرام و شمارش، ذهن را برای خواب آماده می‌کند.',
+        ),
+      ],
+    ),
+
+    // ۲۰. نون و سکه
+    ChildrenStory(
+      id: 'story_bread_market',
+      title: 'سه سکه و یک نون',
+      subtitle: 'قصهٔ پس‌انداز و قدرِ نعمت',
+      description: 'فندقی با سه سکه‌اش به بازار می‌رود و باید انتخاب کند: یک بار خریدِ زیاد یا دو روز نونِ تازه. یاد می‌گیرد که اندازه بخرد.',
+      coverEmoji: '🥖',
+      coverAsset: 'assets/stories/story_bread_market.webp',
+      category: StoryCategoryType.morals,
+      categoryLabel: 'پند و اخلاق',
+      readingTime: '۴ دقیقه',
+      moralMessage: 'اندازه خریدن و پس‌انداز کردن، هم از اسراف جلوگیری می‌کند، هم دل را آرام.',
+      themeColor: Color(0xFF8D6E63),
+      gradient: LinearGradient(
+        colors: [Color(0xFF4E342E), Color(0xFFD7CCC8)],
+        begin: Alignment.topLeft,
+        end: Alignment.bottomRight,
+      ),
+      isFeatured: false,
+      pages: [
+        ChildrenStoryPage(
+          pageNumber: 1,
+          title: 'سه سکه تو جیب',
+          text: 'فندقی سه سکه‌ی درخشانی که از مأموریت‌های روزانه جمع کرده بود را در کیسه‌ی کوچولو گذاشت و رفت نونواییِ جنگل. بوی نونِ گرم تا درِ مغازه آمده بود. نونوا گفت: «یک نون دو سکه است. با سه سکه‌ات می‌توانی یک نونِ بزرگ و یک مربا هم بخری، یا دو تا نونِ کوچک برای امروز و فردا.»',
+          fallbackEmoji: '🥖',
+          interactiveQuestion: 'وقتی پول زیادی نداری، چطور انتخاب می‌کنی؟',
+          goldenWords: [
+            StoryVocabularyWord(word: 'نونوا', emoji: '👨‍🍳', meaning: 'کسی که نون می‌پزد'),
+            StoryVocabularyWord(word: 'انتخاب', emoji: '🤔', meaning: 'درست کردن یک چیز بین چند چیز'),
+          ],
+        ),
+        ChildrenStoryPage(
+          pageNumber: 2,
+          title: 'چیزی که فقط امروز قشنگ است',
+          text: 'فندقی اول دلش مربا می‌خواست. اما دید یک بچه‌مورچه جلوی نونوایی نشسته و هیچ چیزی ندارد. با خودش فکر کرد: «اگه مربا بخرم، فقط من خوشحال می‌شم؛ اگه یک نون اضافه بگیرم، دو تا خوشحال می‌شن.» سه سکه‌اش را داد و دو نونِ کوچک و یک لیوان آب‌انگور گرفت.',
+          fallbackEmoji: '🐜',
+          interactiveQuestion: 'تقسیم کردن، از چه چیزهایی کمتر می‌کند و چه چیزهایی بیشتر؟',
+          goldenWords: [
+            StoryVocabularyWord(word: 'سکه', emoji: '🪙', meaning: 'پولِ فلزیِ گرد'),
+            StoryVocabularyWord(word: 'مهربانی', emoji: '💗', meaning: 'کارِ خوب برای خوشحالی دیگران'),
+          ],
+        ),
+        ChildrenStoryPage(
+          pageNumber: 3,
+          title: 'نونِ دوم، خوشمزه‌تر',
+          text: 'فندقی یک نون را همان روز با مادر خورد و دیگری را فردا. نونِ دوم کمی سفت شده بود، اما وقتی آن را در چایِ گرم زد، نرم و عالی شد. در راه خانه با خودش گفت: «پس‌انداز یعنی همین: چیزی را برای بعد نگه داری.» آن شب، کیسه‌ی خالی‌اش را شست تا دفعه‌ی بعد با افتخار پرش کند.',
+          fallbackEmoji: '🍵',
+          interactiveQuestion: 'چرا گاهی خوب است چیزی را برای فردا نگه داریم؟',
+          goldenWords: [
+            StoryVocabularyWord(word: 'پس‌انداز', emoji: '🏦', meaning: 'نگه‌داشتن اندازه‌ای از پول یا چیزها برای بعد'),
+            StoryVocabularyWord(word: 'اسراف', emoji: '🚱', meaning: 'بیش از نیاز مصرف کردن'),
+          ],
+        ),
+      ],
+      quizQuestions: [
+        StoryQuizQuestion(
+          question: 'فندقی با سه سکه چه خرید؟',
+          options: ['دو نونِ کوچک و یک لیوان آب‌انگور 🥖', 'یک نونِ بزرگ و مربا 🍯', 'هیچ چیزی 🚫'],
+          correctIndex: 0,
+          explanation: 'آفرین! او اندازه خرید تا برای فردا هم بماند.',
+        ),
+        StoryQuizQuestion(
+          question: 'چرا نونِ دوم خوشمزه شد؟',
+          options: ['چون در چایِ گرم زده شد 🍵', 'چون مربا داشت 🍯', 'چون تازه‌تر بود 🥖'],
+          correctIndex: 0,
+          explanation: 'دقیقا! صبر و اندازه‌نگه‌داشتن، خوشی را طولانی می‌کند.',
+        ),
+      ],
+    ),
+
+    // ۲۱. چراغ‌های خیابان
+    ChildrenStory(
+      id: 'story_crossing_duck',
+      title: 'خط‌کشی و سه چراغ',
+      subtitle: 'قصهٔ ایمنی در خیابان',
+      description: 'اردک کوچولو می‌خواهد از خیابان رد شود و می‌آموزد که قبل از رد شدن، به چراغ و خط‌کشی نگاه کند و دست بزرگ‌ترها را بگیر.',
+      coverEmoji: '🚦',
+      coverAsset: 'assets/stories/story_crossing_duck.webp',
+      category: StoryCategoryType.morals,
+      categoryLabel: 'پند و اخلاق',
+      readingTime: '۴ دقیقه',
+      moralMessage: 'از خط‌عبور و با چراغ سبز رد شو؛ همیشه دست یک بزرگ‌تر را بگیر.',
+      themeColor: Color(0xFFEF5350),
+      gradient: LinearGradient(
+        colors: [Color(0xFFB71C1C), Color(0xFFFFCDD2)],
+        begin: Alignment.topLeft,
+        end: Alignment.bottomRight,
+      ),
+      isFeatured: false,
+      pages: [
+        ChildrenStoryPage(
+          pageNumber: 1,
+          title: 'پلی که نبود',
+          text: 'مدرسه‌ی جنگل از خیابان آن طرف بود. اردک کوچولو عجله داشت چون قرار بود نوبتش در نمایش شود. خواست همان‌جا از وسط خیابان رد شود که «لاک‌پشت مربی» آرام گفت: «صبر کن عزیزم. اینجا پل نیست، اما جایِ امن دارد: خط‌کشی‌های سفید.» اردک نفس عمیق کشید و ایستاد.',
+          fallbackEmoji: '🚸',
+          interactiveQuestion: 'قبل از رد شدن از خیابان چه کاری باید انجام دهیم؟',
+          goldenWords: [
+            StoryVocabularyWord(word: 'خط‌کشی', emoji: '🛣️', meaning: 'خط‌های سفیدی که جای رد شدنِ عابر است'),
+            StoryVocabularyWord(word: 'عجله', emoji: '⏱️', meaning: 'می‌خواهیم کار زود انجام شود'),
+          ],
+        ),
+        ChildrenStoryPage(
+          pageNumber: 2,
+          title: 'قرمز یعنی بایست',
+          text: 'سه چراغ بالای خیابان روشن بود. اولی قرمز؛ لاک‌پشت گفت: «قرمز یعنی بایست، حتی اگر هیچ ماشینی نبینی.» چراغ زرد شد: «آماده شو.» و چراغ سبز که روشن شد، اردک دست مربی را گرفت، اول به چپ نگاه کرد، بعد به راست، و بعد آرام از روی خط‌ها رد شد. ماشین‌ها جلوی او ایستاده بودند، چون او قانون را رعایت کرده بود.',
+          fallbackEmoji: '🚦',
+          interactiveQuestion: 'وقتی چراغ قرمز است و خیابان خالی، چه کار می‌کنی؟',
+          goldenWords: [
+            StoryVocabularyWord(word: 'قرمز', emoji: '🔴', meaning: 'رنگِ بایست در چراغ راهنمایی'),
+            StoryVocabularyWord(word: 'قانون', emoji: '📋', meaning: 'کارهایی که همه باید رعایت کنند تا امن بمانیم'),
+          ],
+        ),
+        ChildrenStoryPage(
+          pageNumber: 3,
+          title: 'نمایش با یک دقیقه تأخیر',
+          text: 'وقتی رسیدند، نمایش شروع شده بود و دو تا صندلی خالی مانده بود. اردک کمی ناراحت شد. اما لاک‌پشت گفت: «تو امروز جانِ خودت را نگه داشتی؛ این از هر نمایشی مهم‌تر است.» فردا، اردک به همه‌ی بچه‌ها یاد داد که با چراغ سبز رد شوند و دست هم را بگیرند. او دیگر عجله نکرد.',
+          fallbackEmoji: '🦆',
+          interactiveQuestion: 'به نظر تو چرا امن بودن از زود رسیدن مهم‌تر است؟',
+          goldenWords: [
+            StoryVocabularyWord(word: 'تأخیر', emoji: '⌛', meaning: 'دیرتر از وقتِ لازم رسیدن'),
+            StoryVocabularyWord(word: 'مراقبت', emoji: '🧡', meaning: 'دقت کردن تا چیزی خراب نشود'),
+          ],
+        ),
+      ],
+      quizQuestions: [
+        StoryQuizQuestion(
+          question: 'وقتی چراغ قرمز است چه کار می‌کنیم؟',
+          options: ['می‌ایستیم، حتی اگر خیابان خالی باشد 🛑', 'زود رد می‌شویم 🏃', 'راه می‌رویم با عجله 🚶'],
+          correctIndex: 0,
+          explanation: 'آفرین! قرمز یعنی بایست.',
+        ),
+        StoryQuizQuestion(
+          question: 'مربی لاک‌پشت چه چیزی را مهم‌تر دانست؟',
+          options: ['نگه داشتن جانِ اردک 🧡', 'رسیدن به نمایش 🎭', 'برنده شدن در بازی 🏆'],
+          correctIndex: 0,
+          explanation: 'دقیقا! هیچ کاری مهم‌تر از امن بودن نیست.',
+        ),
+      ],
+    ),
+
+    // ۲۲. ماهِ خواب‌آلود
+    ChildrenStory(
+      id: 'story_sleepy_moon',
+      title: 'ماه و کارهای قبل از خواب',
+      subtitle: 'قصهٔ برنامهٔ خواب و بهداشت',
+      description: 'ماه امشب نمی‌تواند بخوابد چون بچه‌ها هنوز کارهای کوچکِ قبل از خواب را انجام نداده‌اند. فندقی با او قرارداد می‌بندد: مسواک، لباسِ خواب و یک قصه کوتاه.',
+      coverEmoji: '🌙',
+      coverAsset: 'assets/stories/story_sleepy_moon.webp',
+      category: StoryCategoryType.nature,
+      categoryLabel: 'طبیعت و حیوانات',
+      readingTime: '۴ دقیقه',
+      moralMessage: 'هر شب همین چهار کارِ کوچک، خواب را آسان و صبح را شاد می‌کند.',
+      themeColor: Color(0xFF3949AB),
+      gradient: LinearGradient(
+        colors: [Color(0xFF1A237E), Color(0xFF7986CB)],
+        begin: Alignment.topLeft,
+        end: Alignment.bottomRight,
+      ),
+      isFeatured: true,
+      pages: [
+        ChildrenStoryPage(
+          pageNumber: 1,
+          title: 'ماه چشمهایش باز ماند',
+          text: 'ساعت نه شد و ماه بالای آسمان ایستاد، اما چشمانش باز بود. ماه با خودش گفت: «تا وقتی بچه‌های جنگل خواب نروند، من نمی‌تونم خاموش شم.» پایین را نگاه کرد: فندقی هنوز توی حیاط بود، با موهای بهم‌ریخته و دست‌های گلی، در حالی که خرگوش داشت با ماشینِ اسباب‌بازی‌اش بازی می‌کرد.',
+          fallbackEmoji: '🌙',
+          interactiveQuestion: 'شب‌ها قبل از خواب چه کارهایی انجام می‌دهی؟',
+          goldenWords: [
+            StoryVocabularyWord(word: 'خاموش', emoji: '🌑', meaning: 'بی‌نور و تاریک شدن'),
+            StoryVocabularyWord(word: 'بهم‌ریخته', emoji: '💇', meaning: 'نامرتب، مثل موهای بعد از بازی'),
+          ],
+        ),
+        ChildrenStoryPage(
+          pageNumber: 2,
+          title: 'چهار تا کارِ کوچک',
+          text: 'فندقی یک کاغذ برداشت و چهار کار را نوشت: دست‌وشو، مسواک، لباسِ خواب، و یک قصه‌ی کوتاه. هر کدام را که انجام می‌داد، یک تیک قرمز می‌زد. دست‌وشو که کرد، گلی‌ها از کفِ دستش رفت. مسواک که زد، حباب‌های سفید دهانش مثل برف شد. لباسِ خوابِ آبی‌اش را پوشید و رفت پیش مادر: «یه قصه، فقط یه قصه!»',
+          fallbackEmoji: '🛁',
+          interactiveQuestion: 'کدام یک از این کارها برای تو سخت‌تر است؟',
+          goldenWords: [
+            StoryVocabularyWord(word: 'مسواک', emoji: '🪥', meaning: 'ابزاری برای تمیز کردنِ دندان‌ها'),
+            StoryVocabularyWord(word: 'قرار', emoji: '🤝', meaning: 'چیزی که قول می‌دهیم انجام دهیم'),
+          ],
+        ),
+        ChildrenStoryPage(
+          pageNumber: 3,
+          title: 'ماه نفس عمیق کشید',
+          text: 'وقتی تیکِ چهارم هم خورد، فندقی چراغ خواب ستاره‌ای‌اش را روشن کرد و چشم‌هایش بسته شد. ماه بالای پنجره لبخند زد، نفس عمیق کشید و مثل یک لامپِ کم‌نور، آرام خاموش شد. صبح، آفتاب به جای ماه آمد و به فندقی گفت: «دیشب تو خوابت برد، پس من هم راحت استراحت کردم.»',
+          fallbackEmoji: '⭐',
+          interactiveQuestion: 'چرا خواب رفتنِ بچه‌ها به ماه هم آرامش می‌دهد؟',
+          goldenWords: [
+            StoryVocabularyWord(word: 'چراغ خواب', emoji: '💡', meaning: 'نورِ کم و گرم برای خوابیدن'),
+            StoryVocabularyWord(word: 'استراحت', emoji: '😌', meaning: 'آرام بودن و انرژی گرفتن دوباره'),
+          ],
+        ),
+      ],
+      quizQuestions: [
+        StoryQuizQuestion(
+          question: 'کدام کار جزو چهار کارِ قبل از خواب نبود؟',
+          options: ['بازی با ماشین اسباب‌بازی 🚗', 'مسواک زدن 🪥', 'لباس خواب پوشیدن 👕'],
+          correctIndex: 0,
+          explanation: 'آفرین! بازی را باید کنار گذاشت تا چشم‌ها خواب‌آلود شوند.',
+        ),
+        StoryQuizQuestion(
+          question: 'ماه کی توانست بخوابد؟',
+          options: ['وقتی فندقی چشم‌هایش بسته شد 😴', 'وقتی آفتاب آمد ☀️', 'هرگز 🌙'],
+          correctIndex: 0,
+          explanation: 'دقیقا! با خوابِ بچه‌ها، ماه هم آرام گرفت.',
+        ),
+      ],
+    ),
+
+    // ۲۳. اولین ویزیت دکتر
+    ChildrenStory(
+      id: 'story_doctor_visit',
+      title: 'دکترِ مهربان جنگل',
+      subtitle: 'قصهٔ ترس از دکتر و تزریق',
+      description: 'فندقی سرما خورده و باید پیش دکتر برود. او می‌ترسد، اما می‌فهمد که دکتر دشمن نیست؛ و یک نفس عمیق، سوزن را کوچک می‌کند.',
+      coverEmoji: '🩺',
+      coverAsset: 'assets/stories/story_doctor_visit.webp',
+      category: StoryCategoryType.morals,
+      categoryLabel: 'پند و اخلاق',
+      readingTime: '۴ دقیقه',
+      moralMessage: 'رفتن پیش دکتر یعنی مواظب خود بودن؛ ترس را با یک نفس عمیق و حرف زدن کم کن.',
+      themeColor: Color(0xFF00897B),
+      gradient: LinearGradient(
+        colors: [Color(0xFF00695C), Color(0xFF80CBC4)],
+        begin: Alignment.topLeft,
+        end: Alignment.bottomRight,
+      ),
+      isFeatured: false,
+      pages: [
+        ChildrenStoryPage(
+          pageNumber: 1,
+          title: 'گلوی دردناک و یک قرار',
+          text: 'فندقی دو روز بود گلوی‌اش درد می‌کرد و موقع سرفه، مثل بچه‌گربه صدا درمی‌آورد. مامان گفت: «امشب باید بریم پیش دکتر.» فندقی بالش را گرفت جلوی صورتش و گفت: «نمی‌رم. دکتر آمپول می‌زنه.» قلبش تندتند می‌زد و دلش پر از پروانه شده بود.',
+          fallbackEmoji: '🤒',
+          interactiveQuestion: 'وقتی می‌ترسی، بدنت چه پیامی به تو می‌دهد؟',
+          goldenWords: [
+            StoryVocabularyWord(word: 'ویزیت', emoji: '🩺', meaning: 'رفتن پیش دکتر برای معاینه شدن'),
+            StoryVocabularyWord(word: 'تزریق', emoji: '💉', meaning: 'دارو زدن با سرنگ، خیلی سریع'),
+          ],
+        ),
+        ChildrenStoryPage(
+          pageNumber: 2,
+          title: 'دکتری که توضیح داد',
+          text: 'توی مطب، دکتر جغدِ عینکی با لبخند گفت: «اول معاینه می‌کنم، هیچ کاری سخت نیست. دهنت رو باز کن و بگو آآآ.» بعد گفت: «گلوت قرمز شده. یک شربت داریم و اگر شربت کافی نبود، یک آمپولِ کوچک. امشب فقط شربت.» فندقی پرسید: «سوزن داره؟» دکتر گفت: «مثل یک نیشِ پشه، یک لحظه. تو می‌تونی حواست رو پرت کنی: نفس عمیق، یا عدد شمردن.»',
+          fallbackEmoji: '🦉',
+          interactiveQuestion: 'چرا خوب است دکتر کارش را برایمان توضیح بدهد؟',
+          goldenWords: [
+            StoryVocabularyWord(word: 'معاینه', emoji: '🔍', meaning: 'نگاه کردن و بررسی کردنِ بدن'),
+            StoryVocabularyWord(word: 'شربت', emoji: '🥄', meaning: 'داروی شیرین و مایع'),
+          ],
+        ),
+        ChildrenStoryPage(
+          pageNumber: 3,
+          title: 'یه نیش، یه برچسب',
+          text: 'فردا، وقتی نوبت آمپول شد، فندقی چشم‌هایش را بست و تا سه نفس عمیق کشید: یک… دو… سه… یک ضربه‌ی کوچک، مثل نیش پشه، و تمام. دکتر یک برچسبِ ستاره‌ای روی بازوش چسباند و گفت: «تو شجاع بودی.» فندقی در راه خانه با تعجب گفت: «مامان؟ فکر می‌کردم خیلی سخت‌تره.» و فردایش با شربتِ خوشمزه‌اش، سرفه‌ها هم رفتند.',
+          fallbackEmoji: '⭐',
+          interactiveQuestion: 'تو برای گذردن یک کارِ سخت چه حيله‌ای داری؟',
+          goldenWords: [
+            StoryVocabularyWord(word: 'شجاع', emoji: '🦁', meaning: 'با ترس، کار درست را انجام دادن'),
+            StoryVocabularyWord(word: 'برچسب', emoji: '🏷️', meaning: 'کاغذِ کوچولویی که می‌چسبانیم'),
+          ],
+        ),
+      ],
+      quizQuestions: [
+        StoryQuizQuestion(
+          question: 'چرا فندقی نمی‌خواست برود پیش دکتر؟',
+          options: ['چون از سوزن می‌ترسید 💉', 'چون دکتر بد بود 😠', 'چون بازی داشت 🧸'],
+          correctIndex: 0,
+          explanation: 'آفرین! ترس او طبیعی بود، اما با توضیح و نفس عمیق کم شد.',
+        ),
+        StoryQuizQuestion(
+          question: 'دکتر جغد چه راهی برای ترس به او داد؟',
+          options: ['نفس عمیق و حواس‌پرتی آرام 🌬️', 'گریه کردن 😢', 'دویدن 🏃'],
+          correctIndex: 0,
+          explanation: 'دقیقا! کارِ سخت با یک نفس عمیق کوچک‌تر می‌شود.',
+        ),
+      ],
+    ),
+
+    // ۲۴. چترِ مشترک
+    ChildrenStory(
+      id: 'story_sharing_umbrella',
+      title: 'چترِ دو نفره',
+      subtitle: 'قصهٔ همدلی و خیسی در باران',
+      description: 'باران بی‌موقع می‌بارد و فندقی یک چتر بیشتر ندارد. او باید انتخاب کند: خود خشک بماند یا یکی از دوست‌هایش را هم زیر چتر بگیرد.',
+      coverEmoji: '☔',
+      coverAsset: 'assets/stories/story_sharing_umbrella.webp',
+      category: StoryCategoryType.friendship,
+      categoryLabel: 'دوستی و مهربانی',
+      readingTime: '۴ دقیقه',
+      moralMessage: 'همدلی یعنی خودت را جای دوستت بگذاری؛ نصف چتر، دوستی را دو برابر می‌کند.',
+      themeColor: Color(0xFF0288D1),
+      gradient: LinearGradient(
+        colors: [Color(0xFF01579B), Color(0xFF4FC3F7)],
+        begin: Alignment.topLeft,
+        end: Alignment.bottomRight,
+      ),
+      isFeatured: false,
+      pages: [
+        ChildrenStoryPage(
+          pageNumber: 1,
+          title: 'آسمان یکدفعه گریه کرد',
+          text: 'فندقی از مدرسه برمی‌گشت که ابرها سیاه شدند و باران تند شروع شد. خوشحال شد چون چترِ زردِ کوچکش را همراه داشت. چند قدم آن‌طرف‌تر، «جوجه‌تیغی» زیر برگِ بزرگ یک درخت ایستاده بود و تیغ‌هایش خیس و سنگین شده بود. برگ نمی‌توانست جوجه‌تیغی خشک نگه دارد. فندقی چتر را نگاه کرد، بعد جوجه‌تیغی را.',
+          fallbackEmoji: '🌧️',
+          interactiveQuestion: 'وقتی دوستت مشکلی دارد، اول چه کاری می‌کنی؟',
+          goldenWords: [
+            StoryVocabularyWord(word: 'چتر', emoji: '☂️', meaning: 'ابزاری که جلوی باران را می‌گیرد'),
+            StoryVocabularyWord(word: 'همدلی', emoji: '💗', meaning: 'خود را جای کسی دیگر گذاشتن'),
+          ],
+        ),
+        ChildrenStoryPage(
+          pageNumber: 2,
+          title: 'چترِ گرد، دو تا سر',
+          text: 'فندقی دوید و گفت: «بیا زیر چترم.» چتر کوچک بود و سَرِ تیغ‌دارِ جوجه‌تیغی، پارچهٔ چتر را کمی فرورفته کرد. هر دو خندیدند. جوجه‌تیغی گفت: «بخاطرِ تیغ‌هام شونه‌ات خیس شد.» فندقی گفت: «عیبی نداره، من خشک‌شدن رو بلدم، تو اما نه!» آن‌ها آهسته‌آهسته رفتند، و باران روی چتر آهنگ می‌زد.',
+          fallbackEmoji: '☂️',
+          interactiveQuestion: 'اگر دوستت ناخواسته زحمتی ایجاد کرد، چه می‌گویی؟',
+          goldenWords: [
+            StoryVocabularyWord(word: 'عیبی نداره', emoji: '🙌', meaning: 'ناراحت نشو، مشکلی نیست'),
+            StoryVocabularyWord(word: 'آهسته', emoji: '🐢', meaning: 'آرام و بی‌عجله'),
+          ],
+        ),
+        ChildrenStoryPage(
+          pageNumber: 3,
+          title: 'یه چتر، دو تا خانه',
+          text: 'جلوی خانه جوجه‌تیغی، او گفت: «فردا من هم با دوچرخه‌ام می‌ام پیش تو تا توی باران خیس نشی.» فندقی خشک و خوشحال رفت تو خانه و به مامان گفت: «امشب شونه‌ام خیس شد، اما دلم خشک بود.» مامان خندید و حوله‌ی گرم آورد. آن شب، صدای باران روی پشت‌بام، قشنگ‌ترین صدای دنیا بود.',
+          fallbackEmoji: '🏠',
+          interactiveQuestion: 'چرا گاهی کمک کردن، برای خودمان هم خوشحالی می‌آورد؟',
+          goldenWords: [
+            StoryVocabularyWord(word: 'حوله', emoji: '🛁', meaning: 'پارچه‌ی بزرگ و نرم برای خشک کردن'),
+            StoryVocabularyWord(word: 'قدردانی', emoji: '🙏', meaning: 'تشکر کردن با حرف یا کار'),
+          ],
+        ),
+      ],
+      quizQuestions: [
+        StoryQuizQuestion(
+          question: 'فندقی با چترِ کوچکش چه کرد؟',
+          options: ['جوجه‌تیغی را هم زیر چتر گرفت ☂️', 'خودش تند تند رفت 🏃', 'چتر را داد و خیس شد 🌧️'],
+          correctIndex: 0,
+          explanation: 'آفرین! او خودش را جای دوستش گذاشت.',
+        ),
+        StoryQuizQuestion(
+          question: 'جوجه‌تیغی چه جبرانی کرد؟',
+          options: ['فردا با دوچرخه‌اش آمد تا فندقی خیس نشود 🚲', 'چتر نو خرید ☂️', 'ناراحت شد و رفت 😠'],
+          correctIndex: 0,
+          explanation: 'دقیقا! مهربانی، معمولاً برمی‌گردد.',
         ),
       ],
     ),

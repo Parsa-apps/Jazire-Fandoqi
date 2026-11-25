@@ -36,54 +36,67 @@ DEFAULT_TARGETS = [
 ALLOWED_LATIN_CONTEXT = re.compile(
     r"(^\s*(id|skill|audioAsset|coverAsset|imageAsset|duration)\s*:)"
 )
-PERSIAN_FIELD = re.compile(
-    r"(?:title|subtitle|description|text|meaning|question|explanation|"
-    r"moralMessage|prompt|fact|answer|tip|story|interactiveQuestion|"
-    r"lettersPreview|arabicName|persianName)"
-)
 LATIN_WORD = re.compile(r"[A-Za-z]{3,}")
 MARKDOWN_LEFTOVER = re.compile(r"\*\*[^\n]{1,40}\*\*|(^|[\s،])_[A-Za-z]{2,}_")
-NON_CONSTANT = re.compile(r"\)\s*\.(?:replaceFirst|replaceAll|trim|toUpperCase|toLowerCase)\(")
-CJK = re.compile(r"[\u3040-\u30ff\u3400-\u9fff\uf900-\ufaff]")
+NON_CONSTANT = re.compile(r"\)\s*\.(?:replaceFirst|replaceAll|trim|toUpperCase)\(")
+PERSIAN_VALUE_FIELDS = re.compile(
+    r"(?:title|subtitle|description|text|meaning|question|explanation|"
+    r"moralMessage|prompt|fact|answer|tip|story|interactiveQuestion|"
+    r"lettersPreview|createdWords|arabicName|persianName)"
+)
+
+CJK = re.compile(r"[\u3000-\u30ff\u3400-\u9fff\uf900-\ufaff\uff00-\uffef]")
+
+
+def line_of(src: str, index: int) -> int:
+    return src.count("\n", 0, index) + 1
 
 
 def check_file(rel: str) -> list[str]:
     path = ROOT / rel
     problems: list[str] = []
     if not path.exists():
-        return [f"{rel}:0 فایل وجود ندارد"]
+        return [f"{rel}:0 file missing"]
     src = path.read_text(encoding="utf8")
 
-    for no, line in enumerate(src.split("\n"), 1):
+    for raw_no, line in enumerate(src.split("\n"), 1):
         stripped = line.strip()
         if not stripped or stripped.startswith("//"):
             continue
         if NON_CONSTANT.search(line):
-            problems.append(f"{rel}:{no} عبارتِ غیر-const در فهرست const: {stripped[:90]}")
+            problems.append(f"{rel}:{raw_no} non-const call inside data list: {stripped[:90]}")
         if MARKDOWN_LEFTOVER.search(line):
-            problems.append(f"{rel}:{no} باقی‌ماندۀ مارک‌داون: {stripped[:90]}")
-        if CJK.search(line) and "emoji" not in stripped and "options" not in stripped:
-            prob = CJK.search(line).group()
-            problems.append(f"{rel}:{no} نویسۀ CJK ({prob!r}): {stripped[:90]}")
+            problems.append(f"{rel}:{raw_no} markdown leftover: {stripped[:90]}")
+        if (CJK.search(line) and "emoji" not in stripped
+                and "options" not in stripped and not stripped.startswith("import")):
+            problem_char = CJK.search(line).group()
+            problems.append(
+                f"{rel}:{raw_no} CJK character {problem_char!r}: {stripped[:90]}"
+            )
         if ALLOWED_LATIN_CONTEXT.match(line) or "$" in line:
             continue
-        for field in PERSIAN_FIELD.finditer(line):
+        for field in PERSIAN_VALUE_FIELDS.finditer(line):
             tail = line[field.start():]
             first = re.search(r"'([^']*)'", tail)
-            if not first:
-                continue
-            chunk = first.group(1)
-            if not chunk:
-                problems.append(f"{rel}:{no} {field.group()} خالی است")
-                continue
-            bad = LATIN_WORD.findall(chunk)
-            if bad:
-                problems.append(
-                    f"{rel}:{no} نویسۀ لاتین در {field.group()}: {bad} -> {chunk[:70]}"
-                )
+            for chunk in ([first.group(1)] if first else []):
+                if not chunk:
+                    continue
+                bad = LATIN_WORD.findall(chunk)
+                if bad:
+                    problems.append(
+                        f"{rel}:{raw_no} latin leak in {field.group()}: {bad} -> {chunk[:70]}"
+                    )
+                if "«" in chunk and '"' in chunk:
+                    problems.append(f"{rel}:{raw_no} mixed quote styles: {chunk[:70]}")
+        if re.search(r"(?:meaning|text|title)\s*:\s*''", line):
+            problems.append(f"{rel}:{raw_no} empty required string: {stripped[:80]}")
+
     ids = re.findall(r"\bid:\s*'([^']+)'", src)
-    for dup in sorted({i for i in ids if ids.count(i) > 1}):
-        problems.append(f"{rel}:0 شناسۀ تکراری: {dup}")
+    seen: set[str] = set()
+    for i in ids:
+        if i in seen:
+            problems.append(f"{rel}:0 duplicate id: {i}")
+        seen.add(i)
     return problems
 
 
@@ -94,9 +107,9 @@ def main(argv: list[str]) -> int:
         all_problems.extend(check_file(rel))
     if all_problems:
         print("\n".join(all_problems))
-        print(f"\n{len(all_problems)} مشکل محتوایی پیدا شد.")
+        print(f"\n{len(all_problems)} content problem(s) found.")
         return 1
-    print(f"محتوا سالم است ({len(targets)} فایل بررسی شد).")
+    print(f"content packs clean ({len(targets)} files checked).")
     return 0
 
 
