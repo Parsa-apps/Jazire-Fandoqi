@@ -62,15 +62,16 @@ abstract final class ContentInventory {
   ///
   /// ترتيب مهم است: اول چیزی که والد برایش پول می‌دهد (محتوای بیشتر برای
   /// همان بچه)، بعد آرامش خیال (آفلاین/بدون تبلیغ)، بعد پشتیبانی.
+  /// هیچ ادعایی در این فهرست نیست که داخل برنامه پیدایش نشود.
   static List<(String title, String emoji, String subtitle)> paywallBenefits() =>
       <(String, String, String)>[
         (
           'همهٔ ${fa(learningCards)} کارت آموزشی و ${fa(animals)} حیوان',
           '🎮',
-          'اعداد، رنگ، شکل، حیوانات، شغل، مفاهیم و بدن — ${fa(cardsOf('animals') ~/ 2)} حیوان و ${fa(cardsOf('jobs') ~/ 2)} شغلِ قفل، باز می‌شود',
+          'اعداد، رنگ، شکل، حیوانات، شغل، مفاهیم و بدن — نیمهٔ قفلِ هر دنیا باز می‌شود',
         ),
         (
-          '${fa(lockedStories)} قصهٔ تازه + ${fa(lockedPoems)} شعر + ${fa(lockedLullabies)} لالایی',
+          '${fa(lockedStories)} قصهٔ دیگر + ${fa(lockedPoems)} شعر + ${fa(lockedLullabies)} لالایی',
           '📚',
           'قصه‌های مصور با کلمات طلایی و مسابقهٔ درک مطلب، همراه با خوانش صوتی',
         ),
@@ -82,7 +83,7 @@ abstract final class ContentInventory {
         (
           '${fa(lockedWorlds)} دنیای مهارت زندگی (از ${fa(lifeSkillQuestions)} سؤال)',
           '🧭',
-          'هفته و ماه ایرانی، تومان، ایمنی خانه و خیابان، آداب سفره، نوروز و یلدا',
+          'هفته و ماه ایرانی، تومان، ایمنی خیابان، بهداشت، قافیه و دقت',
         ),
         (
           '${fa(quranVerses)} آیهٔ قرآن کودک با معنی فارسی',
