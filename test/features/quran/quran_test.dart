@@ -6,8 +6,8 @@ import 'package:jazireh_fandoghi/core/learning_content/quran_data.dart';
 
 void main() {
   group('🕌 داده‌های قرآن کودک', () {
-    test('۸ سوره کوتاه جزء ۳۰ فهرست شده است', () {
-      expect(QuranData.all, hasLength(8));
+    test('۱۶ سوره کوتاه جزء ۳۰ فهرست شده است', () {
+      expect(QuranData.all, hasLength(16));
     });
 
     test('شناسه‌ها یکتا هستند', () {
@@ -25,8 +25,16 @@ void main() {
         'asr': 3,
         'nasr': 3,
         'fil': 5,
+        'qadr': 5,
+        'tin': 8,
+        'quraysh': 4,
+        'humazah': 9,
+        'duha': 11,
+        'sharh': 8,
+        'zalzalah': 8,
+        'maun': 7,
       };
-      expect(QuranData.totalVerses, 36);
+      expect(QuranData.totalVerses, 96);
       for (final surah in QuranData.all) {
         expect(
           surah.verseCount,

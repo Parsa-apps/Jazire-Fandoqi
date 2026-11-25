@@ -65,7 +65,7 @@ flutter_launcher_icons:
 flutter:
   uses-material-design: true
   assets:
-    # هویت بصری Parsa Apps — نسخهٔ بهینهٔ لوگوی رسمی برای اسپلش و نشان‌های
+    # هویت بصری Parsa Apps — نسخۀ بهینۀ لوگوی رسمی برای اسپلش و نشان‌های
     # درون‌برنامه‌ای. تصویر اصلی (assets/branding/parsa_apps_logo.png) فقط
     # مرجع تولید آیکون/نسخه‌های مشتق است و برای صرفه‌جویی در حجم نصب بسته
     # نمی‌شود؛ app_icon*.png هم فقط خوراک flutter_launcher_icons هستند.

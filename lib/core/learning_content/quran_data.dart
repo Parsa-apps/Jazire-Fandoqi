@@ -356,6 +356,391 @@ class QuranData {
         ),
       ],
     ),
+
+    // ══════ افزودهٔ بستهٔ محتوایی ۹.۰: ۸ سورهٔ کوتاه دیگر از جزء ۳۰ ══════
+    // ترتیب، همان ترتیبِ آموختن در مهدکودک‌هاست: اول سوره‌های بسیار کوتاه،
+    // بعد سوره‌های بلندتر. معناها ساده و کودک‌فهم نوشته شده‌اند.
+    // ۹) قدر
+    Surah(
+      id: 'qadr',
+      arabicName: 'سُورَةُ القَدْر',
+      persianName: 'سوره قدر',
+      revelation: 'مکی',
+      coverEmoji: '🌟',
+      themeColor: Color(0xFF283593),
+      gradient: LinearGradient(
+        colors: [Color(0xFF1A237E), Color(0xFF7986CB)],
+        begin: Alignment.topLeft,
+        end: Alignment.bottomRight,
+      ),
+      verses: <SurahVerse>[
+        SurahVerse(
+          arabic: 'إِنَّا أَنزَلْنَاهُ فِي لَيْلَةِ الْقَدْرِ',
+          meaning: 'ما قرآن را در شبِ قدر نازل کردیم.',
+        ),
+        SurahVerse(
+          arabic: 'وَمَا أَدْرَاكَ مَا لَيْلَةُ الْقَدْرِ',
+          meaning: 'می‌دانی شبِ قدر چیست؟',
+        ),
+        SurahVerse(
+          arabic: 'لَيْلَةُ الْقَدْرِ خَيْرٌ مِّنْ أَلْفِ شَهْرٍ',
+          meaning: 'شبِ قدر از هزار ماه بهتر است.',
+        ),
+        SurahVerse(
+          arabic:
+              'تَنَزَّلُ الْمَلَائِكَةُ وَالرُّوحُ فِيهَا بِإِذْنِ رَبِّهِم مِّن كُلِّ أَمْرٍ',
+          meaning:
+              'فرشتگان در آن شب، به اجازهٔ خدا، برای هر کاری پایین می‌آیند.',
+        ),
+        SurahVerse(
+          arabic: 'سَلَامٌ هِيَ حَتَّىٰ مَطْلَعِ الْفَجْرِ',
+          meaning: 'آن شب تا صبح، همه‌جا آرامش و سلامتی است.',
+        ),
+      ],
+    ),
+
+    // ۱۰) تین
+    Surah(
+      id: 'tin',
+      arabicName: 'سُورَةُ التِّين',
+      persianName: 'سوره تین',
+      revelation: 'مکی',
+      coverEmoji: '🌿',
+      themeColor: Color(0xFF558B2F),
+      gradient: LinearGradient(
+        colors: [Color(0xFF33691E), Color(0xFFAED581)],
+        begin: Alignment.topLeft,
+        end: Alignment.bottomRight,
+      ),
+      verses: <SurahVerse>[
+        SurahVerse(
+          arabic: 'وَالتِّينِ وَالزَّيْتُونِ',
+          meaning: 'سوگند به میوهٔ تین (انگور و توت) و زیتون.',
+        ),
+        SurahVerse(
+          arabic: 'وَطُورِ سِينِينَ',
+          meaning: 'و سوگند به کوهِ طور.',
+        ),
+        SurahVerse(
+          arabic: 'وَهَٰذَا الْبَلَدِ الْأَمِينِ',
+          meaning: 'و سوگند به این شهرِ امن.',
+        ),
+        SurahVerse(
+          arabic: 'لَقَدْ خَلَقْنَا الْإِنسَانَ فِي أَحْسَنِ تَقْوِيمٍ',
+          meaning: 'منش انسان را در بهترین و زیباترین شکل آفریدیم.',
+        ),
+        SurahVerse(
+          arabic: 'ثُمَّ رَدَدْنَاهُ أَسْفَلَ سَافِلِينَ',
+          meaning: 'سپس برخی را به پست‌ترین جای ممکن برگرداندیم.',
+        ),
+        SurahVerse(
+          arabic:
+              'إِلَّا الَّذِينَ آمَنُوا وَعَمِلُوا الصَّالِحَاتِ فَلَهُمْ أَجْرٌ غَيْرُ مَمْنُونٍ',
+          meaning:
+              'مگر کسانی که ایمان آوردند و کارهای خوب کردند؛ آنان پاداشی بی‌پایان دارند.',
+        ),
+        SurahVerse(
+          arabic: 'فَمَا يُكَذِّبُكَ بَعْدُ بِالدِّينِ',
+          meaning: 'پس بعد از این نشانه‌ها، چه چیزی تو را انکار می‌کند؟',
+        ),
+        SurahVerse(
+          arabic: 'أَلَيْسَ اللَّهُ بِأَحْكَمِ الْحَاكِمِينَ',
+          meaning: 'آیا خدا داناترین داورندگان نیست؟',
+        ),
+      ],
+    ),
+
+    // ۱۱) قریش
+    Surah(
+      id: 'quraysh',
+      arabicName: 'سُورَةُ قُرَيْش',
+      persianName: 'سوره قریش',
+      revelation: 'مکی',
+      coverEmoji: '🕋',
+      themeColor: Color(0xFF37474F),
+      gradient: LinearGradient(
+        colors: [Color(0xFF263238), Color(0xFF90A4AE)],
+        begin: Alignment.topLeft,
+        end: Alignment.bottomRight,
+      ),
+      verses: <SurahVerse>[
+        SurahVerse(
+          arabic: 'لِإِيلَافِ الْقُرَيْشِ',
+          meaning: 'به‌خاطر قومِ قُریش و آشناییِ آنان با سفرها.',
+        ),
+        SurahVerse(
+          arabic: 'إِيلَافِهِمْ رِحْلَةَ الشِّتَاءِ وَالصَّيْفِ',
+          meaning: 'آشنایی‌شان با سفرهای زمستان و تابستان.',
+        ),
+        SurahVerse(
+          arabic: 'فَلْيَعْبُدُوا رَبَّ هَٰذَا الْبَيْتِ',
+          meaning: 'پس پروردگار این خانه (کعبه) را بپرستند.',
+        ),
+        SurahVerse(
+          arabic: 'الَّذِي أَطْعَمَهُم مِّن جُوعٍ وَآمَنَهُم مِّنْ خَوْفٍ',
+          meaning:
+              'خدایی که آنان را از گرسنگی سیر کرد و از ترس، ایمنشان داشت.',
+        ),
+      ],
+    ),
+
+    // ۱۲) همزه
+    Surah(
+      id: 'humazah',
+      arabicName: 'سُورَةُ الهُمَزَة',
+      persianName: 'سوره همزه',
+      revelation: 'مکی',
+      coverEmoji: '👂',
+      themeColor: Color(0xFF6A1B9A),
+      gradient: LinearGradient(
+        colors: [Color(0xFF4A148C), Color(0xFFBA68C8)],
+        begin: Alignment.topLeft,
+        end: Alignment.bottomRight,
+      ),
+      verses: <SurahVerse>[
+        SurahVerse(
+          arabic: 'وَيْلٌ لِّكُلِّ هُمَزَةٍ لُّمَزَةٍ',
+          meaning: 'وای بر کسی که عیب مردم را بگیرد و پشت سرشان بد بگوید.',
+        ),
+        SurahVerse(
+          arabic: 'الَّذِي جَمَعَ مَالًا وَعَدَّدَهُ',
+          meaning: 'آن‌که مال جمع کرد و بارها شمرد و به آن افتخار کرد.',
+        ),
+        SurahVerse(
+          arabic: 'يَحْسَبُ أَنَّ مَالَهُ أَخْلَدَهُ',
+          meaning: 'فکر می‌کند پولش او را همیشه زنده نگه می‌دارد.',
+        ),
+        SurahVerse(
+          arabic: 'كَلَّا ۖ لَيُنبَذَنَّ فِي الْحُطَمَةِ',
+          meaning: 'هرگز چنین نیست؛ او به کیفری سخت افکنده می‌شود.',
+        ),
+        SurahVerse(
+          arabic: 'وَمَا أَدْرَاكَ مَا الْحُطَمَةُ',
+          meaning: 'می‌دانی آن کیفر سخت چیست؟',
+        ),
+        SurahVerse(
+          arabic: 'نَارُ اللّهِ الْمُوقَدَةُ',
+          meaning: 'آتشی که خدا برافروخته است.',
+        ),
+        SurahVerse(
+          arabic: 'الَّتِي تَطَّلِعُ عَلَى الْأَفْئِدَةِ',
+          meaning: 'آتشی که حتی به دل‌ها هم می‌رسد.',
+        ),
+        SurahVerse(
+          arabic: 'إِنَّهَا عَلَيْهِم مُّؤْصَدَةٌ',
+          meaning: 'درهای آن بر روی آنان بسته شده است.',
+        ),
+        SurahVerse(
+          arabic: 'فِي عَمَدٍ مُّمَدَّدَةٍ',
+          meaning: 'و آنان را به ستون‌های کشیده بسته‌اند.',
+        ),
+      ],
+    ),
+
+    // ۱۳) ضحی
+    Surah(
+      id: 'duha',
+      arabicName: 'سُورَةُ الضُّحَى',
+      persianName: 'سوره ضحی',
+      revelation: 'مکی',
+      coverEmoji: '☀️',
+      themeColor: Color(0xFFEF6C00),
+      gradient: LinearGradient(
+        colors: [Color(0xFFE65100), Color(0xFFFFCC80)],
+        begin: Alignment.topLeft,
+        end: Alignment.bottomRight,
+      ),
+      verses: <SurahVerse>[
+        SurahVerse(
+          arabic: 'وَالضُّحَىٰ',
+          meaning: 'سوگند به روشناییِ سپیده‌دم.',
+        ),
+        SurahVerse(
+          arabic: 'وَاللَّيْلِ إِذَا سَجَىٰ',
+          meaning: 'و سوگند به شب، آنگاه که آرام می‌شود.',
+        ),
+        SurahVerse(
+          arabic: 'مَا وَدَّعَكَ رَبُّكَ وَمَا قَلَىٰ',
+          meaning: 'پروردگارت تو را رها نکرد و از تو دل‌تنگ هم نشد.',
+        ),
+        SurahVerse(
+          arabic: 'وَلَلْآخِرَةُ خَيْرٌ لَّكَ مِنَ الْأُولَىٰ',
+          meaning: 'و زندگیِ آخرت برای تو بهتر از این زندگی است.',
+        ),
+        SurahVerse(
+          arabic: 'وَلَسَوْفَ يُعْطِيكَ رَبُّكَ فَتَرْضَىٰ',
+          meaning: 'به‌زودی پروردگارت آن‌قدر به تو می‌دهد که خوشحال شوی.',
+        ),
+        SurahVerse(
+          arabic: 'أَلَمْ يَجِدْكَ يَتِيمًا فَآوَىٰ',
+          meaning: 'مگر تو را بی‌پدر یافت و پناهمان کرد؟',
+        ),
+        SurahVerse(
+          arabic: 'وَوَجَدَكَ ضَالًّا فَهَدَىٰ',
+          meaning: 'و راه را نیافته بودی، پس راهنماییت کرد.',
+        ),
+        SurahVerse(
+          arabic: 'وَوَجَدَكَ عَائِلًا فَأَغْنَىٰ',
+          meaning: 'و بی‌چیز یافتت، پس بی‌نیازت کرد.',
+        ),
+        SurahVerse(
+          arabic: 'فَأَمَّا الْيَتِيمَ فَلَا تَقْهَرْ',
+          meaning: 'پس با کودک بی‌سرپرست سختی نکن.',
+        ),
+        SurahVerse(
+          arabic: 'وَأَمَّا السَّائِلَ فَلَا تَنْهَرْ',
+          meaning: 'و کمک‌خواه را با سختی پس مزن.',
+        ),
+        SurahVerse(
+          arabic: 'وَأَمَّا بِنِعْمَةِ رَبِّكَ فَحَدِّثْ',
+          meaning: 'و نعمت‌های پروردگارت را بازگو و شکر کن.',
+        ),
+      ],
+    ),
+
+    // ۱۴) شرح
+    Surah(
+      id: 'sharh',
+      arabicName: 'سُورَةُ الشَّرْح',
+      persianName: 'سوره شرح',
+      revelation: 'مکی',
+      coverEmoji: '💛',
+      themeColor: Color(0xFF00838F),
+      gradient: LinearGradient(
+        colors: [Color(0xFF006064), Color(0xFF4DD0E1)],
+        begin: Alignment.topLeft,
+        end: Alignment.bottomRight,
+      ),
+      verses: <SurahVerse>[
+        SurahVerse(
+          arabic: 'أَلَمْ نَشْرَحْ لَكَ صَدْرَكَ',
+          meaning: 'مگر سینه‌ات را برایت گشاده نکردیم؟',
+        ),
+        SurahVerse(
+          arabic: 'وَوَضَعْنَا عَنكَ وِزْرَكَ',
+          meaning: 'و بارِ سنگینت را از دوشت برنداشتیم؟',
+        ),
+        SurahVerse(
+          arabic: 'الَّذِي أَنقَضَ ظَهْرَكَ',
+          meaning: 'همان باری که کمرت را خسته کرده بود.',
+        ),
+        SurahVerse(
+          arabic: 'وَرَفَعْنَا لَكَ ذِكْرَكَ',
+          meaning: 'و نامت را بلند و آبرومند کردیم.',
+        ),
+        SurahVerse(
+          arabic: 'فَإِنَّ مَعَ الْعُسْرِ يُسْرًا',
+          meaning: 'پس یقیناً با هر سختی، آسانی است.',
+        ),
+        SurahVerse(
+          arabic: 'إِنَّ مَعَ الْعُسْرِ يُسْرًا',
+          meaning: 'آری، با هر سختی، آسانی است.',
+        ),
+        SurahVerse(
+          arabic: 'فَإِذَا فَرَغْتَ فَانصَبْ',
+          meaning: 'وقتی کاری تمام شد، خود را به کارِ خوب مشغول کن.',
+        ),
+        SurahVerse(
+          arabic: 'وَإِلَىٰ رَبِّكَ فَارْغَبْ',
+          meaning: 'و همهٔ امیدت به پروردگارت باشد.',
+        ),
+      ],
+    ),
+
+    // ۱۵) زلزلة
+    Surah(
+      id: 'zalzalah',
+      arabicName: 'سُورَةُ الزَّلْزَلَة',
+      persianName: 'سوره زلزله',
+      revelation: 'مدنی',
+      coverEmoji: '🌍',
+      themeColor: Color(0xFF4E342E),
+      gradient: LinearGradient(
+        colors: [Color(0xFF3E2723), Color(0xFF8D6E63)],
+        begin: Alignment.topLeft,
+        end: Alignment.bottomRight,
+      ),
+      verses: <SurahVerse>[
+        SurahVerse(
+          arabic: 'إِذَا زُلْزِلَتِ الْأَرْضُ زِلْزَالَهَا',
+          meaning: 'آنگاه که زمین به لرزه درآید.',
+        ),
+        SurahVerse(
+          arabic: 'وَأَخْرَجَتِ الْأَرْضُ أَثْقَالَهَا',
+          meaning: 'و زمین هرچه در درونش است بیرون بیاورد.',
+        ),
+        SurahVerse(
+          arabic: 'وَقَالَ الْإِنسَانُ مَا لَهَا',
+          meaning: 'و انسان بگوید: چرا این‌طور شده است؟',
+        ),
+        SurahVerse(
+          arabic: 'يَوْمَئِذٍ تُحَدِّثُ أَخْبَارَهَا',
+          meaning: 'در آن روز، زمین گزارش کارهای ما را می‌گوید.',
+        ),
+        SurahVerse(
+          arabic: 'بِأَنَّ رَبَّكَ أَوْحَىٰ لَهَا',
+          meaning: 'زیرا پروردگارت به این فرمان داده است.',
+        ),
+        SurahVerse(
+          arabic: 'يَوْمَئِذٍ يَصْدُرُ النَّاسُ أَشْتَاتًا لِّيُرَوْا أَعْمَالَهُمْ',
+          meaning:
+              'در آن روز مردم دسته‌دسته بیرون می‌آیند تا کارهاشان را ببینند.',
+        ),
+        SurahVerse(
+          arabic: 'فَمَن يَعْمَلْ مِثْقَالَ ذَرَّةٍ خَيْرًا يَرَهُ',
+          meaning: 'پس هر کس به اندازهٔ یک ذره نیکی کند، آن را می‌بیند.',
+        ),
+        SurahVerse(
+          arabic: 'وَمَن يَعْمَلْ مِثْقَالَ ذَرَّةٍ شَرًّا يَرَهُ',
+          meaning: 'و هر کس به اندازهٔ یک ذره بدی کند، آن را می‌بیند.',
+        ),
+      ],
+    ),
+
+    // ۱۶) ماعون
+    Surah(
+      id: 'maun',
+      arabicName: 'سُورَةُ المَاعُون',
+      persianName: 'سوره ماعون',
+      revelation: 'مکی',
+      coverEmoji: '🤲',
+      themeColor: Color(0xFF2E7D32),
+      gradient: LinearGradient(
+        colors: [Color(0xFF1B5E20), Color(0xFF81C784)],
+        begin: Alignment.topLeft,
+        end: Alignment.bottomRight,
+      ),
+      verses: <SurahVerse>[
+        SurahVerse(
+          arabic: 'أَرَأَيْتَ الَّذِي يُكَذِّبُ بِالدِّينِ',
+          meaning: 'دیدی آن کسی که روزِ حساب را انکار می‌کند؟',
+        ),
+        SurahVerse(
+          arabic: 'فَذَٰلِكَ الَّذِي يَدُعُّ الْيَتِيمَ',
+          meaning: 'همان کسی که کودک بی‌سرپرست را به کنار می‌زند.',
+        ),
+        SurahVerse(
+          arabic: 'وَلَا يَحُضُّ عَلَىٰ طَعَامِ الْمِسْكِينِ',
+          meaning: 'و به غذای دادنِ بینوا تشویق نمی‌کند.',
+        ),
+        SurahVerse(
+          arabic: 'فَوَيْلٌ لِّلْمُصَلِّينَ',
+          meaning: 'پس وای بر نمازگزارانی',
+        ),
+        SurahVerse(
+          arabic: 'الَّذِينَ هُمْ عَن صَلَاتِهِمْ سَاهُونَ',
+          meaning: 'که از نمازشان غافل‌اند.',
+        ),
+        SurahVerse(
+          arabic: 'الَّذِينَ هُمْ يُرَاءُونَ',
+          meaning: 'که کارهایشان برای نمایش به مردم است.',
+        ),
+        SurahVerse(
+          arabic: 'وَيَمْنَعُونَ الْمَاعُونَ',
+          meaning: 'و از یاری‌های کوچک و معمولی دریغ می‌کنند.',
+        ),
+      ],
+    ),
   ];
 
   static Surah? byId(String id) {
