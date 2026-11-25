@@ -1,5 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 
+import 'package:jazireh_fandoghi/core/learning_content/quran_data.dart';
 import 'package:jazireh_fandoghi/core/growth/catalog_search.dart';
 import 'package:jazireh_fandoghi/core/growth/adaptive_coach.dart';
 import 'package:jazireh_fandoghi/core/growth/vocabulary_journal.dart';
@@ -57,7 +58,7 @@ void main() {
         .map((e) => e.route)
         .toSet();
     expect(poemRoutes.length, greaterThanOrEqualTo(8));
-    expect(surahRoutes.length, 8);
+    expect(surahRoutes.length, QuranData.all.length);
   });
 
   test('adaptive coach scales options and difficulty by age', () {

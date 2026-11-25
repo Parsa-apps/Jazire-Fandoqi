@@ -16,6 +16,14 @@ class ThemeSelectorWidget extends StatefulWidget {
 class _ThemeSelectorWidgetState extends State<ThemeSelectorWidget> {
   final List<Map<String, dynamic>> _themes = [
     {
+      'id': 'island_pop',
+      'title': 'جزیرۀ آب‌نباتی 🍭',
+      'subtitle': 'تم پیش‌فرض — رنگ سیر، کارت استیکری و حرکت فنری',
+      'gradient': const [Color(0xFF6C5CE7), Color(0xFF22C1F0)],
+      'accent': const Color(0xFFFFB020),
+      'icon': Icons.icecream_rounded,
+    },
+    {
       'id': 'island_map',
       'title': 'نقشه جزیره فندقی 🗺️',
       'subtitle': 'تم اصلی برنامه — نقشه شناور و دریایی',

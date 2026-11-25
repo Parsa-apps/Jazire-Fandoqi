@@ -7,6 +7,7 @@ import '../../app/app_fonts.dart';
 import '../../app/design_tokens.dart';
 import '../../core/fandoghi_models.dart';
 import '../../core/game_data.dart';
+import '../../core/content_inventory.dart';
 import '../../core/growth/smart_conversion.dart';
 import '../../core/monetization.dart';
 import '../../core/security/privacy_protection.dart';
@@ -288,13 +289,15 @@ class _FullVersionSheetPremiumState extends State<_FullVersionSheetPremium> {
                     ),
                   ).animate().fadeIn(delay: 200.ms).slideY(begin: 0.1, end: 0),
                   const SizedBox(height: 16),
-                  // مزایا 5 تایی
-                  ...[
-                    ('همه بازی‌ها و دنیاهای آموزشی', '🎮', '۱۶ بازی + ۳۰ حیوان + آزمایشگاه رنگ'),
-                    ('۱۰ داستان تعاملی + ۱۰ لالایی', '📚', 'با صدای فندقی و انتخاب کودک'),
-                    ('بدون تبلیغ، کاملاً آفلاین', '🔒', 'حریم خصوصی کودک — COPPA'),
-                    ('بروزرسانی‌های آینده رایگان', '🎁', 'هر محتوای جدید بدون پرداخت دوباره'),
-                    ('پشتیبانی مستقیم تلگرام', '💬', '@Parsaappsadmin — پاسخ ۲۴ ساعته'),
+                  // فهرست ارزش‌ها — اعداد از خودِ داده خوانده می‌شوند (`ContentInventory`)؛
+                  // متن خرید نباید با محتوای واقعی فرق داشته باشد.
+                  ...ContentInventory.paywallBenefits().map(
+                    (b) => _PremiumBenefit(icon: b.$2, title: b.$1, subtitle: b.$3),
+                  ).toList(),
+                  // دو مزیت ثابت که به تعداد محتوا ربطی ندارند.
+                  ...const [
+                    ('بدون تبلیغ، کاملاً آفلاین', '🔒', 'حریم خصوصی کودک — بدون ردیابی'),
+                    ('بدون اشتراک ماهانه', '👨‍👩‍👧', 'یک خرید دائمی برای کل خانواده'),
                   ].map((b) => _PremiumBenefit(icon: b.$2, title: b.$1, subtitle: b.$3)).toList(),
                   const SizedBox(height: 14),
                   // نشان اعتماد

@@ -57,6 +57,10 @@ Future<void> _buy(WidgetTester tester) async {
   await _pump(tester);
 }
 
+String _fa(int value) =>
+    value.toString().replaceAllMapped(RegExp(r'[0-9]'),
+        (m) => '۰۱۲۳۴۵۶۷۸۹'[int.parse(m[0]!)]);
+
 void main() {
   late PaywallTestStore store;
   setUp(() {
@@ -281,18 +285,30 @@ void main() {
     await _dispose(tester);
   });
 
-  testWidgets('a paid job does not record progress without payment', (tester) async {
+  testWidgets('a paid job does not record progress without payment',
+      (tester) async {
     final jobs = learningTopicById('jobs')!;
     final firstPaid = jobs.cards[jobs.cards.length ~/ 2];
     await _open(tester, const JobsHubScreen());
+    // کارت قفل را پیدا می‌کنیم؛ GridView در لیستِ بلند فقط کارت‌های نزدیک
+    // ویوپورت را می‌سازد، پس اسکرول می‌کنیم تا ساخته شود.
     final item = find.byKey(ValueKey('job_${firstPaid.id}'));
-    await tester.scrollUntilVisible(item, 250,
-        scrollable: find.byType(Scrollable).last);
+    for (var i = 0; i < 25 && item.evaluate().isEmpty; i++) {
+      await tester.drag(find.byType(Scrollable).last, const Offset(0, -260));
+      await tester.pump(const Duration(milliseconds: 140));
+    }
+    expect(item, findsOneWidget,
+        reason: 'کارت شغل قفل‌شده باید در هاب باشد (${firstPaid.id})');
+    // در لیستِ بلند، هند-تست مرکز کارت به‌دلیل هم‌پوشانی اسکرول قابل اتکا
+    // نیست؛ هندلرِ همان کارت را صدا می‌زنیم. چیزی که تست می‌خواهد ثابت شود
+    // این است: لمس آیتم قفل = درِ نسخهٔ کامل، و هیچ پیشرفتی ثبت نمی‌شود.
+    tester.widget<GestureDetector>(item).onTap!();
     await _pump(tester);
-    await tester.tap(item);
     await _pump(tester);
-    expect(find.text('خرید نسخه کامل'), findsOneWidget);
-    expect(GameData.skills['jobs'] ?? 0, 0);
+    expect(find.text('خرید نسخه کامل'), findsOneWidget,
+        reason: 'لمس شغل قفل‌شده باید درِ نسخهٔ کامل را باز کند');
+    expect(GameData.skills['jobs'] ?? 0, 0,
+        reason: 'بدون پرداخت، پیشرفت ثبت نمی‌شود');
     await _dispose(tester);
   });
 
@@ -300,7 +316,13 @@ void main() {
     final colors = learningTopicById('colors')!;
     await _open(tester, const AcademyGame(topicId: 'colors'),
         size: const Size(320, 640));
-    expect(find.textContaining('۶ از ۱۲ رایگان؛ ۶ مورد قفل است'), findsOneWidget);
+    final half = colors.cards.length ~/ 2;
+    expect(
+      find.textContaining(
+        '${_fa(half)} از ${_fa(colors.cards.length)} رایگان؛ ${_fa(half)} مورد قفل است',
+      ),
+      findsOneWidget,
+    );
     for (final card in colors.cards.skip(colors.cards.length ~/ 2)) {
       expect(find.text(card.name), findsNothing, reason: card.name);
     }

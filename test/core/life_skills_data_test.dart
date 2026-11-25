@@ -3,8 +3,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:jazireh_fandoghi/core/growth/life_skills_data.dart';
 
 void main() {
-  test('ten life-skill worlds exist with unique ids', () {
-    expect(LifeSkillsData.topics.length, 10);
+  test('sixteen life-skill worlds exist with unique ids', () {
+    expect(LifeSkillsData.topics.length, 16);
     final ids = LifeSkillsData.topics.map((t) => t.id).toList();
     expect(ids.toSet().length, ids.length);
   });

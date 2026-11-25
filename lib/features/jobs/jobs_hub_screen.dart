@@ -15,7 +15,7 @@ import '../../shared/widgets/fandoghi_premium.dart';
 import '../shop/content_lock.dart';
 
 /// 👷 JOBS HUB PREMIUM — پیشنهاد ۲۷
-/// ۲۰ شغل با کارت پریمیوم + نکته + صدای فندقی
+/// شغل‌ها با کارت پریمیوم + نکته + صدای فندقی (تعداد از داده خوانده می‌شود)
 class JobsHubScreen extends StatefulWidget {
   const JobsHubScreen({super.key});
   @override
@@ -77,7 +77,7 @@ class _JobsHubState extends State<JobsHubScreen> {
                       child: Container(padding: const EdgeInsets.all(8), decoration: BoxDecoration(color: Colors.white.withOpacity(0.15), borderRadius: BorderRadius.circular(AppRadii.md), border: Border.all(color: Colors.white30)), child: const Icon(Icons.arrow_back_rounded, color: Colors.white, size: 20)),
                     ),
                     const SizedBox(width: 10),
-                    Expanded(child: Text('دنیای شغل‌ها 👷 — ۲۰ قهرمان', style: AppFonts.vazirmatn(color: Colors.white, fontSize: 17, fontWeight: FontWeight.w900))),
+                    Expanded(child: Text('دنیای شغل‌ها 👷 — ${topic.cards.length} قهرمان', style: AppFonts.vazirmatn(color: Colors.white, fontSize: 17, fontWeight: FontWeight.w900))),
                     Container(
                       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
                       decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(AppRadii.pill)),

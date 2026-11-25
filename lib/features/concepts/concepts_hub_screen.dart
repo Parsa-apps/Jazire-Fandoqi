@@ -62,13 +62,29 @@ class _ConceptsHubState extends State<ConceptsHubScreen> {
   @override
   Widget build(BuildContext context) {
     final topic = learningTopics.firstWhere((t) => t.id == 'concepts');
-    // دسته‌بندی مفاهیم
-    final groups = {
-      'اندازه': topic.cards.where((c) => ['بزرگ', 'کوچک'].contains(c.name)).toList(),
-      'شبانه‌روز': topic.cards.where((c) => ['روز', 'شب', 'صبح', 'ظهر', 'عصر', 'ساعت'].contains(c.name)).toList(),
-      'فصل‌ها': topic.cards.where((c) => ['بهار', 'تابستان', 'پاییز', 'زمستان'].contains(c.name)).toList(),
-      'هوا': topic.cards.where((c) => ['آفتابی', 'بارانی', 'ابری', 'برفی'].contains(c.name)).toList(),
+    // دسته‌بندی مفاهیم — هر کارت باید در یک دسته دیده شود؛ کارتِ دسته‌بندی‌نشده
+    // به دستهٔ «دیگر» می‌رود تا هیچ محتوایی (به‌ویژه نیمهٔ قفل‌شده) پنهان نماند.
+    const groupMap = <String, List<String>>{
+      'اندازه': ['بزرگ', 'کوچک', 'بلند', 'کوتاه', 'سنگین', 'سبک'],
+      'شبانه‌روز': ['روز', 'شب', 'صبح', 'ظهر', 'عصر', 'ساعت'],
+      'فصل‌ها': ['بهار', 'تابستان', 'پاییز', 'زمستان'],
+      'هوا': ['آفتابی', 'بارانی', 'ابری', 'برفی', 'گرم', 'سرد', 'خنک'],
+      'جهت': ['چپ', 'راست', 'بالا', 'پایین', 'جلو', 'عقب'],
+      'زمان': ['دیروز', 'امروز', 'فردا'],
+      'سرعت': ['تند', 'آهسته'],
+      'مقدار': ['پر', 'خالی'],
     };
+    final grouped = <String, List<LearningCard>>{};
+    for (final entry in groupMap.entries) {
+      grouped[entry.key] = topic.cards
+          .where((c) => entry.value.contains(c.name))
+          .toList(growable: false);
+    }
+    final named = groupMap.values.expand((e) => e).toSet();
+    final rest =
+        topic.cards.where((c) => !named.contains(c.name)).toList(growable: false);
+    if (rest.isNotEmpty) grouped['دیگر'] = rest;
+    final groups = grouped;
     return Scaffold(
       body: DecoratedBox(
         decoration: const BoxDecoration(gradient: LinearGradient(colors: [Color(0xFFFF6F00), Color(0xFFFFA000), Color(0xFFFFCA28)], begin: Alignment.topCenter, end: Alignment.bottomCenter)),
@@ -81,7 +97,7 @@ class _ConceptsHubState extends State<ConceptsHubScreen> {
                   children: [
                     GestureDetector(onTap: () => Navigator.pop(context), child: Container(padding: const EdgeInsets.all(8), decoration: BoxDecoration(color: Colors.white.withOpacity(0.15), borderRadius: BorderRadius.circular(AppRadii.md), border: Border.all(color: Colors.white30)), child: const Icon(Icons.arrow_back_rounded, color: Colors.white, size: 20))),
                     const SizedBox(width: 10),
-                    Expanded(child: Text('مفاهیم اولیه 🌈 — ۱۶ مفهوم', style: AppFonts.vazirmatn(color: Colors.white, fontSize: 17, fontWeight: FontWeight.w900))),
+                    Expanded(child: Text('مفاهیم اولیه 🌈 — ${topic.cards.length} مفهوم', style: AppFonts.vazirmatn(color: Colors.white, fontSize: 17, fontWeight: FontWeight.w900))),
                     const FandoghiPremium(size: 40, mood: FandoghiMood.happy, showParticles: false),
                   ],
                 ),
