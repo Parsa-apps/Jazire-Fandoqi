@@ -1,0 +1,3 @@
+    // ۲) اخلاص
+    Surah(
+      id: 'ikhlas',
