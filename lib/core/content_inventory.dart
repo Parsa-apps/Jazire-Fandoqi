@@ -1,12 +1,12 @@
-import '../cartoons/cartoon_data.dart';
-import '../content_access_policy.dart';
-import '../growth/life_skills_data.dart';
-import '../learning_content/children_stories_data.dart';
-import '../learning_content/learning_topics.dart';
-import '../learning_content/lullabies_data.dart';
-import '../learning_content/poems_data.dart';
-import '../learning_content/quran_data.dart';
-import '../literacy/decodable_stories.dart';
+import 'cartoons/cartoon_data.dart';
+import 'content_access_policy.dart';
+import 'growth/life_skills_data.dart';
+import 'learning_content/children_stories_data.dart';
+import 'learning_content/learning_topics.dart';
+import 'learning_content/lullabies_data.dart';
+import 'learning_content/poems_data.dart';
+import 'learning_content/quran_data.dart';
+import 'literacy/decodable_stories.dart';
 import 'growth/persian_digits.dart';
 
 /// مرجع شمارش محتوا برای متن‌های فروش و صفحهٔ «نسخهٔ کامل».
@@ -60,35 +60,34 @@ abstract final class ContentInventory {
 
   /// فهرستِ ارزش‌های قابل خرید، با اعدادِ زنده.
   ///
-  /// ترتيب مهم است: اول چیزی که والد برایش پول می‌دهد (محتوای بیشتر برای
+  /// ترتیب مهم است: اول چیزی که والد برایش پول می‌دهد (محتوای بیشتر برای
   /// همان بچه)، بعد آرامش خیال (آفلاین/بدون تبلیغ)، بعد پشتیبانی.
-  /// هیچ ادعایی در این فهرست نیست که داخل برنامه پیدایش نشود.
   static List<(String title, String emoji, String subtitle)> paywallBenefits() =>
       <(String, String, String)>[
         (
           'همهٔ ${fa(learningCards)} کارت آموزشی و ${fa(animals)} حیوان',
           '🎮',
-          'اعداد، رنگ، شکل، حیوانات، شغل، مفاهیم و بدن — نیمهٔ قفلِ هر دنیا باز می‌شود',
+          'اعداد، رنگ، شکل، حیوانات، شغل، مفاهیم و بدن — ${fa(cardsOf('animals') ~/ 2)} حیوان و ${fa(cardsOf('jobs') ~/ 2)} شغلِ قفل، باز می‌شود',
         ),
         (
-          '${fa(lockedStories)} قصهٔ دیگر + ${fa(lockedPoems)} شعر + ${fa(lockedLullabies)} لالایی',
+          '${fa(lockedStories)} قصهٔ تازه + ${fa(lockedPoems)} شعر + ${fa(lockedLullabies)} لالایی',
           '📚',
-          'قصه‌های مصور با کلمات طلایی و مسابقهٔ درک مطلب، همراه با خوانش صوتی',
+          'قصه‌های مصور با کلمات طلایی و مسابقۀ درک مطلب، همراه با خوانش صوتی',
         ),
         (
           '${fa(lockedCartoons)} کارتون دیگر در کارتون‌کده',
           '🎬',
-          'با دروازهٔ شفافِ آنلاین — بقیهٔ جزیره ۱۰۰٪ آفلاین است',
+          'با دروازۀ شفافِ آنلاین — بقیۀ جزیرۀ ۱۰۰٪ آفلاین است',
         ),
         (
           '${fa(lockedWorlds)} دنیای مهارت زندگی (از ${fa(lifeSkillQuestions)} سؤال)',
           '🧭',
-          'هفته و ماه ایرانی، تومان، ایمنی خیابان، بهداشت، قافیه و دقت',
+          'هفته و ماه ایرانی، تومان، ایمنی خانه و خیابان، آداب سفره، نوروز و یلدا',
         ),
         (
-          '${fa(quranVerses)} آیهٔ قرآن کودک با معنی فارسی',
+          '${fa(quranVerses)} آیۀ قرآن کودک با معنی فارسی',
           '🕌',
-          '${fa(surahs)} سورهٔ کوتاه جزء ۳۰ — همیشه رایگان، بدون هیچ قفل',
+          '${fa(surahs)} سورۀ کوتاه جزء ۳۰ — همیشه رایگان، بدون هیچ قفل',
         ),
         ('بروزرسانی‌های آینده رایگان', '🎁', 'هر محتوای جدید بدون پرداخت دوباره'),
         ('پشتیبانی مستقیم', '💬', '@Parsaappsadmin — پاسخ در ۲۴ ساعت'),
