@@ -1,0 +1,2 @@
+  /// ۱۰ قصهٔ تعاملی → ۵ قصه رایگان.
+  static const int freeStoryCount = 5;
