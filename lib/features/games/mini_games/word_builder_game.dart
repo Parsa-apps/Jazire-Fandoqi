@@ -23,7 +23,8 @@ class WordBuilderGame extends StatelessWidget {
     skill: 'vocab',
     missionId: 'words',
     gradient: AppGradients.forest,
-    introCoach: 'یک حرف از کلمه‌ها گم شده! مثل یک معمار، حرف درست را جا بگذار 🧱',
+    introCoach:
+        'یک حرف از کلمه‌ها گم شده! مثل یک معمار، حرف درست را جا بگذار 🧱',
     rewardCoach: 'تو کلمه‌های زیادی ساختی! یک معمار کلمه‌های واقعی 🏗️',
     rounds: 6,
   );
@@ -53,8 +54,28 @@ class WordBuilderGame extends StatelessWidget {
   ];
 
   static const List<String> letterPool = <String>[
-    'ا', 'ب', 'پ', 'ت', 'ج', 'چ', 'ح', 'د', 'ر', 'ز', 'س',
-    'ش', 'ف', 'ق', 'ک', 'گ', 'ل', 'م', 'ن', 'و', 'ه', 'ی',
+    'ا',
+    'ب',
+    'پ',
+    'ت',
+    'ج',
+    'چ',
+    'ح',
+    'د',
+    'ر',
+    'ز',
+    'س',
+    'ش',
+    'ف',
+    'ق',
+    'ک',
+    'گ',
+    'ل',
+    'م',
+    'ن',
+    'و',
+    'ه',
+    'ی',
   ];
 
   /// نشانگر خانهٔ خالی — خوانا و کودک‌پسند (مربع خالی).
@@ -74,9 +95,8 @@ class WordBuilderGame extends StatelessWidget {
       final (word, emoji) = picks[i];
       final missingAt = random.nextInt(word.length);
       final correct = word[missingAt];
-      final broken = word.substring(0, missingAt) +
-          blank +
-          word.substring(missingAt + 1);
+      final broken =
+          word.substring(0, missingAt) + blank + word.substring(missingAt + 1);
       final distract = letterPool.where((l) => l != correct).toList()
         ..shuffle(random);
       final options = <MiniGameOption>[
@@ -100,7 +120,7 @@ class WordBuilderGame extends StatelessWidget {
   Widget build(BuildContext context) {
     return MiniGameScaffold(
       spec: spec,
-      roundFactory: () => buildRounds(optionCount: AI.difficulty() + 1),
+      roundFactory: () => buildRounds(optionCount: AI.optionsFor(spec.skill)),
     );
   }
 }

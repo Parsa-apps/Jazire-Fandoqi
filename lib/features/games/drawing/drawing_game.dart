@@ -124,7 +124,8 @@ class _DrawingGameState extends State<DrawingGame> {
       _history.add(_CanvasAction.sticker(sticker));
       _redo.clear();
     });
-    FandoghiCoach.correct('یک استیکر قشنگ اضافه شد! نقاشی‌ات دارد زنده می‌شود ✨');
+    FandoghiCoach.correct(
+        'یک استیکر قشنگ اضافه شد! نقاشی‌ات دارد زنده می‌شود ✨');
   }
 
   void _undo() {
@@ -192,7 +193,8 @@ class _DrawingGameState extends State<DrawingGame> {
       final bytes = await _capturePng();
       if (bytes == null || bytes.isEmpty) {
         if (mounted) {
-          FandoghiCoach.instruction('نقاشی ذخیره نشد؛ یک‌بار دیگر بکش و ذخیره کن.');
+          FandoghiCoach.instruction(
+              'نقاشی ذخیره نشد؛ یک‌بار دیگر بکش و ذخیره کن.');
           setState(() => _saving = false);
         }
         return;
@@ -200,7 +202,8 @@ class _DrawingGameState extends State<DrawingGame> {
       final saved = await DrawingAlbum.savePng(bytes);
       if (!mounted) return;
       if (saved == null) {
-        FandoghiCoach.instruction('حافظه پر بود؛ یکی از نقاشی‌های قدیمی را پاک کن.');
+        FandoghiCoach.instruction(
+            'حافظه پر بود؛ یکی از نقاشی‌های قدیمی را پاک کن.');
         setState(() => _saving = false);
         return;
       }
@@ -208,7 +211,8 @@ class _DrawingGameState extends State<DrawingGame> {
       GameData.addCoins(10);
       GameData.addStars(1);
       if (widget.stageId != null) {
-        GameData.completeStage(widget.stageId!, stageNumber: widget.stageNumber);
+        GameData.completeStage(widget.stageId!,
+            stageNumber: widget.stageNumber);
       }
       AudioService.unlock();
       FandoghiCoach.reward('نقاشی در آلبوم خودت ذخیره شد 🎨');
@@ -237,8 +241,10 @@ class _DrawingGameState extends State<DrawingGame> {
       context: context,
       builder: (ctx) => AlertDialog(
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)),
-        title: Text('ذخیره شد', style: AppFonts.vazirmatn(fontWeight: FontWeight.w900)),
-        content: const Text('نقاشی در آلبوم همین برنامه ماند؛ به گالری گوشی نرفت.'),
+        title: Text('ذخیره شد',
+            style: AppFonts.vazirmatn(fontWeight: FontWeight.w900)),
+        content:
+            const Text('نقاشی در آلبوم همین برنامه ماند؛ به گالری گوشی نرفت.'),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(ctx, 'stay'),
@@ -257,7 +263,7 @@ class _DrawingGameState extends State<DrawingGame> {
     );
     if (!mounted) return;
     if (choice == 'album') _openAlbum();
-    if (choice == 'next') NextTodayButton.go(context, justFinished: 'drawing');
+    if (choice == 'next') NextTodayButton.go(context);
   }
 
   @override
@@ -270,14 +276,27 @@ class _DrawingGameState extends State<DrawingGame> {
         title: Row(
           mainAxisSize: MainAxisSize.min,
           children: [
-            const FandoghiPremium(size: 36, mood: FandoghiMood.happy, showParticles: false),
+            const FandoghiPremium(
+                size: 36, mood: FandoghiMood.happy, showParticles: false),
             const SizedBox(width: 8),
-            Text('کارگاه نقاشی 🎨', style: AppFonts.vazirmatn(fontWeight: FontWeight.w900, fontSize: 18, color: Colors.white)),
+            Text('کارگاه نقاشی 🎨',
+                style: AppFonts.vazirmatn(
+                    fontWeight: FontWeight.w900,
+                    fontSize: 18,
+                    color: Colors.white)),
             const SizedBox(width: 8),
             Container(
               padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-              decoration: BoxDecoration(color: AppColors.primary.withOpacity(0.2), borderRadius: BorderRadius.circular(AppRadii.pill), border: Border.all(color: AppColors.primary.withOpacity(0.3))),
-              child: Text('${_strokes.length + _stickers.length} اثر', style: AppFonts.vazirmatn(fontSize: 11, fontWeight: FontWeight.w800, color: Colors.white)),
+              decoration: BoxDecoration(
+                  color: AppColors.primary.withOpacity(0.2),
+                  borderRadius: BorderRadius.circular(AppRadii.pill),
+                  border:
+                      Border.all(color: AppColors.primary.withOpacity(0.3))),
+              child: Text('${_strokes.length + _stickers.length} اثر',
+                  style: AppFonts.vazirmatn(
+                      fontSize: 11,
+                      fontWeight: FontWeight.w800,
+                      color: Colors.white)),
             ),
           ],
         ),
@@ -285,7 +304,13 @@ class _DrawingGameState extends State<DrawingGame> {
         leading: IconButton(
           tooltip: 'برگشت',
           onPressed: () => Navigator.pop(context),
-          icon: Container(padding: const EdgeInsets.all(6), decoration: BoxDecoration(color: Colors.white.withOpacity(0.12), borderRadius: BorderRadius.circular(AppRadii.md)), child: const Icon(Icons.arrow_back_rounded, size: 20, color: Colors.white)),
+          icon: Container(
+              padding: const EdgeInsets.all(6),
+              decoration: BoxDecoration(
+                  color: Colors.white.withOpacity(0.12),
+                  borderRadius: BorderRadius.circular(AppRadii.md)),
+              child: const Icon(Icons.arrow_back_rounded,
+                  size: 20, color: Colors.white)),
         ),
         actions: [
           IconButton(
@@ -297,13 +322,20 @@ class _DrawingGameState extends State<DrawingGame> {
                 color: Colors.white.withOpacity(0.12),
                 borderRadius: BorderRadius.circular(AppRadii.md),
               ),
-              child: const Icon(Icons.photo_library_outlined, size: 20, color: Colors.white),
+              child: const Icon(Icons.photo_library_outlined,
+                  size: 20, color: Colors.white),
             ),
           ),
           IconButton(
             tooltip: 'پاک کردن همه',
             onPressed: _clear,
-            icon: Container(padding: const EdgeInsets.all(6), decoration: BoxDecoration(color: Colors.red.withOpacity(0.15), borderRadius: BorderRadius.circular(AppRadii.md)), child: const Icon(Icons.delete_outline_rounded, size: 20, color: Colors.redAccent)),
+            icon: Container(
+                padding: const EdgeInsets.all(6),
+                decoration: BoxDecoration(
+                    color: Colors.red.withOpacity(0.15),
+                    borderRadius: BorderRadius.circular(AppRadii.md)),
+                child: const Icon(Icons.delete_outline_rounded,
+                    size: 20, color: Colors.redAccent)),
           ),
           const SizedBox(width: 8),
         ],
@@ -398,8 +430,10 @@ class _DrawingGameState extends State<DrawingGame> {
                 ..._colors.map(_colorButton),
                 const SizedBox(width: 6),
                 _toolChip(Icons.edit_rounded, 'قلم', _DrawingTool.brush),
-                _toolChip(Icons.auto_fix_high_rounded, 'پاک‌کن', _DrawingTool.eraser),
-                _toolChip(Icons.emoji_emotions_rounded, 'استیکر', _DrawingTool.sticker),
+                _toolChip(
+                    Icons.auto_fix_high_rounded, 'پاک‌کن', _DrawingTool.eraser),
+                _toolChip(Icons.emoji_emotions_rounded, 'استیکر',
+                    _DrawingTool.sticker),
               ],
             ),
           ),
@@ -422,7 +456,8 @@ class _DrawingGameState extends State<DrawingGame> {
                   tooltip: 'اندازه قلم',
                   initialValue: _strokeWidth,
                   onSelected: (value) => setState(() => _strokeWidth = value),
-                  icon: const Icon(Icons.line_weight_rounded, color: Colors.white),
+                  icon: const Icon(Icons.line_weight_rounded,
+                      color: Colors.white),
                   itemBuilder: (_) => const [
                     PopupMenuItem(value: 4, child: Text('قلم نازک')),
                     PopupMenuItem(value: 8, child: Text('قلم معمولی')),
@@ -431,7 +466,8 @@ class _DrawingGameState extends State<DrawingGame> {
                 ),
                 if (_tool == _DrawingTool.sticker) ...[
                   const SizedBox(width: 6),
-                  ...List.generate(_stickerCount, (index) => _stickerButton(index)),
+                  ...List.generate(
+                      _stickerCount, (index) => _stickerButton(index)),
                 ],
               ],
             ),
@@ -568,8 +604,10 @@ class _CanvasAction {
 
   const _CanvasAction._({this.stroke, this.sticker});
 
-  factory _CanvasAction.stroke(_Stroke stroke) => _CanvasAction._(stroke: stroke);
-  factory _CanvasAction.sticker(_Sticker sticker) => _CanvasAction._(sticker: sticker);
+  factory _CanvasAction.stroke(_Stroke stroke) =>
+      _CanvasAction._(stroke: stroke);
+  factory _CanvasAction.sticker(_Sticker sticker) =>
+      _CanvasAction._(sticker: sticker);
 }
 
 class _DrawingPainter extends CustomPainter {

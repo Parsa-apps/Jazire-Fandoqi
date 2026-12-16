@@ -74,6 +74,22 @@ class TodayPath {
     }
 
     if (!GameData.isTodayStationDone('math', today: today)) {
+      final counting = GameData.practiceFor('counting');
+      final readyForAddition = counting.questions >= 4 &&
+          counting.correct * 4 >= counting.questions * 3 &&
+          !counting.needsSupport;
+      if (!readyForAddition &&
+          (GameData.childAge <= 4 ||
+              GameData.practiceFor('math').needsSupport ||
+              counting.needsSupport)) {
+        return TodayTask(
+          title: 'شمارش خوش',
+          reason: 'با هم یکی‌یکی بشماریم.',
+          route: '/mini/counting',
+          station: 'math',
+          doneCount: doneCount,
+        );
+      }
       return TodayTask(
         title: 'جمع تا ۲۰',
         reason: 'تمرین جمع و تفریق امروز مانده.',
@@ -121,18 +137,9 @@ class TodayPath {
     return n;
   }
 
-  /// ایستگاه بعدی بعد از تمام‌کردن [justFinished] — بدون نوشتن روی حافظه.
-  static String? nextStationAfter(String? justFinished, {String? today}) {
-    for (final station in stations) {
-      if (station == justFinished) continue;
-      if (!GameData.isTodayStationDone(station, today: today)) return station;
-    }
-    return null;
-  }
-
   static const Map<String, String> stationTitles = <String, String>{
     'literacy': 'الفبا',
-    'math': 'جمع تا ۲۰',
+    'math': 'ریاضی',
     'drawing': 'نقاشی',
     'story': 'قصه',
   };

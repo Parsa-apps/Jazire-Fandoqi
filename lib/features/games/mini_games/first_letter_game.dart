@@ -62,8 +62,30 @@ class FirstLetterGame extends StatelessWidget {
 
   /// حروف پرکاربرد برای گزینه‌های انحرافی.
   static const List<String> letterPool = <String>[
-    'ا', 'ب', 'پ', 'ت', 'ث', 'ج', 'چ', 'ح', 'خ', 'د', 'ر', 'ز', 'س',
-    'ش', 'ف', 'ق', 'ک', 'گ', 'ل', 'م', 'ن', 'و', 'ه', 'ی',
+    'ا',
+    'ب',
+    'پ',
+    'ت',
+    'ث',
+    'ج',
+    'چ',
+    'ح',
+    'خ',
+    'د',
+    'ر',
+    'ز',
+    'س',
+    'ش',
+    'ف',
+    'ق',
+    'ک',
+    'گ',
+    'ل',
+    'م',
+    'ن',
+    'و',
+    'ه',
+    'ی',
   ];
 
   /// ساخت دورها — خالص و قابل تست واحد.
@@ -102,7 +124,7 @@ class FirstLetterGame extends StatelessWidget {
   Widget build(BuildContext context) {
     return MiniGameScaffold(
       spec: spec,
-      roundFactory: () => buildRounds(optionCount: AI.difficulty() + 1),
+      roundFactory: () => buildRounds(optionCount: AI.optionsFor(spec.skill)),
     );
   }
 }

@@ -94,7 +94,8 @@ class _MathRaceGameState extends State<MathRaceGame> {
         _progress = max(0, _progress - 5);
       }
     });
-    GameData.recordAnswer(correct: correct, skill: 'math');
+    GameData.recordAnswer(
+        firstSubmission: true, correct: correct, skill: 'math');
     if (correct) {
       // فاز ۵۲: پیشرفت مأموریت روزانه ریاضی
       GameData.progressMission('math');
@@ -123,6 +124,7 @@ class _MathRaceGameState extends State<MathRaceGame> {
 
   void _finish() {
     setState(() => _finished = true);
+    GameData.markTodayStation('math');
     GameData.addCoins(_correct * 2);
     GameData.addStars(_correct ~/ 2);
     GameData.updateHighScore(_correct * 10, 'math_race');
@@ -237,12 +239,27 @@ class _MathRaceGameState extends State<MathRaceGame> {
                   child: Container(
                     height: 10,
                     decoration: BoxDecoration(
-                      gradient: LinearGradient(colors: [Colors.white.withOpacity(0.25), Colors.white.withOpacity(0.15)]),
+                      gradient: LinearGradient(colors: [
+                        Colors.white.withOpacity(0.25),
+                        Colors.white.withOpacity(0.15)
+                      ]),
                       borderRadius: BorderRadius.circular(AppRadii.pill),
                       border: Border.all(color: Colors.white.withOpacity(0.2)),
                     ),
                     child: Row(
-                      children: List.generate(20, (i) => Expanded(child: Container(margin: const EdgeInsets.symmetric(horizontal: 1), height: 4, decoration: BoxDecoration(color: i % 2 == 0 ? Colors.white.withOpacity(0.5) : Colors.transparent, borderRadius: BorderRadius.circular(2))))),
+                      children: List.generate(
+                          20,
+                          (i) => Expanded(
+                              child: Container(
+                                  margin:
+                                      const EdgeInsets.symmetric(horizontal: 1),
+                                  height: 4,
+                                  decoration: BoxDecoration(
+                                      color: i % 2 == 0
+                                          ? Colors.white.withOpacity(0.5)
+                                          : Colors.transparent,
+                                      borderRadius:
+                                          BorderRadius.circular(2))))),
                     ),
                   ),
                 ),
@@ -253,10 +270,20 @@ class _MathRaceGameState extends State<MathRaceGame> {
                   child: Column(
                     children: [
                       Container(
-                        padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
-                        decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(4)),
+                        padding: const EdgeInsets.symmetric(
+                            horizontal: 6, vertical: 2),
+                        decoration: BoxDecoration(
+                            color: Colors.white,
+                            borderRadius: BorderRadius.circular(4)),
                         child: Row(
-                          children: List.generate(4, (i) => Container(width: 6, height: 6, color: i % 2 == 0 ? Colors.black : Colors.white)),
+                          children: List.generate(
+                              4,
+                              (i) => Container(
+                                  width: 6,
+                                  height: 6,
+                                  color: i % 2 == 0
+                                      ? Colors.black
+                                      : Colors.white)),
                         ),
                       ),
                       const Text('🏁', style: TextStyle(fontSize: 24)),
@@ -267,7 +294,9 @@ class _MathRaceGameState extends State<MathRaceGame> {
                 AnimatedPositioned(
                   duration: const Duration(milliseconds: 500),
                   curve: Curves.easeOutCubic,
-                  left: (MediaQuery.of(context).size.width - 72) * _progress / 100,
+                  left: (MediaQuery.of(context).size.width - 72) *
+                      _progress /
+                      100,
                   top: 0,
                   child: Stack(
                     clipBehavior: Clip.none,
@@ -277,15 +306,37 @@ class _MathRaceGameState extends State<MathRaceGame> {
                           left: -10,
                           top: 12,
                           child: Row(
-                            children: List.generate(3, (i) => Container(width: 4, height: 4, margin: const EdgeInsets.only(right: 2), decoration: BoxDecoration(shape: BoxShape.circle, color: Colors.white.withOpacity(0.6 - i * 0.15)))
-                                .animate(onPlay: (c) => c.repeat(reverse: true))
-                                .scale(begin: const Offset(0.5, 0.5), end: const Offset(1.2, 1.2), duration: (400 + i * 100).ms)
-                                .fade(begin: 0.3, end: 0.8, duration: (400 + i * 100).ms)),
+                            children: List.generate(
+                                3,
+                                (i) => Container(
+                                        width: 4,
+                                        height: 4,
+                                        margin: const EdgeInsets.only(right: 2),
+                                        decoration: BoxDecoration(
+                                            shape: BoxShape.circle,
+                                            color: Colors.white
+                                                .withOpacity(0.6 - i * 0.15)))
+                                    .animate(
+                                        onPlay: (c) => c.repeat(reverse: true))
+                                    .scale(
+                                        begin: const Offset(0.5, 0.5),
+                                        end: const Offset(1.2, 1.2),
+                                        duration: (400 + i * 100).ms)
+                                    .fade(
+                                        begin: 0.3,
+                                        end: 0.8,
+                                        duration: (400 + i * 100).ms)),
                           ),
                         ),
-                      Text('🏎️', style: TextStyle(fontSize: 30, shadows: [Shadow(color: AppColors.primary.withOpacity(0.5), blurRadius: 8)]))
+                      Text('🏎️',
+                              style: TextStyle(fontSize: 30, shadows: [
+                                Shadow(
+                                    color: AppColors.primary.withOpacity(0.5),
+                                    blurRadius: 8)
+                              ]))
                           .animate(target: _progress > 0 ? 1 : 0)
-                          .shake(hz: 6, curve: Curves.easeInOut, duration: 300.ms),
+                          .shake(
+                              hz: 6, curve: Curves.easeInOut, duration: 300.ms),
                     ],
                   ),
                 ),
@@ -352,7 +403,13 @@ class _MathRaceGameState extends State<MathRaceGame> {
 
   Widget _buildResult() {
     final isWin = _correct >= 7;
-    final stars = _correct == _questionCount ? 3 : _correct >= 8 ? 2 : isWin ? 1 : 0;
+    final stars = _correct == _questionCount
+        ? 3
+        : _correct >= 8
+            ? 2
+            : isWin
+                ? 1
+                : 0;
     return Center(
       child: SingleChildScrollView(
         padding: const EdgeInsets.all(20),
@@ -366,54 +423,126 @@ class _MathRaceGameState extends State<MathRaceGame> {
               message: isWin ? 'چه راننده سریعی! 🏆' : 'تلاش خوبی بود! 💪',
             ).animate().scale(duration: 600.ms, curve: Curves.elasticOut),
             const SizedBox(height: 16),
-            Text('مسابقه تمام شد! 🏁', style: AppFonts.vazirmatn(color: Colors.white, fontSize: 26, fontWeight: FontWeight.w900)).animate().fadeIn(delay: 200.ms),
+            Text('مسابقه تمام شد! 🏁',
+                    style: AppFonts.vazirmatn(
+                        color: Colors.white,
+                        fontSize: 26,
+                        fontWeight: FontWeight.w900))
+                .animate()
+                .fadeIn(delay: 200.ms),
             const SizedBox(height: 8),
             Row(
               mainAxisAlignment: MainAxisAlignment.center,
-              children: List.generate(3, (i) => Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 4),
-                child: Icon(i < stars ? Icons.star_rounded : Icons.star_border_rounded, size: 36, color: i < stars ? const Color(0xFFFFD700) : Colors.white24)
-                    .animate(delay: (i * 120).ms).scale(begin: const Offset(0, 0), end: const Offset(1, 1), duration: 400.ms, curve: Curves.elasticOut),
-              )),
+              children: List.generate(
+                  3,
+                  (i) => Padding(
+                        padding: const EdgeInsets.symmetric(horizontal: 4),
+                        child: Icon(
+                                i < stars
+                                    ? Icons.star_rounded
+                                    : Icons.star_border_rounded,
+                                size: 36,
+                                color: i < stars
+                                    ? const Color(0xFFFFD700)
+                                    : Colors.white24)
+                            .animate(delay: (i * 120).ms)
+                            .scale(
+                                begin: const Offset(0, 0),
+                                end: const Offset(1, 1),
+                                duration: 400.ms,
+                                curve: Curves.elasticOut),
+                      )),
             ),
             const SizedBox(height: 10),
             Container(
               padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
-              decoration: BoxDecoration(color: Colors.white.withOpacity(0.10), borderRadius: BorderRadius.circular(AppRadii.lg), border: Border.all(color: Colors.white24)),
+              decoration: BoxDecoration(
+                  color: Colors.white.withOpacity(0.10),
+                  borderRadius: BorderRadius.circular(AppRadii.lg),
+                  border: Border.all(color: Colors.white24)),
               child: Column(
                 children: [
-                  Text('$_correct درست از $_questionCount سوال', style: AppFonts.vazirmatn(color: Colors.white, fontSize: 16, fontWeight: FontWeight.w800)),
+                  Text('$_correct درست از $_questionCount سوال',
+                      style: AppFonts.vazirmatn(
+                          color: Colors.white,
+                          fontSize: 16,
+                          fontWeight: FontWeight.w800)),
                   const SizedBox(height: 4),
                   Row(
                     mainAxisSize: MainAxisSize.min,
                     children: [
-                      Container(padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4), decoration: BoxDecoration(color: const Color(0xFFFFD700).withOpacity(0.2), borderRadius: BorderRadius.circular(AppRadii.pill)), child: Row(children: [const Text('🪙', style: TextStyle(fontSize: 14)), const SizedBox(width: 4), Text('+${_correct * 2}', style: AppFonts.vazirmatn(fontSize: 13, fontWeight: FontWeight.w900, color: const Color(0xFFFFD700)))])),
+                      Container(
+                          padding: const EdgeInsets.symmetric(
+                              horizontal: 8, vertical: 4),
+                          decoration: BoxDecoration(
+                              color: const Color(0xFFFFD700).withOpacity(0.2),
+                              borderRadius:
+                                  BorderRadius.circular(AppRadii.pill)),
+                          child: Row(children: [
+                            const Text('🪙', style: TextStyle(fontSize: 14)),
+                            const SizedBox(width: 4),
+                            Text('+${_correct * 2}',
+                                style: AppFonts.vazirmatn(
+                                    fontSize: 13,
+                                    fontWeight: FontWeight.w900,
+                                    color: const Color(0xFFFFD700)))
+                          ])),
                       const SizedBox(width: 8),
-                      Container(padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4), decoration: BoxDecoration(color: AppColors.primary.withOpacity(0.2), borderRadius: BorderRadius.circular(AppRadii.pill)), child: Row(children: [const Icon(Icons.star_rounded, size: 14, color: Colors.white), const SizedBox(width: 4), Text('+${_correct ~/ 2}', style: AppFonts.vazirmatn(fontSize: 13, fontWeight: FontWeight.w900, color: Colors.white))])),
+                      Container(
+                          padding: const EdgeInsets.symmetric(
+                              horizontal: 8, vertical: 4),
+                          decoration: BoxDecoration(
+                              color: AppColors.primary.withOpacity(0.2),
+                              borderRadius:
+                                  BorderRadius.circular(AppRadii.pill)),
+                          child: Row(children: [
+                            const Icon(Icons.star_rounded,
+                                size: 14, color: Colors.white),
+                            const SizedBox(width: 4),
+                            Text('+${_correct ~/ 2}',
+                                style: AppFonts.vazirmatn(
+                                    fontSize: 13,
+                                    fontWeight: FontWeight.w900,
+                                    color: Colors.white))
+                          ])),
                     ],
                   ),
                 ],
               ),
             ),
             const SizedBox(height: 20),
-            const NextTodayButton(justFinished: 'math'),
+            const NextTodayButton(),
             const SizedBox(height: 10),
             SizedBox(
               width: double.infinity,
-              child: PremiumButton(text: 'مسابقه دوباره 🔄', icon: Icons.replay_rounded, onPressed: () { HapticFeedback.mediumImpact(); _restart(); }),
+              child: PremiumButton(
+                  text: 'مسابقه دوباره 🔄',
+                  icon: Icons.replay_rounded,
+                  onPressed: () {
+                    HapticFeedback.mediumImpact();
+                    _restart();
+                  }),
             ),
             const SizedBox(height: 10),
             SizedBox(
               width: double.infinity,
               child: OutlinedButton.icon(
                 onPressed: () => Navigator.pop(context),
-                icon: const Icon(Icons.home_rounded, size: 18, color: Colors.white),
-                label: Text('برگشت به خانه', style: AppFonts.vazirmatn(color: Colors.white, fontWeight: FontWeight.w700)),
-                style: OutlinedButton.styleFrom(padding: const EdgeInsets.symmetric(vertical: 14), side: const BorderSide(color: Colors.white54), shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(AppRadii.lg))),
+                icon: const Icon(Icons.home_rounded,
+                    size: 18, color: Colors.white),
+                label: Text('برگشت به خانه',
+                    style: AppFonts.vazirmatn(
+                        color: Colors.white, fontWeight: FontWeight.w700)),
+                style: OutlinedButton.styleFrom(
+                    padding: const EdgeInsets.symmetric(vertical: 14),
+                    side: const BorderSide(color: Colors.white54),
+                    shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(AppRadii.lg))),
               ),
             ),
             const SizedBox(height: 8),
-            Text('🏎️ هر جواب درست = ۱۰٪ پیشرفت + ذرات سرعت!', style: TextStyle(color: Colors.white38, fontSize: 11)),
+            Text('🏎️ هر جواب درست = ۱۰٪ پیشرفت + ذرات سرعت!',
+                style: TextStyle(color: Colors.white38, fontSize: 11)),
           ],
         ),
       ),

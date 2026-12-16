@@ -22,12 +22,13 @@ class StoryQuizModal extends StatefulWidget {
 
   const StoryQuizModal({super.key, required this.story});
 
-  static Future<void> show(BuildContext context, ChildrenStory story) {
-    return showDialog(
+  static Future<void> show(BuildContext context, ChildrenStory story) async {
+    final next = await showDialog<bool>(
       context: context,
       barrierDismissible: false,
       builder: (_) => StoryQuizModal(story: story),
     );
+    if (next == true && context.mounted) await NextTodayButton.go(context);
   }
 
   @override
@@ -84,6 +85,7 @@ class _StoryQuizModalState extends State<StoryQuizModal> {
       });
     } else {
       setState(() => _finished = true);
+      GameData.markTodayStation('story');
       final stars = _score;
       final coins = _score * 8;
       if (_score > 0) {
@@ -443,11 +445,7 @@ class _StoryQuizModalState extends State<StoryQuizModal> {
         SizedBox(
           width: double.infinity,
           child: FilledButton.icon(
-            onPressed: () async {
-              Navigator.pop(context);
-              if (!context.mounted) return;
-              await NextTodayButton.go(context, justFinished: 'story');
-            },
+            onPressed: () => Navigator.pop(context, true),
             icon: const Icon(Icons.flag_rounded),
             label: Text(
               'کار بعدی امروز',

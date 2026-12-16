@@ -24,7 +24,8 @@ class ColorMixGame extends StatelessWidget {
     skill: 'colors',
     missionId: 'colors',
     gradient: AppGradients.pink,
-    introCoach: 'رنگ‌ها با هم دوست می‌شوند و رنگ تازه می‌سازند! ببین چی درست می‌شود 🌈',
+    introCoach:
+        'رنگ‌ها با هم دوست می‌شوند و رنگ تازه می‌سازند! ببین چی درست می‌شود 🌈',
     rewardCoach: 'تو یک نقاش رنگ‌شناس هستی! رنگین‌کمان به تو افتخار می‌کند 🌈',
     rounds: 6,
   );
@@ -123,7 +124,7 @@ class ColorMixGame extends StatelessWidget {
   Widget build(BuildContext context) {
     return MiniGameScaffold(
       spec: spec,
-      roundFactory: () => buildRounds(optionCount: AI.difficulty() + 1),
+      roundFactory: () => buildRounds(optionCount: AI.optionsFor(spec.skill)),
     );
   }
 }

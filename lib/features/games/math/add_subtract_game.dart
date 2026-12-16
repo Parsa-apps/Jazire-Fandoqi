@@ -92,7 +92,8 @@ class _AddSubtractGameState extends State<AddSubtractGame> {
     final pool = <int>{answer};
     if (Grade1Math.isInRange(answer + 1)) pool.add(answer + 1);
     if (Grade1Math.isInRange(answer - 1)) pool.add(answer - 1);
-    if (pool.length < 3 && Grade1Math.isInRange(answer + 2)) pool.add(answer + 2);
+    if (pool.length < 3 && Grade1Math.isInRange(answer + 2))
+      pool.add(answer + 2);
     return pool.toList()..shuffle();
   }
 
@@ -125,11 +126,12 @@ class _AddSubtractGameState extends State<AddSubtractGame> {
         }
       }
     });
-    GameData.recordAnswer(correct: ok, skill: 'math');
+    GameData.recordAnswer(firstSubmission: true, correct: ok, skill: 'math');
     if (ok) {
       GameData.progressMission('math');
       AudioService.playCorrect();
-      FandoghiCoach.correct('آفرین! جواب ${Grade1Math.number(_item.answer)} بود.');
+      FandoghiCoach.correct(
+          'آفرین! جواب ${Grade1Math.number(_item.answer)} بود.');
     } else {
       AudioService.playWrong();
       FandoghiCoach.instruction(
@@ -206,10 +208,12 @@ class _AddSubtractGameState extends State<AddSubtractGame> {
           padding: const EdgeInsets.symmetric(vertical: 6),
           child: Text(
             _item.add ? 'و' : 'برمی‌داریم',
-            style: AppFonts.vazirmatn(fontWeight: FontWeight.w800, fontSize: 16),
+            style:
+                AppFonts.vazirmatn(fontWeight: FontWeight.w800, fontSize: 16),
           ),
         ),
-        _beads(_item.b, _item.add ? const Color(0xFF1E88E5) : const Color(0xFF8D6E63)),
+        _beads(_item.b,
+            _item.add ? const Color(0xFF1E88E5) : const Color(0xFF8D6E63)),
         const Spacer(),
         for (final option in _options)
           Padding(
@@ -229,7 +233,8 @@ class _AddSubtractGameState extends State<AddSubtractGame> {
                 ),
                 child: Text(
                   Grade1Math.number(option),
-                  style: AppFonts.vazirmatn(fontWeight: FontWeight.w900, fontSize: 22),
+                  style: AppFonts.vazirmatn(
+                      fontWeight: FontWeight.w900, fontSize: 22),
                 ),
               ),
             ),
@@ -280,10 +285,11 @@ class _AddSubtractGameState extends State<AddSubtractGame> {
               const SizedBox(height: 10),
               Text(
                 '${Grade1Math.number(_correct)} از ${Grade1Math.number(_items.length)} درست',
-                style: AppFonts.vazirmatn(fontSize: 22, fontWeight: FontWeight.w900),
+                style: AppFonts.vazirmatn(
+                    fontSize: 22, fontWeight: FontWeight.w900),
               ),
               const SizedBox(height: 16),
-              const NextTodayButton(justFinished: 'math'),
+              const NextTodayButton(),
               const SizedBox(height: 8),
               FilledButton(
                 onPressed: () {

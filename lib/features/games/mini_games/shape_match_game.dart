@@ -53,8 +53,9 @@ class ShapeMatchGame extends StatelessWidget {
       final target = emojis[random.nextInt(emojis.length)];
       // گزینهٔ درست: ایموجی دیگری از همان شکل (رنگ متفاوت!)
       final sameShape = emojis.where((e) => e != target).toList();
-      final correctEmoji =
-          sameShape.isNotEmpty ? sameShape[random.nextInt(sameShape.length)] : target;
+      final correctEmoji = sameShape.isNotEmpty
+          ? sameShape[random.nextInt(sameShape.length)]
+          : target;
       // گزینه‌های انحرافی: از شکل‌های دیگر
       final others = <String>[];
       for (final (otherName, otherEmojis) in shapes) {
@@ -82,7 +83,7 @@ class ShapeMatchGame extends StatelessWidget {
   Widget build(BuildContext context) {
     return MiniGameScaffold(
       spec: spec,
-      roundFactory: () => buildRounds(optionCount: AI.difficulty() + 1),
+      roundFactory: () => buildRounds(optionCount: AI.optionsFor(spec.skill)),
     );
   }
 }

@@ -98,7 +98,8 @@ class _IslandMapTabState extends ConsumerState<IslandMapTab>
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
-    final reduceMotion = MediaQuery.maybeOf(context)?.disableAnimations ?? false;
+    final reduceMotion =
+        MediaQuery.maybeOf(context)?.disableAnimations ?? false;
     if (reduceMotion == _reduceMotion) return;
     _reduceMotion = reduceMotion;
 
@@ -202,7 +203,7 @@ class _IslandMapTabState extends ConsumerState<IslandMapTab>
                 final mapH = h * _mapHeightFactor;
                 // فضای خالی بالای نقشه تا تابلو زیر نوار وضعیت پنهان نشود
                 final topInset = MediaQuery.of(context).padding.top +
-                    (GameData.classroomLightMode ? 178 : 58);
+                    (GameData.classroomLightMode ? 204 : 58);
 
                 return SingleChildScrollView(
                   controller: _scrollCtrl,
@@ -586,7 +587,8 @@ class _IslandMapTabState extends ConsumerState<IslandMapTab>
     final mid = Offset((p1.dx + p2.dx) / 2, (p1.dy + p2.dy) / 2);
     final dist = (p2 - p1).distance;
     final bw = dist * 1.04;
-    final bh = bw * (PillRect.aspectByAsset['assets/theme_map/bridge.png'] ?? 0.39);
+    final bh =
+        bw * (PillRect.aspectByAsset['assets/theme_map/bridge.png'] ?? 0.39);
     final angle = (p2 - p1).direction;
 
     return Positioned(
@@ -614,8 +616,8 @@ class _IslandMapTabState extends ConsumerState<IslandMapTab>
   Widget _welcomeSign(double signW) {
     final childName =
         GameData.childName.isNotEmpty ? GameData.childName : 'قهرمان';
-    final signH =
-        signW * (PillRect.aspectByAsset['assets/theme_map/sign_board.png'] ?? 0.67);
+    final signH = signW *
+        (PillRect.aspectByAsset['assets/theme_map/sign_board.png'] ?? 0.67);
 
     return SizedBox(
       width: signW,
@@ -703,8 +705,8 @@ class _IslandMapTabState extends ConsumerState<IslandMapTab>
                 FandoqiHubs.science, 'علوم', 'bubble_science', bubbleW, 0.55),
           ),
           Flexible(
-            child: _hubBubble(
-                FandoqiHubs.art, 'هنر', 'bubble_art', bubbleW, 0.80),
+            child:
+                _hubBubble(FandoqiHubs.art, 'هنر', 'bubble_art', bubbleW, 0.80),
           ),
         ],
       ),
@@ -824,75 +826,79 @@ class _IslandMapTabState extends ConsumerState<IslandMapTab>
           child: GestureDetector(
             onTap: () => showProfileEditor(context),
             child: Container(
-            padding: EdgeInsets.symmetric(
-              horizontal: compact ? 4 : 10,
-              vertical: compact ? 4 : 6,
-            ),
-            decoration: BoxDecoration(
-              gradient: const LinearGradient(
-                begin: Alignment.topCenter,
-                end: Alignment.bottomCenter,
-                colors: [Color(0xFFFFFDF7), Color(0xFFFFF0C9)],
+              padding: EdgeInsets.symmetric(
+                horizontal: compact ? 4 : 10,
+                vertical: compact ? 4 : 6,
               ),
-              borderRadius: BorderRadius.circular(26),
-              border: Border.all(color: const Color(0xFFFFB300), width: 1.6),
-              boxShadow: [
-                BoxShadow(
-                  color: Colors.black.withOpacity(0.12),
-                  blurRadius: 10,
-                  offset: const Offset(0, 4),
+              decoration: BoxDecoration(
+                gradient: const LinearGradient(
+                  begin: Alignment.topCenter,
+                  end: Alignment.bottomCenter,
+                  colors: [Color(0xFFFFFDF7), Color(0xFFFFF0C9)],
                 ),
-              ],
-            ),
-            child: Row(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Container(
-                  width: compact ? 34 : 38,
-                  height: compact ? 34 : 38,
-                  decoration: BoxDecoration(
-                    color: const Color(0xFF81D4FA),
-                    shape: BoxShape.circle,
-                    border: Border.all(
-                        color: const Color(0xFF039BE5), width: 2.2),
-                  ),
-                  child: Center(
-                    child: GameData.avatar.isNotEmpty && GameData.avatar.startsWith('assets/')
-                        ? ClipOval(
-                            child: Image.asset(
-                              GameData.avatar,
-                              width: compact ? 34 : 38,
-                              height: compact ? 34 : 38,
-                              fit: BoxFit.cover,
-                              errorBuilder: (_, __, ___) => const Text('👦', style: TextStyle(fontSize: 20)),
-                            ),
-                          )
-                        : Text(
-                            GameData.avatar.isNotEmpty ? GameData.avatar : '👦',
-                            style: const TextStyle(fontSize: 20),
-                          ),
-                  ),
-                ),
-                if (!compact) ...[
-                  const SizedBox(width: 8),
-                  Flexible(
-                    child: Text(
-                      'سلام $childName!',
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: AppFonts.kids(
-                        fontSize: 16,
-                        fontWeight: FontWeight.w800,
-                        color: AppColors.mapText,
-                        height: 1.2,
-                      ),
-                    ),
+                borderRadius: BorderRadius.circular(26),
+                border: Border.all(color: const Color(0xFFFFB300), width: 1.6),
+                boxShadow: [
+                  BoxShadow(
+                    color: Colors.black.withOpacity(0.12),
+                    blurRadius: 10,
+                    offset: const Offset(0, 4),
                   ),
                 ],
-              ],
+              ),
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Container(
+                    width: compact ? 34 : 38,
+                    height: compact ? 34 : 38,
+                    decoration: BoxDecoration(
+                      color: const Color(0xFF81D4FA),
+                      shape: BoxShape.circle,
+                      border: Border.all(
+                          color: const Color(0xFF039BE5), width: 2.2),
+                    ),
+                    child: Center(
+                      child: GameData.avatar.isNotEmpty &&
+                              GameData.avatar.startsWith('assets/')
+                          ? ClipOval(
+                              child: Image.asset(
+                                GameData.avatar,
+                                width: compact ? 34 : 38,
+                                height: compact ? 34 : 38,
+                                fit: BoxFit.cover,
+                                errorBuilder: (_, __, ___) => const Text('👦',
+                                    style: TextStyle(fontSize: 20)),
+                              ),
+                            )
+                          : Text(
+                              GameData.avatar.isNotEmpty
+                                  ? GameData.avatar
+                                  : '👦',
+                              style: const TextStyle(fontSize: 20),
+                            ),
+                    ),
+                  ),
+                  if (!compact) ...[
+                    const SizedBox(width: 8),
+                    Flexible(
+                      child: Text(
+                        'سلام $childName!',
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: AppFonts.kids(
+                          fontSize: 16,
+                          fontWeight: FontWeight.w800,
+                          color: AppColors.mapText,
+                          height: 1.2,
+                        ),
+                      ),
+                    ),
+                  ],
+                ],
+              ),
             ),
           ),
-        ),
         ),
         const SizedBox(width: 6),
         Row(
@@ -918,8 +924,8 @@ class _IslandMapTabState extends ConsumerState<IslandMapTab>
                 decoration: BoxDecoration(
                   color: Colors.white.withOpacity(0.94),
                   shape: BoxShape.circle,
-                  border: Border.all(
-                      color: const Color(0xFFFFCC80), width: 1.5),
+                  border:
+                      Border.all(color: const Color(0xFFFFCC80), width: 1.5),
                   boxShadow: [
                     BoxShadow(
                       color: Colors.black.withOpacity(0.12),
@@ -940,8 +946,8 @@ class _IslandMapTabState extends ConsumerState<IslandMapTab>
                 decoration: BoxDecoration(
                   color: Colors.white.withOpacity(0.94),
                   shape: BoxShape.circle,
-                  border: Border.all(
-                      color: const Color(0xFFFFCC80), width: 1.5),
+                  border:
+                      Border.all(color: const Color(0xFFFFCC80), width: 1.5),
                   boxShadow: [
                     BoxShadow(
                       color: Colors.black.withOpacity(0.12),
@@ -1018,37 +1024,90 @@ class _IslandMapTabState extends ConsumerState<IslandMapTab>
     final task = TodayPath.forChild();
     final progress =
         '${PersianDigits.toFa(task.doneCount)} از ${PersianDigits.toFa(task.totalCount)}';
-    return Material(
-      color: Colors.transparent,
-      child: InkWell(
-        borderRadius: BorderRadius.circular(16),
-        onTap: () {
-          if (task.allDone) {
-            showTodayCompleteSheet(context);
-            return;
-          }
-          _go(task.route);
-        },
-        child: Container(
-          width: double.infinity,
-          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-          decoration: BoxDecoration(
-            color: const Color(0xFFFFF8E7).withOpacity(0.96),
-            borderRadius: BorderRadius.circular(16),
-            border: Border.all(color: const Color(0xFFFFB74D)),
-          ),
-          child: Text(
-            task.allDone
-                ? 'امروز کارت تمام شد 🌟'
-                : 'امروز $progress — ${task.title}',
-            maxLines: 2,
-            overflow: TextOverflow.ellipsis,
-            style: AppFonts.kids(
-              fontSize: 13,
-              fontWeight: FontWeight.w800,
-              color: const Color(0xFF4E342E),
-            ),
-          ),
+    final resting = task.station == 'rest';
+    final title = task.allDone ? 'امروز کارت تمام شد!' : task.title;
+    const icons = {
+      'literacy': Icons.menu_book_rounded,
+      'math': Icons.calculate_rounded,
+      'drawing': Icons.palette_rounded,
+      'story': Icons.auto_stories_rounded,
+      'rest': Icons.bedtime_rounded,
+      'done': Icons.emoji_events_rounded,
+    };
+    return Semantics(
+      button: true,
+      label: 'مسیر امروز، $progress، $title',
+      child: Material(
+        color: const Color(0xFF104B50),
+        borderRadius: BorderRadius.circular(20),
+        clipBehavior: Clip.antiAlias,
+        child: InkWell(
+          onTap: () {
+            if (task.allDone) {
+              showTodayCompleteSheet(context);
+            } else {
+              _go(task.route);
+            }
+          },
+          child: ExcludeSemantics(
+              child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+            child: Row(children: [
+              CircleAvatar(
+                radius: 19,
+                backgroundColor: const Color(0xFFFFDB7A),
+                child: Icon(icons[task.station],
+                    color: const Color(0xFF523714), size: 22),
+              ),
+              const SizedBox(width: 10),
+              Expanded(
+                  child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                    Text(title,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: AppFonts.kids(
+                            fontSize: 15,
+                            fontWeight: FontWeight.w900,
+                            color: Colors.white)),
+                    Row(children: [
+                      Text('امروز $progress',
+                          style: AppFonts.vazirmatn(
+                              fontSize: 11,
+                              fontWeight: FontWeight.w700,
+                              color: const Color(0xFFDAFFF6))),
+                      const SizedBox(width: 6),
+                      for (final station in TodayPath.stations)
+                        Expanded(
+                            child: AnimatedContainer(
+                          duration: _reduceMotion
+                              ? Duration.zero
+                              : const Duration(milliseconds: 260),
+                          margin: const EdgeInsets.symmetric(horizontal: 2),
+                          height: 6,
+                          decoration: BoxDecoration(
+                            borderRadius: BorderRadius.circular(4),
+                            color: GameData.isTodayStationDone(station)
+                                ? const Color(0xFF8BF3BB)
+                                : station == task.station
+                                    ? const Color(0xFFFFDB7A)
+                                    : Colors.white24,
+                          ),
+                        )),
+                    ]),
+                  ])),
+              const SizedBox(width: 4),
+              Icon(
+                  resting
+                      ? Icons.supervisor_account_rounded
+                      : task.allDone
+                          ? Icons.check_circle_rounded
+                          : Icons.play_circle_fill_rounded,
+                  size: 32,
+                  color: Colors.white),
+            ]),
+          )),
         ),
       ),
     );

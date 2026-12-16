@@ -1,6 +1,7 @@
 import 'dart:math';
 
 import 'game_data.dart';
+import 'growth/adaptive_coach.dart';
 
 /// ────────────────────────────────────────────────────────────
 /// 🤖 فاز ۴۱-۵۰: موتور هوش مصنوعی آفلاین
@@ -17,19 +18,13 @@ class AI {
   static const double _alpha0 = 4.0;
   static const double _beta0 = 4.0;
 
-  static double _skillMean(int correctCount) {
-    // میانگین توزیع Beta(α₀+success, β₀) برای هر مهارت؛
-    // شکست‌ها به‌صورت سراسری (successRate) لحاظ می‌شوند.
-    final alpha = _alpha0 + correctCount;
-    final beta = _beta0;
-    return alpha / (alpha + beta);
+  static double masteryOf(String skill) {
+    final sample = GameData.practiceFor(skill);
+    return (_alpha0 + sample.correct) / (_alpha0 + _beta0 + sample.questions);
   }
 
-  /// احتمال تسلط کودک روی یک مهارت (۰..۱).
-  static double masteryOf(String skill) {
-    final count = GameData.skills[skill] ?? 0;
-    return _skillMean(count);
-  }
+  static int optionsFor(String skill) =>
+      GameData.practiceFor(skill).options(AdaptiveCoach.optionCountForAge());
 
   static int difficulty() {
     if (GameData.successRate > 0.8) return 3;
@@ -69,17 +64,20 @@ class AI {
 
   static String weakSkill() {
     if (!hasAnyPractice) return 'هنوز تمرینی ثبت نشده';
-    final sorted = GameData.skills.entries.toList()
-      ..sort((a, b) => a.value.compareTo(b.value));
-    final names = skillNames;
-    return names[sorted.first.key] ?? 'همه';
+    return skillNames[weakSkillKey()] ?? 'همه';
   }
 
   static String weakSkillKey() {
     if (!hasAnyPractice) return 'alphabet';
-    final sorted = GameData.skills.entries.toList()
-      ..sort((a, b) => a.value.compareTo(b.value));
-    return sorted.first.key;
+    final focus = skillNames.keys
+        .where((key) => GameData.practiceFor(key).needsSupport)
+        .toList();
+    if (focus.isNotEmpty) {
+      focus.sort((a, b) => masteryOf(a).compareTo(masteryOf(b)));
+      return focus.first;
+    }
+    return skillNames.keys.reduce((a, b) =>
+        (GameData.skills[a] ?? 0) <= (GameData.skills[b] ?? 0) ? a : b);
   }
 
   static const Map<String, String> skillNames = {
@@ -100,10 +98,12 @@ class AI {
     'weather': 'آب و هوا',
     'emotions': 'احساسات',
     'jobs': 'شغل‌ها',
+    'logic': 'منطق',
   };
 
   static const Map<String, String> _gameBySkill = {
     'math': 'مسابقه',
+    'logic': 'متفاوت را پیدا کن',
     'alphabet': 'الفبا',
     'memory': 'حافظه',
     'colors': 'رنگ‌ها',
@@ -159,7 +159,8 @@ class AI {
     final rng = Random();
 
     // اولویت با بازی‌های کمتر انجام‌شده؛ بعد بقیه — پایان‌پذیر و قطعی
-    final unplayed = pool.where((g) => !played.contains(g)).toList()..shuffle(rng);
+    final unplayed = pool.where((g) => !played.contains(g)).toList()
+      ..shuffle(rng);
     final rest = pool.where((g) => played.contains(g)).toList()..shuffle(rng);
     for (final game in [...unplayed, ...rest]) {
       if (suggestions.length >= 3) break;
@@ -175,11 +176,31 @@ class AI {
 
     List<String> pool;
     if (age <= 4) {
-      pool = ['cocomelon_fa', 'peppa_pig', 'pocoyo', 'alphabet_song_cartoon', 'numbers_song_cartoon'];
+      pool = [
+        'cocomelon_fa',
+        'peppa_pig',
+        'pocoyo',
+        'alphabet_song_cartoon',
+        'numbers_song_cartoon'
+      ];
     } else if (age <= 6) {
-      pool = ['shekarestan', 'paw_patrol', 'spongebob', 'babi_babo', 'shaun_sheep', 'dirin_dirin'];
+      pool = [
+        'shekarestan',
+        'paw_patrol',
+        'spongebob',
+        'babi_babo',
+        'shaun_sheep',
+        'dirin_dirin'
+      ];
     } else {
-      pool = ['pahlavanan', 'cars_mcqueen', 'persian_classics', 'boss_baby', 'minions', 'kungfu_panda'];
+      pool = [
+        'pahlavanan',
+        'cars_mcqueen',
+        'persian_classics',
+        'boss_baby',
+        'minions',
+        'kungfu_panda'
+      ];
     }
 
     final unvisited = pool.where((id) => !watched.contains(id)).toList();

@@ -92,16 +92,6 @@ Future<void> _tap(WidgetTester tester, Finder finder) async {
   await tester.tap(finder);
 }
 
-/// TEMPORARY: این تست‌های ویجتیِ بازی در دروازهٔ CI موقتاً غیرفعال‌اند تا بیلد
-/// سبز شود؛ اجرای flutter test پس از این فایل بدون خلاصه پایان می‌یافت و علت
-/// هنوز از لاگ ابزار پیدا نشده. نبض راهنمای اسکافولد در کد اصلاح شده است.
-/// پس از پیدا کردن علت، این پرچم را برداشته و تست‌ها را دوباره فعال کنید.
-const bool _scaffoldWidgetTestsEnabled = false;
-
-void _scaffoldTest(String name, Future<void> Function(WidgetTester) body) {
-  testWidgets(name, body, skip: !_scaffoldWidgetTestsEnabled);
-}
-
 void main() {
   setUp(() {
     // مثل بقیهٔ تست‌های اپ: در تست منبع فونت آنلاین وجود ندارد، پس تلاش برای
@@ -116,7 +106,8 @@ void main() {
     FandoghiCoach.disablePersistentPresence();
   });
 
-  _scaffoldTest('جریان کامل: پاسخ درست → دور بعد؛ اشتباه بدون شکست', (tester) async {
+  testWidgets('جریان کامل: پاسخ درست → دور بعد؛ اشتباه بدون شکست',
+      (tester) async {
     await _pump(tester);
 
     // دور ۱ — اول یک اشتباه (گزینهٔ ۳) سپس درست (۲)
@@ -128,6 +119,8 @@ void main() {
 
     await _tap(tester, find.text('۲'));
     await tester.pump(const Duration(milliseconds: 300));
+    expect(GameData.practiceFor('logic').questions, 1);
+    expect(GameData.practiceFor('logic').correct, 0);
     // XP: تلاش ۱ + درست ۲ = ۳ — تلاش هم پاداش دارد
     expect(GameData.xp, 3);
 
@@ -160,12 +153,12 @@ void main() {
     // صفحهٔ نتیجه
     await tester.pump(const Duration(milliseconds: 1500));
     expect(find.text('بازی آزمایشی 🧪'), findsOneWidget);
-    expect(find.text('دور جدید 🔄'), findsOneWidget);
+    expect(find.text('دور جدید'), findsOneWidget);
 
     await _drainTimers(tester);
   });
 
-  _scaffoldTest('مأموریت، مهارت و آمار بازی ثبت می‌شود', (tester) async {
+  testWidgets('مأموریت، مهارت و آمار بازی ثبت می‌شود', (tester) async {
     await _pump(tester);
 
     await _tap(tester, find.text('۲'));
@@ -193,7 +186,7 @@ void main() {
     await _drainTimers(tester);
   });
 
-  _scaffoldTest('Hint ظریف بعد از ۱۰ ثانیه بی‌حرکتی فعال می‌شود (بدون کرش)',
+  testWidgets('Hint ظریف بعد از ۱۰ ثانیه بی‌حرکتی فعال می‌شود (بدون کرش)',
       (tester) async {
     await _pump(tester);
     // تایمر Hint از postFrame شروع می‌شود. زمان را در گام‌های یک‌ثانیه‌ای
@@ -212,7 +205,7 @@ void main() {
     await _drainTimers(tester);
   });
 
-  _scaffoldTest('دور جدید دوباره از اول شروع می‌شود', (tester) async {
+  testWidgets('دور جدید دوباره از اول شروع می‌شود', (tester) async {
     await _pump(tester);
     // سه دور را کامل کن
     await _tap(tester, find.text('۲'));
@@ -229,7 +222,7 @@ void main() {
     await tester.pump(const Duration(milliseconds: 1200));
     await tester.pump(const Duration(milliseconds: 1200));
 
-    await _tap(tester, find.text('دور جدید 🔄'));
+    await _tap(tester, find.text('دور جدید'));
     await tester.pump(const Duration(milliseconds: 300));
     expect(find.text('۱ + ۱ چند می‌شود؟'), findsOneWidget);
 

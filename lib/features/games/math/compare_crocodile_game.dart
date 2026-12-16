@@ -77,7 +77,7 @@ class _CompareCrocodileGameState extends State<CompareCrocodileGame> {
       _locked = true;
       if (ok) _correct++;
     });
-    GameData.recordAnswer(correct: ok, skill: 'math');
+    GameData.recordAnswer(firstSubmission: true, correct: ok, skill: 'math');
     if (ok) {
       GameData.progressMission('math');
       AudioService.playCorrect();
@@ -96,13 +96,15 @@ class _CompareCrocodileGameState extends State<CompareCrocodileGame> {
           _finished = true;
           _won = _correct >= 5;
         });
+        GameData.markTodayStation('math');
         GameData.addCoins(_correct * 2);
         GameData.addStars(_correct ~/ 2);
         if (_won) {
           unawaited(AudioService.win());
           FandoghiCoach.reward('تمساح را خوب شناختی 🏆');
         } else {
-          FandoghiCoach.say('یک دور دیگر تمرین می‌کنیم 💪', mood: FandoghiMood.shy);
+          FandoghiCoach.say('یک دور دیگر تمرین می‌کنیم 💪',
+              mood: FandoghiMood.shy);
         }
       } else {
         setState(() {
@@ -231,7 +233,8 @@ class _CompareCrocodileGameState extends State<CompareCrocodileGame> {
           ),
           child: Text(
             label,
-            style: AppFonts.vazirmatn(fontWeight: FontWeight.w900, fontSize: 16),
+            style:
+                AppFonts.vazirmatn(fontWeight: FontWeight.w900, fontSize: 16),
           ),
         ),
       ),
@@ -267,7 +270,7 @@ class _CompareCrocodileGameState extends State<CompareCrocodileGame> {
                   ),
                 ),
                 const SizedBox(height: 16),
-                const NextTodayButton(justFinished: 'math'),
+                const NextTodayButton(),
                 const SizedBox(height: 8),
                 FilledButton(
                   onPressed: () {

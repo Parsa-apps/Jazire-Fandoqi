@@ -12,9 +12,9 @@ import '../../../core/fandoghi_coach.dart';
 import '../../../core/fandoghi_models.dart';
 import '../../../core/game_data.dart';
 import '../../../core/growth/growth.dart';
-import '../../../core/growth/persian_digits.dart';
 import '../../../core/xp_system.dart';
 import '../../../shared/widgets/child_touch_target.dart';
+import '../../../shared/widgets/next_today_button.dart';
 import '../../../shared/widgets/island_kit.dart';
 import '../../../shared/widgets/fandoghi_premium.dart';
 import '../../../shared/widgets/premium/particle_celebration.dart';
@@ -37,6 +37,7 @@ class MiniGameScaffold extends StatefulWidget {
   /// سازندهٔ دورها؛ با هر «دور جدید» دوباره صدا زده می‌شود.
   final List<MiniGameRound> Function() roundFactory;
 
+  final Widget Function(MiniGameRound)? sceneBuilder;
   final String? stageId;
   final int? stageNumber;
 
@@ -44,6 +45,7 @@ class MiniGameScaffold extends StatefulWidget {
     super.key,
     required this.spec,
     required this.roundFactory,
+    this.sceneBuilder,
     this.stageId,
     this.stageNumber,
   });
@@ -129,7 +131,9 @@ class _MiniGameScaffoldState extends State<MiniGameScaffold>
   /// روشن‌کردن راهنما: فقط اینجا کنترلر نبض راه می‌افتد.
   void _showHint() {
     setState(() => _hintActive = true);
-    _pulseCtrl.repeat(reverse: true);
+    if (!MediaQuery.disableAnimationsOf(context)) {
+      _pulseCtrl.repeat(reverse: true);
+    }
   }
 
   MiniGameRound get round => _rounds[_roundIndex];
@@ -140,7 +144,10 @@ class _MiniGameScaffoldState extends State<MiniGameScaffold>
     if (_wrongTries.contains(index)) return;
     _hintTimer?.cancel();
     final option = round.options[index];
-    GameData.recordAnswer(correct: option.correct, skill: widget.spec.skill);
+    GameData.recordAnswer(
+        correct: option.correct,
+        skill: widget.spec.skill,
+        firstSubmission: _triesThisRound == 0);
     if (option.correct) {
       setState(() {
         _solvedIndex = index;
@@ -173,10 +180,10 @@ class _MiniGameScaffoldState extends State<MiniGameScaffold>
         tone: FandoghiCoachTone.encouragement,
         duration: const Duration(seconds: 2),
       );
-      // پس از سه تلاش، پاسخ درست نرم روشن می‌شود (بدون شکست).
+      // پس از دو تلاش، پاسخ درست نرم روشن می‌شود (بدون شکست).
       _armHint();
-      // پس از سه تلاش راهنما باید روشن بماند (بعد از _armHint که آن را خاموش می‌کند).
-      if (_triesThisRound >= 3) {
+      // پس از دو تلاش راهنما باید روشن بماند (بعد از _armHint که آن را خاموش می‌کند).
+      if (_triesThisRound >= 2) {
         _showHint();
       }
     }
@@ -229,7 +236,10 @@ class _MiniGameScaffoldState extends State<MiniGameScaffold>
   }
 
   void _checkMultiSelect() {
-    if (_finished || _transitioning || _solvedIndex != null || _picked.isEmpty) {
+    if (_finished ||
+        _transitioning ||
+        _solvedIndex != null ||
+        _picked.isEmpty) {
       return;
     }
     _hintTimer?.cancel();
@@ -237,9 +247,12 @@ class _MiniGameScaffoldState extends State<MiniGameScaffold>
       for (var i = 0; i < round.options.length; i++)
         if (round.options[i].correct) i,
     };
-    final isPerfect = _picked.length == correctSet.length &&
-        _picked.containsAll(correctSet);
-    GameData.recordAnswer(correct: isPerfect, skill: widget.spec.skill);
+    final isPerfect =
+        _picked.length == correctSet.length && _picked.containsAll(correctSet);
+    GameData.recordAnswer(
+        correct: isPerfect,
+        skill: widget.spec.skill,
+        firstSubmission: _triesThisRound == 0);
     if (isPerfect) {
       setState(() {
         _solvedIndex = -1; // همهٔ درست‌ها سبز شوند
@@ -269,6 +282,9 @@ class _MiniGameScaffoldState extends State<MiniGameScaffold>
 
   // ── پایان بازی ──────────────────────────────────────────────
   void _finishGame() {
+    if (widget.spec.skill == 'counting' || widget.spec.skill == 'math') {
+      GameData.markTodayStation('math');
+    }
     setState(() => _finished = true);
     GameData.addCoins(_score);
     GameData.addStars(_firstTryCorrect);
@@ -350,14 +366,15 @@ class _MiniGameScaffoldState extends State<MiniGameScaffold>
         _buildScene(r),
         const SizedBox(height: 14),
         Expanded(
-          child: r.multiSelect
-              ? _buildMultiSelectOptions(r)
-              : _buildOptions(r),
+          child: r.multiSelect ? _buildMultiSelectOptions(r) : _buildOptions(r),
         ),
         const SizedBox(height: 8),
         Text(
           'دور ${PersianDigits.toFa(_roundIndex + 1)} از ${PersianDigits.toFa(_rounds.length)}',
-          style: AppFonts.vazirmatn(color: Colors.white54, fontSize: 14),
+          style: AppFonts.vazirmatn(
+              color: IslandWorldPalette.ink,
+              fontWeight: FontWeight.w800,
+              fontSize: 14),
         ),
         const SizedBox(height: 10),
       ],
@@ -466,6 +483,9 @@ class _MiniGameScaffoldState extends State<MiniGameScaffold>
   }
 
   Widget _buildScene(MiniGameRound r) {
+    if (widget.sceneBuilder != null) {
+      return KeyedSubtree(key: ObjectKey(r), child: widget.sceneBuilder!(r));
+    }
     return KeyedSubtree(
       key: ValueKey('scene-$_roundIndex'),
       child: Container(
@@ -519,9 +539,8 @@ class _MiniGameScaffoldState extends State<MiniGameScaffold>
 
   Widget _buildOptions(MiniGameRound r) {
     final isColorGame = r.options.every((o) => o.swatch != null);
-    final maxLabelLength = r.options
-        .map((o) => o.label.length)
-        .reduce((a, b) => a > b ? a : b);
+    final maxLabelLength =
+        r.options.map((o) => o.label.length).reduce((a, b) => a > b ? a : b);
     return Center(
       child: SingleChildScrollView(
         padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
@@ -594,33 +613,39 @@ class _MiniGameScaffoldState extends State<MiniGameScaffold>
   }) {
     final option = r.options[i];
     final isWrongTry = _wrongTries.contains(i);
-    final isSolved = _solvedIndex == i || (_solvedIndex == -1 && option.correct);
+    final isSolved =
+        _solvedIndex == i || (_solvedIndex == -1 && option.correct);
     final isPicked = _picked.contains(i);
     final showHintPulse = _hintActive && option.correct && _solvedIndex == null;
 
-    Color bg = Colors.white.withOpacity(0.15);
-    Color border = Colors.white30;
+    Color bg = const Color(0xFFFFFCF3);
+    Color border = Colors.white;
     if (isSolved) {
-      bg = const Color(0xFF2ECC71);
+      bg = const Color(0xFFACF2CD);
       border = Colors.white;
     } else if (isWrongTry) {
-      bg = const Color(0xFFE74C3C).withOpacity(0.75);
+      bg = const Color(0xFFFFD6CE);
     } else if (isPicked) {
-      bg = Colors.white.withOpacity(0.38);
-      border = Colors.white;
+      bg = const Color(0xFFBEECFF);
+      border = const Color(0xFF126893);
     }
 
+    if (showHintPulse) border = const Color(0xFF218465);
     final child = AnimatedContainer(
       duration: const Duration(milliseconds: 220),
       curve: Curves.easeOut,
-      width: isColorGame ? 84 : (wide ? 220.0 : 104.0),
+      width: isColorGame ? 84 : (wide ? 220.0 : 86.0),
       height: isColorGame ? 84 : 72,
       alignment: Alignment.center,
       decoration: BoxDecoration(
         color: bg,
         borderRadius: BorderRadius.circular(isColorGame ? 999 : 20),
         border: Border.all(color: border, width: 1.6),
-        boxShadow: isSolved ? AppShadows.soft : null,
+        boxShadow: isSolved
+            ? AppShadows.soft
+            : const [
+                BoxShadow(color: Color(0x440B3755), offset: Offset(0, 5)),
+              ],
       ),
       child: isColorGame
           ? Container(
@@ -638,24 +663,26 @@ class _MiniGameScaffoldState extends State<MiniGameScaffold>
               style: option.label.length <= 3
                   ? TextStyle(
                       fontSize: option.label.length == 1 ? 34 : 30,
-                      color: Colors.white,
+                      color: IslandWorldPalette.ink,
                       fontWeight: FontWeight.w900,
                     )
                   : AppFonts.vazirmatn(
-                      color: Colors.white,
+                      color: IslandWorldPalette.ink,
                       fontSize: 22,
                       fontWeight: FontWeight.w900,
                     ),
             ),
     );
 
-    Widget interactive = ChildTouchTarget(
-      onTap: r.multiSelect
-          ? () => _togglePick(i)
-          : (isWrongTry || isSolved ? null : () => _onTapOption(i)),
-      minSize: 64,
-      child: child,
-    );
+    Widget interactive = SizedBox(
+        width: isColorGame ? 84 : (wide ? 220.0 : 86.0),
+        child: ChildTouchTarget(
+          onTap: r.multiSelect
+              ? () => _togglePick(i)
+              : (isWrongTry || isSolved ? null : () => _onTapOption(i)),
+          minSize: 64,
+          child: child,
+        ));
 
     if (isSolved) {
       interactive = interactive
@@ -665,19 +692,17 @@ class _MiniGameScaffoldState extends State<MiniGameScaffold>
           .scale(end: const Offset(1, 1), duration: 180.ms);
     }
 
-    // قابِ نبض از همان فریم اول سوار است و فقط مقیاسش با فعال‌شدن Hint عوض
-    // می‌شود؛ این‌طور فعال‌شدن راهنما هیچ ویجتی را سوار/پیاده نمی‌کند.
-    // فقط وقتی راهنما روشن است قاب نبض سوار می‌شود؛ بقیهٔ کارت‌ها بدون آن ساخته می‌شوند.
+    // Keep the option as a stable child. Capturing a reassigned builder
+    // here recursively mounted the builder itself on the first hint.
     if (!showHintPulse) return interactive;
-    interactive = AnimatedBuilder(
+    return AnimatedBuilder(
       animation: _pulseCtrl,
-      builder: (context, _) {
-        final t = showHintPulse ? 1 + _pulseCtrl.value * 0.07 : 1.0;
-        return Transform.scale(scale: t, child: interactive);
-      },
+      child: interactive,
+      builder: (context, optionChild) => Transform.scale(
+        scale: 1 + _pulseCtrl.value * 0.07,
+        child: optionChild,
+      ),
     );
-
-    return interactive;
   }
 
   Widget _buildResult() {
@@ -704,9 +729,7 @@ class _MiniGameScaffoldState extends State<MiniGameScaffold>
                 size: 96,
                 mood: isWin ? FandoghiMood.celebrating : FandoghiMood.shy,
                 showParticles: isWin,
-              )
-                  .animate()
-                  .scale(duration: 600.ms, curve: Curves.elasticOut),
+              ).animate().scale(duration: 600.ms, curve: Curves.elasticOut),
               const SizedBox(height: 12),
               Text(
                 widget.spec.title,
@@ -724,12 +747,13 @@ class _MiniGameScaffoldState extends State<MiniGameScaffold>
                   (i) => Padding(
                     padding: const EdgeInsets.symmetric(horizontal: 3),
                     child: Icon(
-                      i < stars ? Icons.star_rounded : Icons.star_border_rounded,
+                      i < stars
+                          ? Icons.star_rounded
+                          : Icons.star_border_rounded,
                       size: 32,
-                      color: i < stars ? const Color(0xFFFFD700) : Colors.white24,
-                    )
-                        .animate(delay: (i * 100).ms)
-                        .scale(
+                      color:
+                          i < stars ? const Color(0xFFFFD700) : Colors.white24,
+                    ).animate(delay: (i * 100).ms).scale(
                           begin: const Offset(0, 0),
                           end: const Offset(1, 1),
                           duration: 400.ms,
@@ -747,7 +771,7 @@ class _MiniGameScaffoldState extends State<MiniGameScaffold>
                 child: Column(
                   children: [
                     Text(
-                      '${PersianDigits.toFa(_firstTryCorrect)} درست از ${PersianDigits.toFa(total)}',
+                      '${PersianDigits.toFa(_firstTryCorrect)} پاسخ درست در تلاش اول از ${PersianDigits.toFa(total)}',
                       style: AppFonts.vazirmatn(
                         color: IslandWorldPalette.ink,
                         fontSize: 16,
@@ -783,7 +807,7 @@ class _MiniGameScaffoldState extends State<MiniGameScaffold>
                       const Text('🎉', style: TextStyle(fontSize: 22)),
                       const SizedBox(width: 8),
                       Text(
-                        'سطح جزیره اتقا پیدا کرد! ${XpSystem.levelLabel(GameData.islandLevel)}',
+                        'جزیره یک سطح بالاتر رفت! ${XpSystem.levelLabel(GameData.islandLevel)}',
                         style: AppFonts.vazirmatn(
                           color: Colors.white,
                           fontSize: 15,
@@ -795,6 +819,11 @@ class _MiniGameScaffoldState extends State<MiniGameScaffold>
                 ),
               ],
               const SizedBox(height: 20),
+              if (widget.spec.skill == 'counting' ||
+                  widget.spec.skill == 'math') ...[
+                const NextTodayButton(),
+                const SizedBox(height: 10),
+              ],
               SizedBox(
                 width: double.infinity,
                 child: IslandKidButton(

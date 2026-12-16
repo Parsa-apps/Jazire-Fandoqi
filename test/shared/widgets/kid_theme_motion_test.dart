@@ -23,7 +23,8 @@ Widget _host(Widget child, {bool reduce = false, ThemeData? theme}) {
       builder: (context) {
         final mq = MediaQuery.of(context);
         return MediaQuery(
-          data: mq.copyWith(disableAnimations: reduce, textScaler: TextScaler.noScaling),
+          data: mq.copyWith(
+              disableAnimations: reduce, textScaler: TextScaler.noScaling),
           child: Scaffold(body: Center(child: child)),
         );
       },
@@ -52,18 +53,18 @@ void main() {
     });
 
     test('island_pop و شناسۀ ناشناخته هر دو تم پرچم را می‌دهند', () {
-      final pop =
-          AppTheme.getThemeForMode('island_pop', DayCycle.noon, Brightness.light);
+      final pop = AppTheme.getThemeForMode(
+          'island_pop', DayCycle.noon, Brightness.light);
       final fallback =
           AppTheme.getThemeForMode('???', DayCycle.noon, Brightness.light);
       expect(pop.scaffoldBackgroundColor, KidPop.background);
       expect(fallback.scaffoldBackgroundColor, KidPop.background);
       expect(
-        pop.pageTransitionsTheme?.builders.containsKey(TargetPlatform.android),
+        pop.pageTransitionsTheme.builders.containsKey(TargetPlatform.android),
         isTrue,
       );
       expect(
-        pop.pageTransitionsTheme!.builders[TargetPlatform.android],
+        pop.pageTransitionsTheme.builders[TargetPlatform.android],
         isA<KidPageTransitionsBuilder>(),
       );
     });
@@ -109,7 +110,8 @@ void main() {
   });
 
   group('KidMotion در حالت کم‌جنب‌و‌فشار', () {
-    testWidgets('حلقه‌ها ticker نمی‌سازند و child دست‌نخورده می‌ماند', (tester) async {
+    testWidgets('حلقه‌ها ticker نمی‌سازند و child دست‌نخورده می‌ماند',
+        (tester) async {
       await tester.pumpWidget(_host(
         const BobLoop(child: Text('bob', key: Key('bob'))),
         reduce: true,
@@ -169,9 +171,11 @@ void main() {
       expect(p, isA<PopEntrance>());
     });
 
-    testWidgets('ShimmerSweep و NumberPop در حالت کاهش‌یافته فقط متن‌اند', (tester) async {
+    testWidgets('ShimmerSweep و NumberPop در حالت کاهش‌یافته فقط متن‌اند',
+        (tester) async {
       await tester.pumpWidget(_host(
-        const ShimmerSweep(loop: true, child: NumberPop(value: 42, format: _fa)),
+        const ShimmerSweep(
+            loop: true, child: NumberPop(value: 42, format: _fa)),
         reduce: true,
       ));
       expect(find.text('۴۲'), findsOneWidget);
@@ -192,12 +196,14 @@ void main() {
 
     testWidgets('ChunkyCta فعال کلیک را می‌گیرد و غیرفعال نه', (tester) async {
       var taps = 0;
-      await tester.pumpWidget(_host(ChunkyCta(label: 'buy', onPressed: () => taps++)));
+      await tester
+          .pumpWidget(_host(ChunkyCta(label: 'buy', onPressed: () => taps++)));
       await tester.tap(find.text('buy'));
       await tester.pump();
       expect(taps, 1);
 
-      await tester.pumpWidget(_host(const ChunkyCta(label: 'buy', onPressed: null)));
+      await tester
+          .pumpWidget(_host(const ChunkyCta(label: 'buy', onPressed: null)));
       await tester.tap(find.text('buy'));
       await tester.pump();
       expect(taps, 1);

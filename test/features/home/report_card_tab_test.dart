@@ -34,15 +34,15 @@ void main() {
     await tester.pump(const Duration(milliseconds: 300));
 
     expect(find.text('کارنامه پیشرفت تحصیلی'), findsOneWidget);
-    // درصد تسلط داخل جملهٔ هدر نمایش داده می‌شود، نه به‌صورت متن جدا
+    expect(find.textContaining('هنوز نتیجهٔ تلاش اول'), findsNWidgets(3));
     expect(find.textContaining('${PersianDigits.toFa(80)}٪'), findsOneWidget);
     expect(find.text('فارسی و الفبا'), findsOneWidget);
-    expect(find.text('${PersianDigits.toFa(50)}٪'), findsOneWidget);
+    expect(find.text('۱۰ تلاش'), findsOneWidget);
     expect(
       find.text('مشاهده گزارش تفصیلی والدین'),
       findsOneWidget,
     );
-    expect(find.byType(LinearProgressIndicator), findsNWidgets(7));
+    expect(find.byType(LinearProgressIndicator), findsNWidgets(4));
     expect(tester.takeException(), isNull);
 
     await tester.pumpWidget(const SizedBox.shrink());

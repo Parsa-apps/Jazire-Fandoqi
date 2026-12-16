@@ -9,26 +9,14 @@ import 'today_complete_sheet.dart';
 
 /// دکمهٔ «کار بعدی امروز» — حلقهٔ هدایت‌شده بعد از تمام‌شدن یک فعالیت.
 class NextTodayButton extends StatelessWidget {
-  final String? justFinished;
   final bool outlined;
 
   const NextTodayButton({
     super.key,
-    this.justFinished,
     this.outlined = false,
   });
 
-  static const Map<String, String> _labels = <String, String>{
-    'literacy': 'بعدی: الفبا',
-    'math': 'بعدی: جمع تا ۲۰',
-    'drawing': 'بعدی: نقاشی',
-    'story': 'بعدی: قصهٔ کلاس اول',
-  };
-
-  static Future<void> go(BuildContext context, {String? justFinished}) async {
-    if (justFinished != null) {
-      GameData.markTodayStation(justFinished);
-    }
+  static Future<void> go(BuildContext context) async {
     if (!context.mounted) return;
     final next = TodayPath.forChild();
     HapticFeedback.lightImpact();
@@ -43,16 +31,18 @@ class NextTodayButton extends StatelessWidget {
       );
       return;
     }
-    Navigator.of(context).pop();
-    if (context.mounted) {
-      Navigator.of(context).pushNamed(next.route);
+    final navigator = Navigator.of(context);
+    if (navigator.canPop()) {
+      navigator.pushReplacementNamed(next.route);
+    } else {
+      navigator.pushNamed(next.route);
     }
   }
 
   String get _label {
-    final next = TodayPath.nextStationAfter(justFinished);
-    if (next == null) return 'برگشت به جزیره';
-    return _labels[next] ?? 'کار بعدی امروز';
+    if (GameData.isDailyLimitReached) return 'وقت استراحت';
+    final next = TodayPath.forChild();
+    return next.allDone ? 'برگشت به جزیره' : 'بعدی: ${next.title}';
   }
 
   @override
@@ -61,17 +51,19 @@ class NextTodayButton extends StatelessWidget {
       return SizedBox(
         width: double.infinity,
         child: OutlinedButton(
-          onPressed: () => go(context, justFinished: justFinished),
-          child: Text(_label, style: AppFonts.vazirmatn(fontWeight: FontWeight.w800)),
+          onPressed: () => go(context),
+          child: Text(_label,
+              style: AppFonts.vazirmatn(fontWeight: FontWeight.w800)),
         ),
       );
     }
     return SizedBox(
       width: double.infinity,
       child: FilledButton.icon(
-        onPressed: () => go(context, justFinished: justFinished),
+        onPressed: () => go(context),
         icon: const Icon(Icons.flag_rounded),
-        label: Text(_label, style: AppFonts.vazirmatn(fontWeight: FontWeight.w900)),
+        label: Text(_label,
+            style: AppFonts.vazirmatn(fontWeight: FontWeight.w900)),
       ),
     );
   }

@@ -69,7 +69,8 @@ class VisualMathGame extends StatelessWidget {
         ..shuffle(random);
       final options = <MiniGameOption>[
         MiniGameOption(PersianDigits.toFa(correct), correct: true),
-        for (final d in candidates.take(need)) MiniGameOption(PersianDigits.toFa(d)),
+        for (final d in candidates.take(need))
+          MiniGameOption(PersianDigits.toFa(d)),
       ]..shuffle(random);
       rounds.add(MiniGameRound(
         prompt: 'همهٔ $name‌ها با هم چند تا می‌شوند؟',
@@ -86,7 +87,7 @@ class VisualMathGame extends StatelessWidget {
   Widget build(BuildContext context) {
     return MiniGameScaffold(
       spec: spec,
-      roundFactory: () => buildRounds(optionCount: AI.difficulty() + 1),
+      roundFactory: () => buildRounds(optionCount: AI.optionsFor(spec.skill)),
     );
   }
 }

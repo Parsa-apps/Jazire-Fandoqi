@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import '../../../app/app_colors.dart';
 import '../../../core/ai_system.dart';
 import '../../../core/growth/persian_digits.dart';
+import 'counting_board.dart';
 import 'mini_game_models.dart';
 import 'mini_game_scaffold.dart';
 
@@ -24,8 +25,9 @@ class CountingFunGame extends StatelessWidget {
     skill: 'counting',
     missionId: 'counting',
     gradient: AppGradients.candy,
-    introCoach: 'بیابố بشماریم! چند تا می‌بینی؟ با انگشت هم می‌توانی بشماری ☝️',
-    rewardCoach: 'چطور شمارنده‌ای! اعداد دوست تو شدند 🔢💛',
+    introCoach:
+        'بیا با هم بشماریم! چند تا می‌بینی؟ با انگشت هم می‌توانی بشماری ☝️',
+    rewardCoach: 'آفرین، چه خوب شمردی! اعداد دوست تو شدند 🔢💛',
     rounds: 6,
   );
 
@@ -61,15 +63,14 @@ class CountingFunGame extends StatelessWidget {
       // حلقهٔ باز (QA: قبلاً برای correct=1 ممکن بود بی‌پایان شود).
       final need = (optionCount - 1).clamp(1, 5);
       final candidates = <int>{
-        for (var d = max(1, correct - 3);
-            d <= min(12, correct + 3);
-            d++)
+        for (var d = max(1, correct - 3); d <= min(12, correct + 3); d++)
           if (d != correct) d,
       }.toList()
         ..shuffle(random);
       final options = <MiniGameOption>[
         MiniGameOption(PersianDigits.toFa(correct), correct: true),
-        for (final d in candidates.take(need)) MiniGameOption(PersianDigits.toFa(d)),
+        for (final d in candidates.take(need))
+          MiniGameOption(PersianDigits.toFa(d)),
       ]..shuffle(random);
       rounds.add(MiniGameRound(
         prompt: 'چند تا $name است؟',
@@ -86,7 +87,8 @@ class CountingFunGame extends StatelessWidget {
   Widget build(BuildContext context) {
     return MiniGameScaffold(
       spec: spec,
-      roundFactory: () => buildRounds(optionCount: AI.difficulty() + 1),
+      sceneBuilder: (round) => CountingBoard(objects: round.scene.split(' ')),
+      roundFactory: () => buildRounds(optionCount: AI.optionsFor(spec.skill)),
     );
   }
 }

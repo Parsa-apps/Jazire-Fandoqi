@@ -19,7 +19,8 @@ void main() {
     final task = TodayPath.forChild(today: '2026-08-17');
     expect(task.route, '/alphabet');
     expect(task.title, contains('مرور'));
-    expect(GameData.isTodayStationDone('literacy', today: '2026-08-17'), isFalse);
+    expect(
+        GameData.isTodayStationDone('literacy', today: '2026-08-17'), isFalse);
   });
 
   test('after letters exist, missing math is next', () {
@@ -54,7 +55,8 @@ void main() {
   test('today path does not leak into the next calendar day', () {
     GameData.markTodayStation('literacy', today: '2026-08-16');
     GameData.markTodayStation('math', today: '2026-08-16');
-    expect(GameData.isTodayStationDone('literacy', today: '2026-08-17'), isFalse);
+    expect(
+        GameData.isTodayStationDone('literacy', today: '2026-08-17'), isFalse);
     expect(TodayPath.forChild(today: '2026-08-17').station, 'literacy');
   });
 
@@ -62,7 +64,7 @@ void main() {
     expect(TodayPath.recapLines(today: '2026-08-16'), isEmpty);
     GameData.markTodayStation('literacy', today: '2026-08-16');
     GameData.markTodayStation('math', today: '2026-08-16');
-    expect(TodayPath.recapLines(today: '2026-08-16'), ['الفبا', 'جمع تا ۲۰']);
+    expect(TodayPath.recapLines(today: '2026-08-16'), ['الفبا', 'ریاضی']);
     expect(TodayPath.recapLines(today: '2026-08-17'), isEmpty);
   });
 }

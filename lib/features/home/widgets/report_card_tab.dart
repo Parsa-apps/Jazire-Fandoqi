@@ -70,7 +70,9 @@ class ReportCardTab extends ConsumerWidget {
               const SizedBox(height: 16),
 
               // پیشرفت در دروس و مهارت‌ها
-              _sectionTitle('📊 وضعیت یادگیری موضوعات'),
+              _familyPractice(),
+              const SizedBox(height: 18),
+              _sectionTitle('🌱 هدف تمرین هر موضوع • ۲۰ تلاش'),
               const SizedBox(height: 8),
               _buildSubjectsProgress(),
 
@@ -92,7 +94,8 @@ class ReportCardTab extends ConsumerWidget {
                   AudioService.select();
                   Navigator.push(
                     context,
-                    MaterialPageRoute(builder: (_) => const WeeklyReportScreen()),
+                    MaterialPageRoute(
+                        builder: (_) => const WeeklyReportScreen()),
                   );
                 },
                 child: Container(
@@ -189,7 +192,9 @@ class ReportCardTab extends ConsumerWidget {
                 ),
                 const SizedBox(height: 4),
                 Text(
-                  'میزان دقت و تسلط کلی: ${PersianDigits.toFa(rate)}٪ ⭐',
+                  GameData.totalCorrect + GameData.totalWrong == 0
+                      ? 'اولین بازی را شروع کنیم!'
+                      : 'پاسخ‌های درست در همهٔ تلاش‌ها: ${PersianDigits.toFa(rate)}٪',
                   style: AppFonts.vazirmatn(
                     fontSize: 13,
                     fontWeight: FontWeight.w700,
@@ -326,7 +331,8 @@ class ReportCardTab extends ConsumerWidget {
           ),
           const SizedBox(height: 10),
           ClipRRect(
-            borderRadius: BorderRadius.circular(IslandWorldMetrics.buttonRadius),
+            borderRadius:
+                BorderRadius.circular(IslandWorldMetrics.buttonRadius),
             child: LinearProgressIndicator(
               value: progress,
               minHeight: 12,
@@ -340,7 +346,8 @@ class ReportCardTab extends ConsumerWidget {
           Text(
             '${PersianDigits.toFa(remaining)} تجربه تا سطح بعد — با بازی و یادگیری جمع می‌شود',
             style: AppFonts.vazirmatn(
-              color: IslandWorldPalette.mutedInk,
+              color: IslandWorldPalette.ink,
+              fontWeight: FontWeight.w700,
               fontSize: 12,
             ),
           ),
@@ -349,111 +356,151 @@ class ReportCardTab extends ConsumerWidget {
     );
   }
 
-  Widget _buildSubjectsProgress() {
-    final subjects = [
-      (
-        'فارسی و الفبا',
-        '🔤',
-        (GameData.skills['alphabet'] ?? 0) / 20.0,
-        IslandWorldPalette.wood,
+  Widget _familyPractice() {
+    const activities = {
+      'counting': (
+        'شمارش',
+        'پنج قاشق روی میز بگذارید. یکی را بردارید و دوباره با هم بشمارید.'
       ),
-      (
-        'ریاضی و شمارش',
-        '🔢',
-        (GameData.skills['math'] ?? 0) / 20.0,
-        IslandWorldPalette.deepOcean,
+      'math': (
+        'ریاضی',
+        'دو سیب کنار یک سیب بگذارید. از کودک بخواهید با جابه‌جایی سیب‌ها جمع را نشان دهد.'
       ),
-      (
-        'علوم و حیوانات',
-        '🦁',
-        (GameData.skills['animals'] ?? 0) / 20.0,
-        IslandWorldPalette.foliage,
+      'alphabet': (
+        'الفبا',
+        'نام سه وسیله را بگویید و صدای اول هر کدام را با هم پیدا کنید.'
       ),
-      (
-        'هنر و نقاشی',
-        '🎨',
-        (GameData.skills['colors'] ?? 0) / 20.0,
-        IslandWorldPalette.coral,
+      'time': (
+        'ساعت',
+        'عقربه‌های ساعت را روی کاغذ بکشید و زمان صبحانه را نشان دهید.'
       ),
-      (
-        'مهارت‌های زندگی',
-        '🧭',
-        (GameData.skills['concepts'] ?? 0) / 20.0,
-        IslandWorldPalette.ocean,
+      'logic': (
+        'منطق',
+        'سه وسیله انتخاب کنید. از کودک بپرسید کدام متفاوت است و چرا.'
       ),
-      (
-        'هوش و منطق',
-        '🕵️',
-        (GameData.skills['logic'] ?? 0) / 20.0,
-        IslandWorldPalette.lavender,
+      'colors': (
+        'رنگ‌ها',
+        'در اتاق دو وسیلهٔ همرنگ پیدا کنید و رنگشان را نام ببرید.'
       ),
-    ];
-
+      'shapes': ('شکل‌ها', 'در خانه یک شکل گرد و یک شکل چهارگوش پیدا کنید.'),
+      'concepts': (
+        'اندازه‌ها',
+        'دو لیوان را کنار هم بگذارید و بزرگ‌تر را نشان دهید.'
+      ),
+      'vocab': (
+        'واژه‌ها',
+        'یک کلمه بگویید و با هم برایش یک جملهٔ کوتاه بسازید.'
+      ),
+    };
+    final active =
+        activities.keys.where((key) => GameData.practiceFor(key).questions > 0);
+    final key = active.firstWhere((k) => GameData.practiceFor(k).needsSupport,
+        orElse: () => active.isEmpty ? 'counting' : active.first);
+    final lesson = activities[key]!;
+    final sample = GameData.practiceFor(key);
     return Container(
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: IslandWorldPalette.paper,
+        gradient: const LinearGradient(
+            colors: [Color(0xFFE0F8EC), Color(0xFFFFF8D9)]),
+        borderRadius: BorderRadius.circular(22),
+        border: Border.all(color: const Color(0xFFC5E6DA)),
+      ),
+      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        Text('بازی خانوادگی امروز • ${lesson.$1}',
+            style: AppFonts.kids(
+                color: const Color(0xFF155348),
+                fontSize: 17,
+                fontWeight: FontWeight.w900)),
+        const SizedBox(height: 6),
+        if (sample.questions > 0)
+          Text(
+              'در ${PersianDigits.toFa(sample.questions)} پرسش اخیر، ${PersianDigits.toFa(sample.correct)} پاسخ در تلاش اول درست بود.',
+              style: AppFonts.vazirmatn(
+                  fontSize: 13,
+                  fontWeight: FontWeight.w600,
+                  color: IslandWorldPalette.ink)),
+        Text(lesson.$2,
+            style: AppFonts.vazirmatn(
+                fontSize: 14,
+                fontWeight: FontWeight.w700,
+                color: IslandWorldPalette.ink)),
+      ]),
+    );
+  }
+
+  Widget _buildSubjectsProgress() {
+    const subjects = {
+      'alphabet': 'فارسی و الفبا',
+      'math': 'ریاضی',
+      'counting': 'شمارش',
+      'colors': 'رنگ‌ها',
+      'concepts': 'مفاهیم',
+      'logic': 'هوش و منطق',
+      'animals': 'جانوران',
+      'time': 'ساعت',
+      'shapes': 'شکل‌ها',
+      'vocab': 'واژه‌ها',
+    };
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+      decoration: BoxDecoration(
+        color: Colors.white,
         borderRadius: BorderRadius.circular(IslandWorldMetrics.cardRadius),
         border: Border.all(color: IslandWorldPalette.softOutline),
-        boxShadow: [
-          BoxShadow(
-            color: IslandWorldPalette.ink.withOpacity(0.06),
-            blurRadius: 10,
-            offset: const Offset(0, 3),
-          ),
-        ],
       ),
-      child: Column(
-        children: subjects.map((s) {
-          final progress = s.$3.clamp(0.0, 1.0).toDouble();
-          return Padding(
-            padding: const EdgeInsets.symmetric(vertical: 6),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  children: [
-                    Row(
-                      children: [
-                        Text(s.$2, style: const TextStyle(fontSize: 16)),
-                        const SizedBox(width: 6),
-                        Text(
-                          s.$1,
-                          style: AppFonts.vazirmatn(
-                            fontSize: 13,
-                            fontWeight: FontWeight.w800,
-                            color: IslandWorldPalette.ink,
-                          ),
-                        ),
-                      ],
-                    ),
-                    Text(
-                      '${PersianDigits.toFa((progress * 100).toInt())}٪',
-                      style: AppFonts.vazirmatn(
-                        fontSize: 12,
-                        fontWeight: FontWeight.w900,
-                        color: IslandWorldPalette.ink,
-                      ),
-                    ),
-                  ],
-                ),
-                const SizedBox(height: 6),
-                ClipRRect(
-                  borderRadius:
-                      BorderRadius.circular(IslandWorldMetrics.buttonRadius),
-                  child: LinearProgressIndicator(
-                    value: progress,
-                    minHeight: 8,
-                    backgroundColor: s.$4.withOpacity(0.15),
-                    valueColor: AlwaysStoppedAnimation<Color>(s.$4),
-                  ),
-                ),
-              ],
-            ),
-          );
-        }).toList(),
-      ),
+      child: Column(children: [
+        for (final item in subjects.entries)
+          if (item.key == 'alphabet' ||
+              item.key == 'math' ||
+              item.key == 'counting' ||
+              (GameData.skills[item.key] ?? 0) > 0 ||
+              GameData.practiceFor(item.key).questions > 0)
+            _practiceRow(item.key, item.value),
+      ]),
+    );
+  }
+
+  Widget _practiceRow(String key, String title) {
+    final attempts = GameData.skills[key] ?? 0;
+    final sample = GameData.practiceFor(key);
+    final met = attempts >= 20;
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 10),
+      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        Wrap(spacing: 12, alignment: WrapAlignment.spaceBetween, children: [
+          Text(title,
+              style: AppFonts.kids(
+                  fontWeight: FontWeight.w900,
+                  fontSize: 15,
+                  color: IslandWorldPalette.ink)),
+          Text('${PersianDigits.toFa(attempts)} تلاش',
+              style: AppFonts.vazirmatn(
+                  color: IslandWorldPalette.deepOcean,
+                  fontSize: 14,
+                  fontWeight: FontWeight.w800)),
+        ]),
+        const SizedBox(height: 6),
+        LinearProgressIndicator(
+          semanticsLabel: 'هدف تمرین $title',
+          semanticsValue: '${PersianDigits.toFa(attempts)} تلاش',
+          value: (attempts / 20).clamp(0.0, 1.0),
+          minHeight: 8,
+          borderRadius: BorderRadius.circular(8),
+          backgroundColor: const Color(0xFFEDF3FA),
+          color:
+              met ? IslandWorldPalette.foliage : IslandWorldPalette.deepOcean,
+        ),
+        const SizedBox(height: 5),
+        Text(
+            sample.questions == 0
+                ? 'هنوز نتیجهٔ تلاش اول ثبت نشده'
+                : 'درست در تلاش اول: ${PersianDigits.toFa(sample.correct)} از ${PersianDigits.toFa(sample.questions)} پرسش اخیر',
+            style: AppFonts.vazirmatn(
+                fontSize: 12,
+                fontWeight: FontWeight.w600,
+                color: IslandWorldPalette.ink)),
+      ]),
     );
   }
 

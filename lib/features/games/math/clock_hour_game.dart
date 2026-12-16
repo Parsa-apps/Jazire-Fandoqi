@@ -71,7 +71,7 @@ class _ClockHourGameState extends State<ClockHourGame> {
       _locked = true;
       if (ok) _correct++;
     });
-    GameData.recordAnswer(correct: ok, skill: 'time');
+    GameData.recordAnswer(firstSubmission: true, correct: ok, skill: 'time');
     if (ok) {
       AudioService.playCorrect();
       FandoghiCoach.correct('ساعت ${PersianDigits.toFa(_hour)} تمام!');
@@ -85,6 +85,7 @@ class _ClockHourGameState extends State<ClockHourGame> {
       if (!mounted) return;
       if (_index + 1 >= _rounds) {
         setState(() => _finished = true);
+        GameData.markTodayStation('math');
         GameData.addCoins(_correct * 2);
         GameData.addStars(_correct ~/ 2);
         if (_correct >= 4) {
@@ -212,7 +213,7 @@ class _ClockHourGameState extends State<ClockHourGame> {
               const SizedBox(height: 16),
               const Padding(
                 padding: EdgeInsets.symmetric(horizontal: 28),
-                child: NextTodayButton(justFinished: 'math'),
+                child: NextTodayButton(),
               ),
               const SizedBox(height: 8),
               FilledButton(
@@ -296,7 +297,8 @@ class _ClockPainter extends CustomPainter {
       ..strokeCap = StrokeCap.round;
     canvas.drawLine(
       c,
-      Offset(c.dx + cos(hourAngle) * r * 0.45, c.dy + sin(hourAngle) * r * 0.45),
+      Offset(
+          c.dx + cos(hourAngle) * r * 0.45, c.dy + sin(hourAngle) * r * 0.45),
       hourHand,
     );
     canvas.drawLine(

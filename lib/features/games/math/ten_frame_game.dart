@@ -139,7 +139,7 @@ class _TenFrameGameState extends State<TenFrameGame> {
                           ),
                           const SizedBox(height: 16),
                           if (_finished)
-                            const NextTodayButton(justFinished: 'math')
+                            const NextTodayButton()
                           else
                             _controls(),
                         ],
@@ -174,7 +174,8 @@ class _TenFrameGameState extends State<TenFrameGame> {
                 color: const Color(0xFFE65100).withOpacity(0.12),
                 borderRadius: BorderRadius.circular(AppRadii.md),
               ),
-              child: const Icon(Icons.arrow_back_rounded, color: Color(0xFFE65100)),
+              child: const Icon(Icons.arrow_back_rounded,
+                  color: Color(0xFFE65100)),
             ),
           ),
           const SizedBox(width: 10),
@@ -190,7 +191,8 @@ class _TenFrameGameState extends State<TenFrameGame> {
           ),
           Text(
             PersianDigits.toFa(_score),
-            style: AppFonts.vazirmatn(fontWeight: FontWeight.w900, fontSize: 16),
+            style:
+                AppFonts.vazirmatn(fontWeight: FontWeight.w900, fontSize: 16),
           ),
         ],
       ),
@@ -208,7 +210,8 @@ class _TenFrameGameState extends State<TenFrameGame> {
       ),
       child: Row(
         children: [
-          const FandoghiPremium(size: 48, mood: FandoghiMood.happy, showParticles: false),
+          const FandoghiPremium(
+              size: 48, mood: FandoghiMood.happy, showParticles: false),
           const SizedBox(width: 12),
           Expanded(
             child: Text(

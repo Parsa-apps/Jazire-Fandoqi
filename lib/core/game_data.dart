@@ -9,6 +9,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import '../data/datasources/hive_player_store.dart';
 import 'drawing/drawing_album.dart';
+import 'learning/practice.dart';
 import 'literacy/literacy_path.dart';
 import 'security/secure_store.dart';
 import 'xp_system.dart';
@@ -113,6 +114,17 @@ class GameData {
     'counting': 0,
     'logic': 0,
   };
+  static Map<String, String> _recent = {};
+  static Practice practiceFor(String skill) => Practice.restore(_recent[skill]);
+
+  static void _restorePractice(List<String> rows) {
+    final entries = _parseColonStringList(rows);
+    _recent = {
+      for (final key in skills.keys)
+        if (Practice.restore(entries[key]).questions > 0) key: entries[key]!,
+    };
+  }
+
   static Map<String, int> skills = <String, int>{
     'math': 0,
     'alphabet': 0,
@@ -139,6 +151,7 @@ class GameData {
 
   // Settings
   static int timeLimitMinutes = 60;
+
   /// SHA-256 digest of the 4-digit parent PIN. The raw PIN is never persisted.
   static String parentPinHash = '';
   static bool treasureOpened = false;
@@ -313,6 +326,7 @@ class GameData {
       masteredAlphabetKeys = _readList('alk');
       alphabetPassCounts = _readColonIntMap('alc');
       alphabetLastPassDay = _readColonStringMap('ald');
+      _restorePractice(_readList('practice1'));
       todayPathDone = _readList('tpd');
       todayPathDay = prefs.getString('tpk') ?? '';
       lastWeekReset = prefs.getString('lwr') ?? '';
@@ -323,7 +337,8 @@ class GameData {
       lastSurpriseClaimDate = prefs.getString('lscd') ?? '';
       aiBuddyUnlocked = prefs.getBool('aiBuddy') ?? false;
 
-      currentStage = _readInt('currentStage', 1, min: 1, max: maxStageCount + 1);
+      currentStage =
+          _readInt('currentStage', 1, min: 1, max: maxStageCount + 1);
       currentIsland = _readInt('currentIsland', 0, min: 0, max: maxStageCount);
       completedStages = <String, bool>{};
       final completedKeys = prefs.getStringList('csKeys') ?? <String>[];
@@ -569,13 +584,15 @@ class GameData {
     if (ownedItems.isEmpty) ownedItems = List<String>.from(stickers);
     timeLimitMinutes = asInt('tl', 60).clamp(15, 24 * 60);
     parentPinHash = asString('parentPinHash', '');
-    if (parentPinHash.length > 512) parentPinHash = parentPinHash.substring(0, 512);
+    if (parentPinHash.length > 512)
+      parentPinHash = parentPinHash.substring(0, 512);
     treasureOpened = asBool('tr', false);
     goldenChestOpened = asBool('gc', false);
     soundEnabled = asBool('sn', true);
     musicVolume = _normalizeMusicVolume(d['mv']);
     isLeftHanded = asBool('lh', false);
     classroomLightMode = asBool('clm', true);
+    _restorePractice(asList('practice1'));
     todayPathDone = asList('tpd');
     todayPathDay = asString('tpk', '');
     masteredAlphabetKeys = asList('alk');
@@ -693,6 +710,7 @@ class GameData {
         'themePickedByUser': themePickedByUser,
         'lh': isLeftHanded,
         'clm': classroomLightMode,
+        'practice1': _encodeColonStringMap(_recent),
         'tpd': todayPathDone,
         'tpk': todayPathDay,
         'alk': masteredAlphabetKeys,
@@ -744,7 +762,8 @@ class GameData {
 
     if (lastLogin == today) {
       // The app was opened earlier today; keep the current streak.
-    } else if (lastLogin == _dateKey(DateTime.now().subtract(const Duration(days: 1)))) {
+    } else if (lastLogin ==
+        _dateKey(DateTime.now().subtract(const Duration(days: 1)))) {
       streak = min(streak + 1, 100000);
       changed = true;
     } else {
@@ -804,13 +823,13 @@ class GameData {
     // but remains awaitable for settings screens and tests.
     _saveQueue = _saveQueue
         .then<void>(
-          (_) => _writeAll(),
-          onError: (_, __) => _writeAll(),
-        )
+      (_) => _writeAll(),
+      onError: (_, __) => _writeAll(),
+    )
         .catchError((_) {
-          // Local persistence is best-effort; gameplay remains available if
-          // the platform storage becomes read-only or full.
-        });
+      // Local persistence is best-effort; gameplay remains available if
+      // the platform storage becomes read-only or full.
+    });
     return _saveQueue;
   }
 
@@ -856,11 +875,13 @@ class GameData {
     await prefs.setBool('thpu', themePickedByUser);
     await prefs.setBool('lh', isLeftHanded);
     await prefs.setBool('clm', classroomLightMode);
+    await prefs.setStringList('practice1', _encodeColonStringMap(_recent));
     await prefs.setStringList('tpd', List<String>.from(todayPathDone));
     await prefs.setString('tpk', todayPathDay);
     await prefs.setStringList('alk', List<String>.from(masteredAlphabetKeys));
     await prefs.setStringList('alc', _encodeColonIntMap(alphabetPassCounts));
-    await prefs.setStringList('ald', _encodeColonStringMap(alphabetLastPassDay));
+    await prefs.setStringList(
+        'ald', _encodeColonStringMap(alphabetLastPassDay));
     await prefs.setInt('wpm', weeklyPlayMinutes);
     await prefs.setInt('tps', todayPlaySeconds);
     await prefs.setString('lwr', lastWeekReset);
@@ -893,9 +914,7 @@ class GameData {
     );
     await prefs.setStringList(
       'idc',
-      islandDecorations.entries
-          .map((e) => '${e.key}:${e.value}')
-          .toList(),
+      islandDecorations.entries.map((e) => '${e.key}:${e.value}').toList(),
     );
     await prefs.setStringList('pg', List<String>.from(playedGames));
     for (final key in skills.keys) {
@@ -1003,7 +1022,8 @@ class GameData {
     recordAnswer(correct: false, skill: skill);
   }
 
-  static void recordAnswer({required bool correct, String? skill}) {
+  static void recordAnswer(
+      {required bool correct, String? skill, bool firstSubmission = false}) {
     if (!_isLoaded) return;
     if (correct) {
       totalCorrect = min(_maxStoredCounter, totalCorrect + 1);
@@ -1016,6 +1036,9 @@ class GameData {
     }
     _progressMissionInternal('questions');
     if (skill != null && skills.containsKey(skill)) {
+      if (firstSubmission) {
+        _recent[skill] = practiceFor(skill).add(correct).encoded;
+      }
       skills[skill] = min(_maxStoredCounter, (skills[skill] ?? 0) + 1);
       // هر مهارت = یک نوع بازی، برای achievement
       if (_playedGamesSet.add(skill)) {
@@ -1199,7 +1222,8 @@ class GameData {
       watchedCartoons.add(id);
       coins = min(_maxStoredCounter, coins + 5);
     }
-    cartoonWatchSeconds = min(_maxStoredCounter, cartoonWatchSeconds + durationSeconds);
+    cartoonWatchSeconds =
+        min(_maxStoredCounter, cartoonWatchSeconds + durationSeconds);
     _autoAchieve();
     _notify();
     unawaited(save());
@@ -1360,7 +1384,8 @@ class GameData {
   /// Completes a map stage exactly once. Returning false means the reward was
   /// already claimed, which prevents replaying a stage to farm currency.
   static bool completeStage(String stageId, {int? stageNumber}) {
-    if (!_isLoaded || stageId.isEmpty || isStageCompleted(stageId)) return false;
+    if (!_isLoaded || stageId.isEmpty || isStageCompleted(stageId))
+      return false;
     completedStages[stageId] = true;
     if (stageNumber != null && stageNumber == currentStage) {
       currentStage = min(maxStageCount + 1, currentStage + 1);
@@ -1376,7 +1401,8 @@ class GameData {
     return true;
   }
 
-  static bool isStageCompleted(String stageId) => completedStages[stageId] ?? false;
+  static bool isStageCompleted(String stageId) =>
+      completedStages[stageId] ?? false;
 
   static int get completedStageCount =>
       completedStages.values.where((value) => value).length;
@@ -1547,12 +1573,57 @@ class GameData {
 
   // ==================== SIBLING / GROWTH EXPORT ====================
   static const List<String> _childProgressKeys = <String>[
-    'stars', 'c', 'l', 'xp', 'dxp', 's', 'tc', 'tw', 'av', 'childName',
-    'childAge', 'dm', 'missionDay', 'mp', 'ss', 'wpm', 'tps', 'ach', 'st',
-    'ownedItems', 'hs', 'mrhs', 'qhs', 'lld', 'lscd', 'aiBuddy', 'currentStage',
-    'currentIsland', 'cs', 'pbt', 'op', 'stories', 'sfav', 'lastStoryId',
-    'lastStoryPage', 'cfav', 'cw', 'cws', 'appRated', 'idc', 'pg', 'skills',
-    'lfav', 'll_done', 'alk', 'alc', 'ald', 'clm', 'tpd', 'tpk',
+    'stars',
+    'c',
+    'l',
+    'xp',
+    'dxp',
+    's',
+    'tc',
+    'tw',
+    'av',
+    'childName',
+    'childAge',
+    'dm',
+    'missionDay',
+    'mp',
+    'ss',
+    'wpm',
+    'tps',
+    'ach',
+    'st',
+    'ownedItems',
+    'hs',
+    'mrhs',
+    'qhs',
+    'lld',
+    'lscd',
+    'aiBuddy',
+    'currentStage',
+    'currentIsland',
+    'cs',
+    'pbt',
+    'op',
+    'stories',
+    'sfav',
+    'lastStoryId',
+    'lastStoryPage',
+    'cfav',
+    'cw',
+    'cws',
+    'appRated',
+    'idc',
+    'pg',
+    'skills',
+    'lfav',
+    'll_done',
+    'alk',
+    'alc',
+    'ald',
+    'clm',
+    'tpd',
+    'tpk',
+    'practice1',
   ];
 
   /// پیشرفت کودک بدون تنظیمات والد (پین، محدودیت، تم).
@@ -1566,7 +1637,9 @@ class GameData {
   }
 
   static void importChildProgress(Map<String, Object?> child) {
-    final merged = _buildSnapshot()..addAll(child);
+    final merged = _buildSnapshot()
+      ..remove('practice1')
+      ..addAll(child);
     _applySnapshot(merged);
     // ⭐ نسخه ۷: کل پروفایل جایگزین شد (سوییچ خواهر/برادر یا بازیابی
     // بکاپ والدین) — جشن ارتقای سطح جزیره نباید به‌اشتباه اجرا شود.
@@ -1577,6 +1650,7 @@ class GameData {
 
   /// پروفایل خواهر/برادر تازه: پیشرفت صفر، تنظیمات والد سر جایش.
   static void resetChildProgressKeepingParent() {
+    _recent = {};
     // ⭐ نسخه ۷: تعویض کل پروفایل — نسل بالا می‌رود تا جشن ارتقا فقط
     // برای پیشرفت واقعی کودک اجرا شود.
     profileGeneration++;
@@ -1810,7 +1884,8 @@ class GameData {
 
   static bool surprise() => streak > 0 && streak % 3 == 0;
   static bool canOpenTreasure() => dailyMissions >= 3 && !treasureOpened;
-  static bool canOpenGoldenChest() => weeklyPlayMinutes >= 30 && !goldenChestOpened;
+  static bool canOpenGoldenChest() =>
+      weeklyPlayMinutes >= 30 && !goldenChestOpened;
 
   static void _autoAchieve() {
     final candidates = <String>[];
@@ -1827,7 +1902,8 @@ class GameData {
     if (totalCorrect >= 50) candidates.add('correct_50');
     if (totalCorrect >= 100) candidates.add('correct_100');
     if (totalCorrect >= 500) candidates.add('correct_500');
-    if (ownedItems.length >= 5 || stickers.length >= 5) candidates.add('collector');
+    if (ownedItems.length >= 5 || stickers.length >= 5)
+      candidates.add('collector');
     if (ownedItems.length >= 10 || stickers.length >= 10) {
       candidates.add('mega_collector');
     }
@@ -1851,6 +1927,7 @@ class GameData {
   /// and is never called by the production UI.
   @visibleForTesting
   static void resetForTesting() {
+    _recent = {};
     HivePlayerStore.useMemoryStorage(clear: true);
     _prefs = null;
     _isLoaded = true;
