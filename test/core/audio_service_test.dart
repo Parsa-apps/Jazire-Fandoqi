@@ -3,6 +3,7 @@ import 'dart:io';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:jazireh_fandoghi/core/audio_service.dart';
 import 'package:jazireh_fandoghi/core/learning_content/children_stories_data.dart';
+import 'package:jazireh_fandoghi/core/learning_content/learning_topics.dart';
 import 'package:jazireh_fandoghi/core/story_audio_service.dart';
 
 void main() {
@@ -17,6 +18,15 @@ void main() {
           'assets/audio/learning/colors/c${index.toString().padLeft(2, '0')}.wav',
         );
       }
+      for (var index = 13; index <= 18; index++) {
+        expect(
+          AudioService.learningVoiceAsset(
+            topicId: 'colors',
+            cardId: 'c$index',
+          ),
+          'assets/audio/learning/colors/c$index.mp3',
+        );
+      }
     });
 
     test('maps every shape card to a bundled recording', () {
@@ -29,19 +39,57 @@ void main() {
           'assets/audio/learning/shapes/s${index.toString().padLeft(2, '0')}.wav',
         );
       }
+      for (var index = 11; index <= 20; index++) {
+        expect(
+          AudioService.learningVoiceAsset(
+            topicId: 'shapes',
+            cardId: 's$index',
+          ),
+          'assets/audio/learning/shapes/s$index.mp3',
+        );
+      }
+    });
+
+    test('every learning card has a real offline recording', () {
+      var checked = 0;
+      for (final topic in learningTopics) {
+        for (final card in topic.cards) {
+          final path = AudioService.learningVoiceAsset(
+            topicId: topic.id,
+            cardId: card.id,
+          );
+          expect(path, isNotNull,
+              reason: 'کارت ${topic.id}/${card.id} مسیر صدا ندارد');
+          final file = File(path!);
+          expect(file.existsSync(), isTrue,
+              reason: 'فایل صدا پیدا نشد: $path');
+          expect(file.lengthSync(), greaterThan(800),
+              reason: 'فایل صدا خیلی کوچک است: $path');
+          checked++;
+        }
+      }
+      expect(checked, 236);
     });
 
     test('does not invent an asset for unsupported cards', () {
       expect(
-        AudioService.learningVoiceAsset(topicId: 'animals', cardId: 'a1'),
+        AudioService.learningVoiceAsset(topicId: 'animals', cardId: 'a51'),
         isNull,
       );
       expect(
-        AudioService.learningVoiceAsset(topicId: 'colors', cardId: 'c13'),
+        AudioService.learningVoiceAsset(topicId: 'colors', cardId: 'c19'),
         isNull,
       );
       expect(
         AudioService.learningVoiceAsset(topicId: 'shapes', cardId: 'bad-id'),
+        isNull,
+      );
+      expect(
+        AudioService.learningVoiceAsset(topicId: 'numbers', cardId: 'n21'),
+        isNull,
+      );
+      expect(
+        AudioService.learningVoiceAsset(topicId: 'unknown', cardId: 'x1'),
         isNull,
       );
     });

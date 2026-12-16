@@ -105,6 +105,12 @@ flutter:
     - assets/audio/words/
     - assets/audio/learning/colors/
     - assets/audio/learning/shapes/
+    - assets/audio/learning/animals/
+    - assets/audio/learning/fruits/
+    - assets/audio/learning/body/
+    - assets/audio/learning/jobs/
+    - assets/audio/learning/emotions/
+    - assets/audio/learning/concepts/
     - assets/web/
 
   # فاز ۷ (تکمیل): فونت محلی آفلاین — fallback واقعی برای GoogleFonts

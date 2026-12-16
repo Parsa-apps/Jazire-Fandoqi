@@ -1,6 +1,13 @@
 # جزیره فندقی — اپلیکیشن آفلاین آموزشی کودکان
 
-[![Build APK & AAB - جزیره فندقی v8.2](https://github.com/Parsa-apps/Jazire-Fandoqi/actions/workflows/build-apk.yml/badge.svg)](https://github.com/Parsa-apps/Jazire-Fandoqi/actions/workflows/build-apk.yml)
+[![Build APK & AAB - جزیره فندقی v8.3](https://github.com/Parsa-apps/Jazire-Fandoqi/actions/workflows/build-apk.yml/badge.svg)](https://github.com/Parsa-apps/Jazire-Fandoqi/actions/workflows/build-apk.yml)
+
+## نسخه ۸.۳.۰+۳۴ — صداگذاری آفلاین کودکانه و لوگوی تازهٔ پارسا اپس
+
+- 🔊 **صوت آفلاین برای همهٔ محتوا**: ۲۴ شعر، ۱۶ سورهٔ قرآن کودک، هر ۷۸ صفحهٔ ۲۶ قصه و همهٔ ۲۳۶ کارت آموزشی (اعداد، رنگ‌ها، شکل‌ها، حیوانات، میوه‌ها، اعضای بدن، شغل‌ها، احساسات و مفاهیم) صدای ضبط‌شدهٔ داخل اپ دارند و بدون اینترنت پخش می‌شوند.
+- 🎧 صداها با افکت کودکانه (لحن آرام و شاد) ساخته شده‌اند و دیگر به TTS دستگاه وابسته نیستند.
+- 🖼️ لوگوی تازه و شفاف **Parsa Apps** در همهٔ بخش‌های برنامه جایگزین شد (`ParsaBrand.logoAsset`).
+- 🧪 تست‌های تازه وجود فایل صوتی همهٔ شعرها، سوره‌ها، قصه‌ها و کارت‌های آموزشی را بررسی می‌کنند.
 
 ## نسخه ۸.۲.۰+۳۳ — سلامِ فندقی و ظاهری آب‌نباتی
 

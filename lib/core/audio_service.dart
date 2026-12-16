@@ -712,28 +712,53 @@ class AudioService {
 
   // ─────────────────────── واژه‌های آموزشی آفلاین ───────────────────────
 
-  /// مسیر فایل ضبط‌شدهٔ کارت‌های رنگ و شکل را برمی‌گرداند.
-  /// این دو بازی نباید به نصب‌بودن موتور فارسی TTS روی گوشی وابسته باشند.
+  /// مسیر فایل ضبط‌شدهٔ همهٔ کارت‌های آکادمی را برمی‌گرداند.
+  /// این بازی‌ها نباید به نصب‌بودن موتور فارسی TTS روی گوشی وابسته باشند.
+  ///
+  /// فایل‌های قدیمی رنگ‌ها (c01..c12) و شکل‌ها (s01..s10) با پسوند wav
+  /// مانده‌اند؛ باقی کارت‌ها با MP3 فشرده و نام شناسهٔ خودشان ذخیره شده‌اند.
   static String? learningVoiceAsset({
     required String topicId,
     required String cardId,
   }) {
-    final match = RegExp(r'^[a-zA-Z](\d+)$').firstMatch(cardId);
-    final index = int.tryParse(match?.group(1) ?? '');
+    final match = RegExp(r'^([a-z])(\d+)$').firstMatch(cardId);
+    final index = int.tryParse(match?.group(2) ?? '');
     if (index == null) return null;
+    final prefix = match!.group(1)!;
     final padded = index.toString().padLeft(2, '0');
 
     return switch (topicId) {
-      'colors' when index >= 1 && index <= 12 =>
+      'numbers' when prefix == 'n' && index >= 1 && index <= 20 =>
+        numberAssetFor(index),
+      'colors' when prefix == 'c' && index >= 1 && index <= 12 =>
         '${_learningPath}colors/c$padded.wav',
-      'shapes' when index >= 1 && index <= 10 =>
+      'colors' when prefix == 'c' && index >= 13 && index <= 18 =>
+        '${_learningPath}colors/$cardId.mp3',
+      'shapes' when prefix == 's' && index >= 1 && index <= 10 =>
         '${_learningPath}shapes/s$padded.wav',
+      'shapes' when prefix == 's' && index >= 11 && index <= 20 =>
+        '${_learningPath}shapes/$cardId.mp3',
+      'animals' when prefix == 'a' && index >= 1 && index <= 50 =>
+        '${_learningPath}animals/$cardId.mp3',
+      'fruits' when prefix == 'f' && index >= 1 && index <= 24 =>
+        '${_learningPath}fruits/$cardId.mp3',
+      'body' when prefix == 'b' && index >= 1 && index <= 18 =>
+        '${_learningPath}body/$cardId.mp3',
+      'jobs' when prefix == 'j' &&
+          index >= 1 &&
+          index <= 35 &&
+          index != 29 =>
+        '${_learningPath}jobs/$cardId.mp3',
+      'emotions' when prefix == 'e' && index >= 1 && index <= 16 =>
+        '${_learningPath}emotions/$cardId.mp3',
+      'concepts' when prefix == 'k' && index >= 1 && index <= 36 =>
+        '${_learningPath}concepts/$cardId.mp3',
       _ => null,
     };
   }
 
-  /// نام کارت را می‌خواند؛ برای رنگ‌ها و شکل‌ها همیشه از صدای بسته‌بندی‌شده
-  /// داخل اپ استفاده می‌کند و برای موضوع‌های دیگر به TTS فارسی برمی‌گردد.
+  /// نام کارت را می‌خواند؛ همهٔ کارت‌های آکادمی صدای بسته‌بندی‌شده داخل
+  /// اپ دارند و فقط کارت ناشناخته به TTS فارسی برمی‌گردد.
   static Future<void> speakLearningCard({
     required String topicId,
     required String cardId,
