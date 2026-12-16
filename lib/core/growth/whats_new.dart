@@ -1,15 +1,15 @@
 import 'package:flutter/material.dart';
 
 /// ═══════════════════════════════════════════════════════════════
-/// 🆕 تغییرات نسخهٔ ۸.۳.۰ «صداگذاری آفلاین» — جزیره فندقی
+/// 🆕 تغییرات نسخهٔ ۹.۰.۰ «صداگذاری آفلاین» — جزیره فندقی
 /// بعد از هر آپدیت یک‌بار به‌صورت خودکار نشان داده می‌شود.
 /// ═══════════════════════════════════════════════════════════════
 class WhatsNew {
   WhatsNew._();
 
-  static const String version = '۸.۳.۰';
-  static const String versionName = 'صداگذاری آفلاین کودکانه و لوگوی تازهٔ پارسا اپس';
-  static const String buildNumber = '+۳۴';
+  static const String version = '۹.۰.۰';
+  static const String versionName = 'جزیره فندقی ۹ — صداگذاری آفلاین کودکانه و لوگوی تازهٔ پارسا اپس';
+  static const String buildNumber = '+۳۵';
 
   /// دسته‌بندی‌های تغییرات برای نمایش حرفه‌ای
   static const List<WhatsNewSection> sections = [
