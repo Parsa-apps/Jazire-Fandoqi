@@ -28,8 +28,8 @@ void main() {
   final cjkLeak = RegExp(r'[\u3000-\u30ff\u3400-\u9fff\uf900-\ufaff]');
 
   group('عمقِ مجموعه‌ها (چه چیزی با خرید باز می‌شود)', () {
-    test('قصه‌خانه به ۲۴ قصه و مهارت زندگی به ۱۶ دنیا رسیده است', () {
-      expect(ChildrenStoriesData.allStories.length, 24);
+    test('قصه‌خانه به ۲۶ قصه و مهارت زندگی به ۱۶ دنیا رسیده است', () {
+      expect(ChildrenStoriesData.allStories.length, 26);
       expect(DecodableStories.all.length, 20);
       expect(interactiveStories.length, greaterThanOrEqualTo(10));
       expect(PoemsData.all.length, 24);
@@ -234,7 +234,7 @@ void main() {
     });
 
     test('مجموعه‌های رایگان و قفل، عددِ درست را به والد می‌گویند', () {
-      expect(ContentInventory.lockedStories, 12);
+      expect(ContentInventory.lockedStories, 13);
       expect(ContentInventory.lockedPoems, 12);
       expect(ContentInventory.lockedLullabies, 5);
       expect(ContentInventory.lockedCartoons, 10);
@@ -259,11 +259,11 @@ void main() {
   });
 
   group('مدال‌ها با اندازهٔ تازهٔ مجموعه‌ها می‌خوانند', () {
-    test('مدال ۵۰ حیوان و ۲۴ قصه با فهرست واقعی یکی‌اند', () {
+    test('مدال ۵۰ حیوان و ۲۶ قصه با فهرست واقعی یکی‌اند', () {
       final animalAll = AchievementSystem.allAchievements
           .firstWhere((a) => a.id == 'animal_50');
       final storyAll = AchievementSystem.allAchievements
-          .firstWhere((a) => a.id == 'story_24');
+          .firstWhere((a) => a.id == 'story_26');
       expect(animalAll.target, ContentInventory.animals);
       expect(storyAll.target, ChildrenStoriesData.allStories.length);
     });

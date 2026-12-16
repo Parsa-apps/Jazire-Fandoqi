@@ -37,8 +37,8 @@ abstract final class ContentAccessPolicy {
   /// (ویدیو هم پهنای باند مصرف می‌کند و هم وابسته به آپارات است).
   static const int freeCartoonCount = 9;
 
-  /// ۲۴ قصهٔ تعاملی → ۱۲ قصهٔ اول رایگان.
-  static const int freeStoryCount = 12;
+  /// ۲۶ قصهٔ تعاملی → ۱۳ قصهٔ اول رایگان.
+  static const int freeStoryCount = 13;
 
   /// ۱۰ لالایی → ۵ لالایی رایگان.
   static const int freeLullabyCount = 5;
@@ -87,7 +87,7 @@ abstract final class ContentAccessPolicy {
     // فارسی و ادبیات
     'الفبا',
     'املا',
-    'داستان', // هاب قصه؛ ۱۲ از ۲۴ قصه داخلش رایگان است
+    'داستان', // هاب قصه؛ ۱۳ از ۲۶ قصه داخلش رایگان است
     'کتابخانه',
     // ریاضی
     'اعداد', // هاب اعداد؛ ۱ تا ۱۰ داخلش رایگان است

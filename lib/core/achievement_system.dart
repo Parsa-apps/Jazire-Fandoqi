@@ -79,7 +79,7 @@ class AchievementSystem {
     const Achievement(id: 'artist_10', title: 'پیکاسو کوچولو', description: '۱۰ نقاشی', emoji: '🖌️', target: 10, type: 'artist', category: 'هنر'),
     const Achievement(id: 'story_teller', title: 'قصه‌گو', description: 'یک داستان تعاملی خواندی', emoji: '📖', target: 1, type: 'stories', category: 'قصه'),
     const Achievement(id: 'story_lover', title: 'عاشق قصه', description: '۱۰ داستان', emoji: '📚', target: 10, type: 'stories', category: 'قصه'),
-    const Achievement(id: 'story_24', title: 'قصه‌خوان جزیره', description: '۲۴ قصهٔ قصه‌خانه را خواندی!', emoji: '📖', target: 24, type: 'stories', category: 'قصه'),
+    const Achievement(id: 'story_26', title: 'قصه‌خوان جزیره', description: '۲۶ قصهٔ قصه‌خانه را خواندی!', emoji: '📖', target: 26, type: 'stories', category: 'قصه'),
     const Achievement(id: 'cartoon_watcher', title: 'عاشق کارتون', description: 'یک کارتون تماشا کردی!', emoji: '🎬', target: 1, type: 'cartoons', category: 'کارتون'),
     const Achievement(id: 'cartoon_fan', title: 'سینمادوست کوچولو', description: '۵ کارتون مختلف تماشا کردی!', emoji: '🍿', target: 5, type: 'cartoons', category: 'کارتون'),
     // ── جدید: حیوانات ایران ──
