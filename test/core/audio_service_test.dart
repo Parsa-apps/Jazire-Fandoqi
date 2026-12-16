@@ -2,6 +2,8 @@ import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:jazireh_fandoghi/core/audio_service.dart';
+import 'package:jazireh_fandoghi/core/learning_content/children_stories_data.dart';
+import 'package:jazireh_fandoghi/core/story_audio_service.dart';
 
 void main() {
   group('offline learning voices', () {
@@ -391,8 +393,19 @@ void main() {
             .whereType<File>()
             .where((f) => f.path.endsWith('.mp3'))
             .length,
-        greaterThanOrEqualTo(30),
+        greaterThanOrEqualTo(78),
       );
+      for (final story in ChildrenStoriesData.allStories) {
+        for (final page in story.pages) {
+          final path = StoryAudioService.assetPathFor(
+            story.id,
+            page.pageNumber,
+          );
+          final file = File(path);
+          expect(file.existsSync(), isTrue, reason: path);
+          expect(file.lengthSync(), greaterThan(2000), reason: path);
+        }
+      }
       expect(
         Directory('assets/audio/lullabies')
             .listSync()

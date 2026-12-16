@@ -82,5 +82,13 @@ void main() {
         isTrue,
       );
     });
+
+    test('برای هر شعر یک فایل صوتی آفلاین واقعی وجود دارد', () {
+      for (final poem in PoemsData.all) {
+        final file = File(poem.audioAsset);
+        expect(file.existsSync(), isTrue, reason: poem.audioAsset);
+        expect(file.lengthSync(), greaterThan(2000), reason: poem.audioAsset);
+      }
+    });
   });
 }

@@ -102,5 +102,13 @@ void main() {
       expect(Directory('assets/audio/quran').existsSync(), isTrue);
       expect(File('assets/audio/quran/README.md').existsSync(), isTrue);
     });
+
+    test('برای هر سوره یک فایل تلاوت آفلاین واقعی وجود دارد', () {
+      for (final surah in QuranData.all) {
+        final file = File(surah.audioAsset);
+        expect(file.existsSync(), isTrue, reason: surah.audioAsset);
+        expect(file.lengthSync(), greaterThan(2000), reason: surah.audioAsset);
+      }
+    });
   });
 }
