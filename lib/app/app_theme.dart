@@ -242,6 +242,97 @@ class AppTheme {
         shadowColor: isDark ? Colors.black45 : Colors.black.withOpacity(0.08),
       ),
 
+      // Filled / Outlined / Text Buttons — هم‌خوان با تم‌های غیرپرچم
+      filledButtonTheme: FilledButtonThemeData(
+        style: FilledButton.styleFrom(
+          backgroundColor: primary,
+          foregroundColor: isDark && primary == AppColors.royalGoldSecondary
+              ? Colors.black
+              : Colors.white,
+          padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 16),
+          minimumSize: const Size(56, 54),
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(AppRadii.lg),
+          ),
+          textStyle: AppFonts.vazirmatn(
+            fontSize: 17 * textScale,
+            fontWeight: FontWeight.w800,
+          ),
+        ),
+      ),
+      outlinedButtonTheme: OutlinedButtonThemeData(
+        style: OutlinedButton.styleFrom(
+          foregroundColor: isDark ? Colors.white : primary,
+          padding: const EdgeInsets.symmetric(horizontal: 22, vertical: 14),
+          minimumSize: const Size(56, 52),
+          side: BorderSide(color: primary.withOpacity(0.7), width: 2),
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(AppRadii.lg),
+          ),
+          textStyle: AppFonts.vazirmatn(
+            fontSize: 16 * textScale,
+            fontWeight: FontWeight.w700,
+          ),
+        ),
+      ),
+      textButtonTheme: TextButtonThemeData(
+        style: TextButton.styleFrom(
+          foregroundColor: isDark ? secondary : primary,
+          minimumSize: const Size(48, 46),
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(AppRadii.md),
+          ),
+          textStyle: AppFonts.vazirmatn(
+            fontSize: 15 * textScale,
+            fontWeight: FontWeight.w700,
+          ),
+        ),
+      ),
+
+      // Dialog / BottomSheet / SnackBar — یکدست با رنگ‌های تم
+      dialogTheme: DialogTheme(
+        backgroundColor: cardColor,
+        surfaceTintColor: Colors.transparent,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(AppRadii.xxl),
+        ),
+        titleTextStyle: AppFonts.vazirmatn(
+          fontSize: 21 * textScale,
+          fontWeight: FontWeight.w900,
+          color: textColor,
+        ),
+        contentTextStyle: AppFonts.vazirmatn(
+          fontSize: 15 * textScale,
+          color: isDark ? Colors.white70 : AppColors.textSecondary,
+        ),
+      ),
+      bottomSheetTheme: BottomSheetThemeData(
+        backgroundColor: cardColor,
+        surfaceTintColor: Colors.transparent,
+        showDragHandle: true,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.vertical(top: Radius.circular(AppRadii.xl)),
+        ),
+      ),
+      snackBarTheme: SnackBarThemeData(
+        behavior: SnackBarBehavior.floating,
+        backgroundColor: isDark ? const Color(0xFF2A2C48) : AppColors.textPrimary,
+        contentTextStyle: AppFonts.vazirmatn(
+          fontSize: 14 * textScale,
+          fontWeight: FontWeight.w600,
+          color: Colors.white,
+        ),
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(AppRadii.md),
+        ),
+      ),
+      progressIndicatorTheme: ProgressIndicatorThemeData(
+        color: primary,
+        linearTrackColor: primary.withOpacity(0.16),
+        circularTrackColor: primary.withOpacity(0.16),
+        linearMinHeight: 10,
+      ),
+
       // Bottom Navigation Premium
       bottomNavigationBarTheme: BottomNavigationBarThemeData(
         type: BottomNavigationBarType.fixed,

@@ -103,7 +103,7 @@ class _ThemeSelectorWidgetState extends State<ThemeSelectorWidget> {
         ),
         const SizedBox(height: 12),
         SizedBox(
-          height: 125,
+          height: 148,
           child: ListView.separated(
             scrollDirection: Axis.horizontal,
             itemCount: _themes.length,
@@ -179,6 +179,53 @@ class _ThemeSelectorWidgetState extends State<ThemeSelectorWidget> {
                               ),
                             ),
                         ],
+                      ),
+                      // پیش‌نمایش کوچک از پالت و دکمهٔ هر تم تا انتخاب آسان‌تر باشد.
+                      Container(
+                        height: 30,
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 8,
+                          vertical: 6,
+                        ),
+                        decoration: BoxDecoration(
+                          color: Colors.white.withOpacity(0.94),
+                          borderRadius: BorderRadius.circular(12),
+                          border: Border.all(
+                            color: Colors.white.withOpacity(0.75),
+                            width: 1.5,
+                          ),
+                        ),
+                        child: Row(
+                          children: [
+                            Container(
+                              width: 12,
+                              height: 12,
+                              decoration: BoxDecoration(
+                                color: colors.first,
+                                shape: BoxShape.circle,
+                              ),
+                            ),
+                            const SizedBox(width: 5),
+                            Container(
+                              width: 12,
+                              height: 12,
+                              decoration: BoxDecoration(
+                                color: accent,
+                                shape: BoxShape.circle,
+                              ),
+                            ),
+                            const SizedBox(width: 5),
+                            Expanded(
+                              child: Container(
+                                height: 9,
+                                decoration: BoxDecoration(
+                                  color: colors.last,
+                                  borderRadius: BorderRadius.circular(99),
+                                ),
+                              ),
+                            ),
+                          ],
+                        ),
                       ),
                       Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
