@@ -181,6 +181,11 @@ android {
     }
 
     buildTypes {
+        debug {
+            // Keep play-test saves and installation separate from the store app.
+            applicationIdSuffix ".preview"
+            versionNameSuffix "-preview"
+        }
         release {
             // Professional build optimization: minify + shrink resources
             minifyEnabled true
