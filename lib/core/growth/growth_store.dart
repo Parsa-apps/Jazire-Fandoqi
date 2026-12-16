@@ -14,7 +14,7 @@ class GrowthStore {
   GrowthStore._();
 
   static const String hiveKey = 'growth_v62';
-  static const String appVersion = '8.2.0';
+  static const String appVersion = '8.3.0';
 
   static final ValueNotifierLike changes = ValueNotifierLike();
 
@@ -31,6 +31,7 @@ class GrowthStore {
   static bool storiesAllowed = true;
   static bool quietHoursEnabled = true;
   static bool reduceMotion = false;
+
   /// راهنمای صوتیِ فارسی برای کودکی که هنوز نمی‌خواند (پیش‌فرض: خاموش)
   static bool voiceGuide = false;
   static bool colorBlindMode = false;
@@ -437,5 +438,3 @@ class ValueNotifierLike implements Listenable {
     }
   }
 }
-
-

@@ -5,7 +5,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../app/app_fonts.dart';
 import '../../app/island_world_style.dart';
-import '../../shared/widgets/html_web_view.dart';
 import '../../core/audio_service.dart';
 import '../../core/fandoghi_coach.dart';
 import '../../core/game_data.dart';
@@ -79,20 +78,6 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
     return Scaffold(
       body: Stack(
         children: [
-          // ── لایهٔ پس‌زمینهٔ لایو والپیپر فوق حرفه‌ای (HTML) ──
-          Positioned.fill(
-            child: IgnorePointer(
-              child: HtmlWebView(assetPath: 'assets/web/live_wallpaper.html'),
-            ),
-          ),
-
-          // ── لایهٔ پس‌زمینهٔ اپلیکیشن جادویی حیرت‌انگیز (HTML) ──
-          Positioned.fill(
-            child: IgnorePointer(
-              child: HtmlWebView(assetPath: 'assets/web/magic_wonder.html'),
-            ),
-          ),
-
           Positioned.fill(
             child: IndexedStack(
               index: _currentTab,
@@ -112,7 +97,6 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
             left: 10,
             child: SafeArea(child: _buildSoundToggle()),
           ),
-
           if (_currentTab == 2)
             Positioned(
               left: 10,
@@ -135,9 +119,8 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
 
   Widget _buildSoundToggle() {
     final enabled = GameData.soundEnabled;
-    final toggleColor = enabled
-        ? const Color(0xFF80DEEA)
-        : const Color(0xFFFF8A80);
+    final toggleColor =
+        enabled ? const Color(0xFF80DEEA) : const Color(0xFFFF8A80);
     return Semantics(
       button: true,
       label: enabled ? 'قطع همه صداها' : 'روشن کردن صداها',
@@ -307,8 +290,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                       activeTrackColor: IslandWorldPalette.foliage,
                       inactiveTrackColor: IslandWorldPalette.softOutline,
                       thumbColor: IslandWorldPalette.honey,
-                      overlayColor:
-                          IslandWorldPalette.honey.withOpacity(0.16),
+                      overlayColor: IslandWorldPalette.honey.withOpacity(0.16),
                       thumbShape: const RoundSliderThumbShape(
                         enabledThumbRadius: 9,
                       ),
@@ -493,10 +475,9 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
         ),
         boxShadow: [
           BoxShadow(
-            color: (selected
-                    ? const Color(0xFFFFB300)
-                    : const Color(0xFF004D40))
-                .withOpacity(selected ? 0.45 : 0.25),
+            color:
+                (selected ? const Color(0xFFFFB300) : const Color(0xFF004D40))
+                    .withOpacity(selected ? 0.45 : 0.25),
             blurRadius: 12,
             offset: const Offset(0, 4),
           ),
@@ -506,9 +487,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
     );
     final Widget circleWithMotion = animationsDisabled
         ? homeCircle
-        : homeCircle
-            .animate(target: selected ? 1 : 0)
-            .scale(
+        : homeCircle.animate(target: selected ? 1 : 0).scale(
               begin: const Offset(0.96, 0.96),
               end: const Offset(1.06, 1.06),
               duration: IslandWorldMetrics.pressOut,
@@ -548,9 +527,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
   }
 
   Widget _buildHomeHouseIcon(bool selected) {
-    final iconColor = selected
-        ? const Color(0xFF4E2600)
-        : Colors.white;
+    final iconColor = selected ? const Color(0xFF4E2600) : Colors.white;
     final discColor = selected
         ? Colors.white.withOpacity(0.32)
         : Colors.white.withOpacity(0.14);
@@ -618,9 +595,8 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
             curve: Curves.easeOutCubic,
             padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 3),
             decoration: BoxDecoration(
-              color: selected
-                  ? iconColor.withOpacity(0.18)
-                  : Colors.transparent,
+              color:
+                  selected ? iconColor.withOpacity(0.18) : Colors.transparent,
               borderRadius: BorderRadius.circular(18),
             ),
             child: Column(
@@ -674,12 +650,9 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                     maxLines: 1,
                     style: AppFonts.kids(
                       fontSize: 12.5,
-                      fontWeight:
-                          selected ? FontWeight.w800 : FontWeight.w700,
+                      fontWeight: selected ? FontWeight.w800 : FontWeight.w700,
                       height: 1.15,
-                      color: selected
-                          ? const Color(0xFFFFF59D)
-                          : inactiveColor,
+                      color: selected ? const Color(0xFFFFF59D) : inactiveColor,
                     ),
                   ),
                 ),
@@ -691,4 +664,3 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
     );
   }
 }
-

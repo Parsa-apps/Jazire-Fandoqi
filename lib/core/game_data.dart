@@ -114,6 +114,24 @@ class GameData {
     'counting': 0,
     'logic': 0,
   };
+  // Two states per station: unanswered, or a hint after a missed attempt.
+  // Advancing and saving the ticket happen before navigation, even on exit.
+  static Map<String, int> _tickets = {};
+  static int trainStep(String id) => (_tickets[id] ?? 0).clamp(0, 6);
+  static void answerTrain(String id, int station, bool correct) {
+    if (!_isLoaded || station < 0 || station >= 3 || id.isEmpty) return;
+    final step = trainStep(id);
+    if (step ~/ 2 != station || (step.isOdd && !correct)) return;
+    final next = station * 2 + (correct ? 2 : 1);
+    _tickets[id] = next;
+    if (next == 6) {
+      stars = min(_maxStoredCounter, stars + 1);
+      markTodayStation('story');
+    }
+    recordAnswer(
+        correct: correct, skill: 'reading', firstSubmission: step.isEven);
+  }
+
   static Map<String, String> _recent = {};
   static Practice practiceFor(String skill) => Practice.restore(_recent[skill]);
 
@@ -144,6 +162,7 @@ class GameData {
     'emotions': 0,
     'jobs': 0,
     'stories': 0,
+    'reading': 0,
     'lullaby': 0,
     // ── نسخه ۷: مهارت منطق و تفکر ──
     'logic': 0,
@@ -326,6 +345,7 @@ class GameData {
       masteredAlphabetKeys = _readList('alk');
       alphabetPassCounts = _readColonIntMap('alc');
       alphabetLastPassDay = _readColonStringMap('ald');
+      _tickets = _readColonIntMap('train1');
       _restorePractice(_readList('practice1'));
       todayPathDone = _readList('tpd');
       todayPathDay = prefs.getString('tpk') ?? '';
@@ -592,6 +612,7 @@ class GameData {
     musicVolume = _normalizeMusicVolume(d['mv']);
     isLeftHanded = asBool('lh', false);
     classroomLightMode = asBool('clm', true);
+    _tickets = _parseColonIntList(asList('train1'));
     _restorePractice(asList('practice1'));
     todayPathDone = asList('tpd');
     todayPathDay = asString('tpk', '');
@@ -710,6 +731,7 @@ class GameData {
         'themePickedByUser': themePickedByUser,
         'lh': isLeftHanded,
         'clm': classroomLightMode,
+        'train1': _encodeColonIntMap(_tickets),
         'practice1': _encodeColonStringMap(_recent),
         'tpd': todayPathDone,
         'tpk': todayPathDay,
@@ -740,7 +762,7 @@ class GameData {
         'll_done': listenedLullabies,
         'idc': islandDecorations,
         'pg': playedGames,
-        'skills': skills,
+        'skills': Map<String, int>.of(skills),
       };
 
   static String _dateKey([DateTime? date]) {
@@ -875,6 +897,7 @@ class GameData {
     await prefs.setBool('thpu', themePickedByUser);
     await prefs.setBool('lh', isLeftHanded);
     await prefs.setBool('clm', classroomLightMode);
+    await prefs.setStringList('train1', _encodeColonIntMap(_tickets));
     await prefs.setStringList('practice1', _encodeColonStringMap(_recent));
     await prefs.setStringList('tpd', List<String>.from(todayPathDone));
     await prefs.setString('tpk', todayPathDay);
@@ -1624,6 +1647,7 @@ class GameData {
     'tpd',
     'tpk',
     'practice1',
+    'train1',
   ];
 
   /// پیشرفت کودک بدون تنظیمات والد (پین، محدودیت، تم).
@@ -1637,8 +1661,11 @@ class GameData {
   }
 
   static void importChildProgress(Map<String, Object?> child) {
+    // Older sibling profiles have no counters for recently added skills.
+    skills = {for (final key in skills.keys) key: 0};
     final merged = _buildSnapshot()
       ..remove('practice1')
+      ..remove('train1')
       ..addAll(child);
     _applySnapshot(merged);
     // ⭐ نسخه ۷: کل پروفایل جایگزین شد (سوییچ خواهر/برادر یا بازیابی
@@ -1650,6 +1677,7 @@ class GameData {
 
   /// پروفایل خواهر/برادر تازه: پیشرفت صفر، تنظیمات والد سر جایش.
   static void resetChildProgressKeepingParent() {
+    _tickets = {};
     _recent = {};
     // ⭐ نسخه ۷: تعویض کل پروفایل — نسل بالا می‌رود تا جشن ارتقا فقط
     // برای پیشرفت واقعی کودک اجرا شود.
@@ -1927,6 +1955,7 @@ class GameData {
   /// and is never called by the production UI.
   @visibleForTesting
   static void resetForTesting() {
+    _tickets = {};
     _recent = {};
     HivePlayerStore.useMemoryStorage(clear: true);
     _prefs = null;
@@ -1992,6 +2021,7 @@ class GameData {
       'emotions': 0,
       'jobs': 0,
       'stories': 0,
+      'reading': 0,
       'lullaby': 0,
       'logic': 0,
     };

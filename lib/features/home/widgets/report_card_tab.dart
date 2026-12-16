@@ -358,6 +358,10 @@ class ReportCardTab extends ConsumerWidget {
 
   Widget _familyPractice() {
     const activities = {
+      'reading': (
+        'درک قصه',
+        'با هم قصه‌ای را تعریف کنید. بپرسید اگر جای شخصیت قصه بودی، چه می‌کردی؟'
+      ),
       'counting': (
         'شمارش',
         'پنج قاشق روی میز بگذارید. یکی را بردارید و دوباره با هم بشمارید.'
@@ -431,6 +435,7 @@ class ReportCardTab extends ConsumerWidget {
 
   Widget _buildSubjectsProgress() {
     const subjects = {
+      'reading': 'درک قصه',
       'alphabet': 'فارسی و الفبا',
       'math': 'ریاضی',
       'counting': 'شمارش',

@@ -18,6 +18,7 @@ import '../home/widgets/island_map/island_map_tab.dart';
 import '../profile/profile_editor.dart';
 import '../shop/full_version_paywall.dart';
 import '../shop/full_version_purchase_entry.dart';
+import '../story_train/story_train.dart';
 import 'widgets/fandoqi_hero.dart';
 import 'widgets/island_logo.dart';
 import 'widgets/island_scene.dart';
@@ -195,6 +196,8 @@ class _LivingIslandHomeState extends ConsumerState<LivingIslandHome> {
                             ),
                           ),
                         ),
+                        if (h >= 416)
+                          Center(child: TrainTicket(compact: compact)),
                         // فضای میانی برای نمایشِ کاراکترِ سه‌بعدیِ فندقی در صحنهٔ جزیره
                         Expanded(
                           child: LayoutBuilder(
@@ -204,7 +207,9 @@ class _LivingIslandHomeState extends ConsumerState<LivingIslandHome> {
                             ) {
                               final effectiveHero = math
                                   .min(heroSize, heroBox.maxHeight)
-                                  .clamp(48.0, 220.0);
+                                  .clamp(0.0, 220.0);
+                              if (effectiveHero < 48)
+                                return const SizedBox.shrink();
                               return Center(
                                 child: FandoqiHero(
                                   size: effectiveHero,
@@ -216,6 +221,7 @@ class _LivingIslandHomeState extends ConsumerState<LivingIslandHome> {
                             },
                           ),
                         ),
+                        if (h < 416) const TrainTicket(compact: true),
                         Center(
                           child: PrimaryStartButton(
                             height: startHeight,
@@ -245,16 +251,20 @@ class _LivingIslandHomeState extends ConsumerState<LivingIslandHome> {
     required bool compact,
   }) {
     final rawName = GameData.childName.trim();
-    final displayName = rawName.isNotEmpty ? rawName : 'پارسا';
+    final displayName = rawName.isNotEmpty ? rawName : 'سلام';
     final isFullVerified = Monetization.accessStatus.value.isVerified;
-    final btnSize = compact ? 32.0 : 35.0;
+    final btnSize = width < 345
+        ? 30.0
+        : compact
+            ? 33.0
+            : 36.0;
 
     return Padding(
       // فاصلهٔ چپ برای تداخل‌نکردن با دکمهٔ صدایِ HomeScreen در گوشهٔ بالا-چپ
       padding: const EdgeInsetsDirectional.only(end: 42),
       child: Row(
         children: <Widget>[
-          Flexible(
+          Expanded(
             child: _buildAvatarChip(
               avatar: GameData.avatar,
               displayName: displayName,
@@ -262,8 +272,13 @@ class _LivingIslandHomeState extends ConsumerState<LivingIslandHome> {
             ),
           ),
           const SizedBox(width: 6),
-          _buildStarCounterPill(compact: compact),
-          const Spacer(),
+          ConstrainedBox(
+            constraints: BoxConstraints(maxWidth: compact ? 54 : 76),
+            child: FittedBox(
+                fit: BoxFit.scaleDown,
+                child: _buildStarCounterPill(compact: compact)),
+          ),
+          const SizedBox(width: 5),
           if (!isFullVerified) ...<Widget>[
             _buildGlassCircleIcon(
               size: btnSize,
@@ -398,7 +413,7 @@ class _LivingIslandHomeState extends ConsumerState<LivingIslandHome> {
 
   /// کپسولِ شیشه‌ایِ شمارندهٔ ستاره‌ها (مطابقِ طرحِ مرجع `۲۵۰ ⭐`)
   Widget _buildStarCounterPill({required bool compact}) {
-    final stars = GameData.stars > 0 ? GameData.stars : 250;
+    final stars = GameData.stars;
     return Container(
       height: compact ? 34 : 38,
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 3),
