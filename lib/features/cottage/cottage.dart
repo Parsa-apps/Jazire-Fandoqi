@@ -200,7 +200,8 @@ class _CottageState extends State<Cottage> with SingleTickerProviderStateMixin {
                       for (final z in Zone.values)
                         z: z == zone ? current : GameData.placed(z)
                     };
-                    return Center(
+                    return Align(
+                        alignment: Alignment.topCenter,
                         child: ConstrainedBox(
                             constraints: const BoxConstraints(maxWidth: 510),
                             child: SingleChildScrollView(
