@@ -358,6 +358,10 @@ class ReportCardTab extends ConsumerWidget {
 
   Widget _familyPractice() {
     const activities = {
+      'sequence': (
+        'حافظهٔ ترتیبی',
+        'نام دو وسیله را بگویید و از کودک بخواهید به همان ترتیب آن‌ها را نشان بدهد.'
+      ),
       'patterns': (
         'الگوسازی',
         'با قاشق و چنگال یک ردیف تکراری بسازید و از کودک بخواهید جای خالی را پر کند.'
@@ -441,6 +445,7 @@ class ReportCardTab extends ConsumerWidget {
     const subjects = {
       'reading': 'درک قصه',
       'patterns': 'الگوسازی',
+      'sequence': 'حافظهٔ ترتیبی',
       'alphabet': 'فارسی و الفبا',
       'math': 'ریاضی',
       'counting': 'شمارش',

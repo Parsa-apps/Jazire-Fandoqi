@@ -15,6 +15,7 @@ import '../../presentation/providers/game_state_provider.dart';
 import '../../shared/widgets/parent_pin_gate.dart';
 import '../home/widgets/daily_gifts_dialog.dart';
 import '../garden/garden.dart';
+import '../harbor/harbor.dart';
 import '../home/widgets/island_map/island_map_tab.dart';
 import '../profile/profile_editor.dart';
 import '../shop/full_version_paywall.dart';
@@ -233,6 +234,9 @@ class _LivingIslandHomeState extends ConsumerState<LivingIslandHome> {
                                     const Align(
                                         alignment: Alignment.topLeft,
                                         child: DailyBadge()),
+                                    const Align(
+                                        alignment: Alignment.topRight,
+                                        child: HarborBadge()),
                                   ]);
                             },
                           ),

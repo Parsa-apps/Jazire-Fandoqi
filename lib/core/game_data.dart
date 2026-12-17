@@ -164,6 +164,7 @@ class GameData {
     'stories': 0,
     'reading': 0,
     'patterns': 0,
+    'sequence': 0,
     'lullaby': 0,
     // ── نسخه ۷: مهارت منطق و تفکر ──
     'logic': 0,
@@ -2036,6 +2037,7 @@ class GameData {
       'stories': 0,
       'reading': 0,
       'patterns': 0,
+      'sequence': 0,
       'lullaby': 0,
       'logic': 0,
     };
