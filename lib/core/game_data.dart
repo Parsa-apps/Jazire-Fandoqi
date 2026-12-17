@@ -9,6 +9,8 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import '../data/datasources/hive_player_store.dart';
 import 'drawing/drawing_album.dart';
+import 'furniture.dart';
+import 'growth/parent_controls.dart';
 import 'learning/practice.dart';
 import 'literacy/literacy_path.dart';
 import 'security/secure_store.dart';
@@ -348,6 +350,7 @@ class GameData {
       alphabetPassCounts = _readColonIntMap('alc');
       alphabetLastPassDay = _readColonStringMap('ald');
       _tickets = _readColonIntMap('train1');
+      _room = _readColonStringMap('room1');
       _restorePractice(_readList('practice1'));
       todayPathDone = _readList('tpd');
       todayPathDay = prefs.getString('tpk') ?? '';
@@ -615,6 +618,7 @@ class GameData {
     isLeftHanded = asBool('lh', false);
     classroomLightMode = asBool('clm', true);
     _tickets = _parseColonIntList(asList('train1'));
+    _room = _parseColonStringList(asList('room1'));
     _restorePractice(asList('practice1'));
     todayPathDone = asList('tpd');
     todayPathDay = asString('tpk', '');
@@ -721,7 +725,7 @@ class GameData {
         'tps': todayPlaySeconds,
         'ach': achievements,
         'st': stickers,
-        'ownedItems': ownedItems,
+        'ownedItems': List<String>.of(ownedItems),
         'tl': timeLimitMinutes,
         'parentPinHash': parentPinHash,
         'tr': treasureOpened,
@@ -734,6 +738,7 @@ class GameData {
         'lh': isLeftHanded,
         'clm': classroomLightMode,
         'train1': _encodeColonIntMap(_tickets),
+        'room1': _encodeColonStringMap(_room),
         'practice1': _encodeColonStringMap(_recent),
         'tpd': todayPathDone,
         'tpk': todayPathDay,
@@ -900,6 +905,7 @@ class GameData {
     await prefs.setBool('lh', isLeftHanded);
     await prefs.setBool('clm', classroomLightMode);
     await prefs.setStringList('train1', _encodeColonIntMap(_tickets));
+    await prefs.setStringList('room1', _encodeColonStringMap(_room));
     await prefs.setStringList('practice1', _encodeColonStringMap(_recent));
     await prefs.setStringList('tpd', List<String>.from(todayPathDone));
     await prefs.setString('tpk', todayPathDay);
@@ -1142,6 +1148,32 @@ class GameData {
     achievements.add(id);
     _notify();
     unawaited(save());
+  }
+
+  static Map<String, String> _room = {};
+  static bool ownsFurniture(Furnishing item) =>
+      item.price == 0 || ownedItems.contains(item.key);
+  static Furnishing placed(Zone zone) => zone.options.firstWhere(
+      (f) => _room[zone.name] == f.name && ownsFurniture(f),
+      orElse: () => zone.options.first);
+
+  /// Confirmed placements are saved together with the balance and ownership.
+  static bool furnish(Furnishing item, {bool confirmSpend = false}) {
+    if (!_isLoaded || isDailyLimitReached || ParentControls.isBedtimeNow) {
+      return false;
+    }
+    if (!ownsFurniture(item)) {
+      if (!confirmSpend || !ParentControls.shopVisible || coins < item.price) {
+        return false;
+      }
+      coins -= item.price;
+      ownedItems = [...ownedItems, item.key];
+      _autoAchieve();
+    }
+    _room[item.zone.name] = item.name;
+    _notify();
+    unawaited(save());
+    return true;
   }
 
   static bool buyItem(String id, int price) {
@@ -1556,6 +1588,19 @@ class GameData {
     return next;
   }
 
+  static int completeRoomHunt() {
+    if (!_isLoaded ||
+        isDailyLimitReached ||
+        ParentControls.isBedtimeNow ||
+        isTodayStationDone('roomHunt')) return 0;
+    final gain = min(6, _maxStoredCounter - coins);
+    coins += gain;
+    level = min(_maxStoredCounter, (coins ~/ 100) + 1);
+    _autoAchieve();
+    markTodayStation('roomHunt');
+    return gain;
+  }
+
   // Persist the reward and its daily marker together, before notifying the UI.
   static int grantStationStars(String station, int amount, {String? today}) {
     if (!_isLoaded ||
@@ -1662,6 +1707,7 @@ class GameData {
     'tpk',
     'practice1',
     'train1',
+    'room1',
   ];
 
   /// پیشرفت کودک بدون تنظیمات والد (پین، محدودیت، تم).
@@ -1680,6 +1726,8 @@ class GameData {
     final merged = _buildSnapshot()
       ..remove('practice1')
       ..remove('train1')
+      ..remove('room1')
+      ..remove('ownedItems')
       ..addAll(child);
     _applySnapshot(merged);
     // ⭐ نسخه ۷: کل پروفایل جایگزین شد (سوییچ خواهر/برادر یا بازیابی
@@ -1692,6 +1740,7 @@ class GameData {
   /// پروفایل خواهر/برادر تازه: پیشرفت صفر، تنظیمات والد سر جایش.
   static void resetChildProgressKeepingParent() {
     _tickets = {};
+    _room = {};
     _recent = {};
     // ⭐ نسخه ۷: تعویض کل پروفایل — نسل بالا می‌رود تا جشن ارتقا فقط
     // برای پیشرفت واقعی کودک اجرا شود.
@@ -1970,6 +2019,7 @@ class GameData {
   @visibleForTesting
   static void resetForTesting() {
     _tickets = {};
+    _room = {};
     _recent = {};
     HivePlayerStore.useMemoryStorage(clear: true);
     _prefs = null;

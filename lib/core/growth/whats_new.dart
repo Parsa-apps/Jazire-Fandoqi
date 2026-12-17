@@ -2,10 +2,22 @@ import 'package:flutter/material.dart';
 
 class WhatsNew {
   WhatsNew._();
-  static const String version = '۸.۶.۰';
-  static const String versionName = 'بندر صداها';
-  static const String buildNumber = '+۳۷';
+  static const String version = '۸.۷.۰';
+  static const String versionName = 'خانهٔ فندقی';
+  static const String buildNumber = '+۳۸';
   static const List<WhatsNewSection> sections = [
+    WhatsNewSection(
+        id: 'cottage',
+        title: 'خانهٔ فندقی',
+        emoji: '🏡',
+        color: Color(0xff056653),
+        items: [
+          WhatsNewItem(
+              emoji: '🛋️',
+              title: 'اتاقت را بچین',
+              body:
+                  'روی خانهٔ من بزن. رنگ دیوار، فرش، مبل و اسباب‌بازی را انتخاب کن. قبل از خرج کردن سکه تغییرات را ببین. وسایل خودت را همیشه می‌توانی رایگان عوض کنی. در بازی کارآگاه خانه، پنج چیز را پیدا کن و روزی یک بار شش سکه بگیر.')
+        ]),
     WhatsNewSection(
         id: 'harbor',
         title: 'بندر صداها',
