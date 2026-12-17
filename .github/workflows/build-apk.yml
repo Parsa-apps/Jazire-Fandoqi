@@ -102,6 +102,12 @@ jobs:
           keytool -exportcert -alias fandoghi -keystore android/release.keystore \
             -storepass:env KEYSTORE_PASSWORD | sha256sum | awk '{print $1}' \
             > "$RUNNER_TEMP/release-signer.sha256"
+          # Verified against both Myket APKs attached to v8.2.0 (build 33).
+          expected="f34f0f6ba20fc3ad188d953c0f4ba85db82cfff1ec2d5c24e3f21281f9eb067b"
+          if ! grep -Fxq "$expected" "$RUNNER_TEMP/release-signer.sha256"; then
+            echo "::error::Release certificate does not match the Myket v8.2.0 signer."
+            exit 1
+          fi
           echo "Official release signing configured."
 
       - name: Paywall regression gate
