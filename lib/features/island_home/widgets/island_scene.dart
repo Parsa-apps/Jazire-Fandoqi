@@ -10,7 +10,7 @@ import '../painters/island_sky_painter.dart';
 
 /// 🎬 صحنهٔ زنده و سه‌بعدیِ جزیره فندقی.
 ///
-/// تصویرِ سه‌بعدیِ اصلیِ جزیره و فندقی (`assets/theme_v2/home_scene.webp`)
+/// تصویرِ سه‌بعدیِ اصلیِ جزیره و فندقی (`assets/theme_v2/alphabet_meadow_bg.webp`)
 /// را به‌همراهِ لایه‌های پشتیبان و ذراتِ درخشانِ محیطی نمایش می‌دهد.
 class IslandScene extends StatefulWidget {
   const IslandScene({
@@ -22,7 +22,7 @@ class IslandScene extends StatefulWidget {
   final Widget? child;
   final int sparkleCount;
 
-  static const String homeSceneAsset = 'assets/theme_v2/home_scene.webp';
+  static const String homeSceneAsset = 'assets/theme_v2/alphabet_meadow_bg.webp';
 
   @override
   State<IslandScene> createState() => _IslandSceneState();
@@ -119,7 +119,7 @@ class _IslandSceneState extends State<IslandScene>
                 size: Size.infinite,
               ),
             ),
-            // تصویرِ سه‌بعدیِ اصلیِ جزیره و سنجابِ ماجراجو (مطابقِ طرحِ مرجع)
+            // تصویرِ سه‌بعدیِ اصلیِ چمنزار
             Positioned.fill(
               child: RepaintBoundary(
                 child: Image.asset(

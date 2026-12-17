@@ -35,6 +35,8 @@ void main() {
       'story-train',
       'cartoons',
       'lullabies',
+      'quran',
+      'poems',
       'games-carnival'
     ]) {
       expect(find.byKey(ValueKey('/$name')), findsOneWidget);

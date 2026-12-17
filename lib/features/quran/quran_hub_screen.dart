@@ -113,7 +113,7 @@ class _QuranHubScreenState extends State<QuranHubScreen> {
                   ),
                 ),
                 Text(
-                  '$count سوره کوتاه جزء ۳۰ — متن، معنی و تلاوت',
+                  '$count سوره کوتاه — متن، معنی و تلاوت',
                   style: AppFonts.vazirmatn(
                     color: const Color(0xFFB9F6E3),
                     fontSize: 11.5,

@@ -6,6 +6,7 @@ import 'package:just_audio/just_audio.dart';
 
 import '../../app/app_fonts.dart';
 import '../../core/audio_service.dart';
+import '../../shared/widgets/listening_controls.dart';
 import '../../core/learning_content/poems_data.dart';
 import '../../core/recitation_audio.dart';
 
@@ -29,10 +30,21 @@ class _PoemReaderScreenState extends State<PoemReaderScreen> {
   bool _resolving = true;
   bool _hasRecording = false;
   bool _isPlaying = false;
+  void _playingChanged(bool active) {
+    if (_isPlaying == active) return;
+    _isPlaying = active;
+    if (active) {
+      AudioService.beginForegroundAudio();
+    } else {
+      AudioService.endForegroundAudio();
+    }
+  }
+
   bool _ttsActive = false;
   Duration _duration = Duration.zero;
   Duration _position = Duration.zero;
-  final List<StreamSubscription<dynamic>> _subs = <StreamSubscription<dynamic>>[];
+  final List<StreamSubscription<dynamic>> _subs =
+      <StreamSubscription<dynamic>>[];
 
   Poem get _poem => widget.poem;
 
@@ -50,17 +62,18 @@ class _PoemReaderScreenState extends State<PoemReaderScreen> {
     if (_hasRecording) {
       try {
         await _player.setAsset(_poem.audioAsset);
+        if (!mounted) return;
         await _player.setLoopMode(LoopMode.off);
+        if (!mounted) return;
         _duration = _player.duration ?? Duration.zero;
         _subs.add(_player.positionStream.listen((pos) {
           if (mounted) setState(() => _position = pos);
         }));
         _subs.add(_player.playerStateStream.listen((state) {
           if (!mounted) return;
-          setState(() => _isPlaying = state.playing);
-          if (state.processingState == ProcessingState.completed) {
-            setState(() => _isPlaying = false);
-          }
+          final ended = state.processingState == ProcessingState.completed;
+          setState(() => _playingChanged(state.playing && !ended));
+          if (ended && state.playing) unawaited(_player.pause());
         }));
         _subs.add(_player.durationStream.listen((d) {
           if (d != null && mounted) setState(() => _duration = d);
@@ -78,6 +91,7 @@ class _PoemReaderScreenState extends State<PoemReaderScreen> {
       unawaited(sub.cancel());
     }
     AudioService.stopSpeaking();
+    _playingChanged(false);
     _player.dispose();
     super.dispose();
   }
@@ -87,6 +101,10 @@ class _PoemReaderScreenState extends State<PoemReaderScreen> {
     if (!AudioService.canPlayAudio) return;
 
     if (_hasRecording) {
+      if (_player.processingState == ProcessingState.completed) {
+        await _player.seek(Duration.zero);
+        if (!mounted) return;
+      }
       if (_player.playing) {
         await _player.pause();
       } else {
@@ -274,16 +292,10 @@ class _PoemReaderScreenState extends State<PoemReaderScreen> {
                     ),
                     const SizedBox(height: 6),
                     if (_hasRecording) ...[
-                      ClipRRect(
-                        borderRadius: BorderRadius.circular(8),
-                        child: LinearProgressIndicator(
-                          value: progress,
-                          backgroundColor: Colors.white.withOpacity(0.2),
-                          valueColor:
-                              const AlwaysStoppedAnimation<Color>(Colors.white),
-                          minHeight: 6,
-                        ),
-                      ),
+                      ListeningControls(
+                          player: _player,
+                          progress: progress,
+                          duration: _duration),
                       const SizedBox(height: 6),
                       Row(
                         mainAxisAlignment: MainAxisAlignment.spaceBetween,

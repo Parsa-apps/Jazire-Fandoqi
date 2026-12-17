@@ -78,7 +78,11 @@ class _StoryReaderScreenState extends State<StoryReaderScreen> {
     super.dispose();
   }
 
+  int _audioRequest = 0;
+  bool _paused = false;
   void _cleanupAudio() {
+    _audioRequest++;
+    _paused = false;
     _autoPlayTimer?.cancel();
     _autoPlayTimer = null;
     _playerStateSub?.cancel();
@@ -91,6 +95,7 @@ class _StoryReaderScreenState extends State<StoryReaderScreen> {
     _cleanupAudio();
     if (pageIndex < 0 || pageIndex >= widget.story.pages.length) return;
 
+    final request = _audioRequest;
     final page = widget.story.pages[pageIndex];
 
     setState(() => _isSpeaking = true);
@@ -104,7 +109,8 @@ class _StoryReaderScreenState extends State<StoryReaderScreen> {
       page.pageNumber,
     );
 
-    if (loadedDuration != null && loadedDuration > Duration.zero) {
+    if (!mounted || request != _audioRequest) return;
+    if (loadedDuration != null) {
       // فقط برای اطلاع از اتمام پخش (پخش خودکار صفحه بعد) مشترک می‌شویم؛
       // موقعیت لحظه‌ای صدا دیگر روی متن بازتاب داده نمی‌شود.
       _playerStateSub = StoryAudioService.playerStateStream.listen((state) {
@@ -134,7 +140,7 @@ class _StoryReaderScreenState extends State<StoryReaderScreen> {
         );
       } catch (_) {}
 
-      if (mounted && _isSpeaking) {
+      if (mounted && request == _audioRequest && _isSpeaking) {
         setState(() => _isSpeaking = false);
         if (_isAutoPlaying && !_isLastPage) {
           _autoPlayTimer?.cancel();
@@ -149,9 +155,18 @@ class _StoryReaderScreenState extends State<StoryReaderScreen> {
   void _toggleAudioPlayback() {
     HapticFeedback.lightImpact();
     if (_isSpeaking) {
-      StoryAudioService.stop();
-      _cleanupAudio();
+      if (StoryAudioService.isPlayingPreRecorded) {
+        _paused = true;
+        unawaited(StoryAudioService.pause());
+      } else {
+        unawaited(StoryAudioService.stop());
+        _cleanupAudio();
+      }
       setState(() => _isSpeaking = false);
+    } else if (_paused && StoryAudioService.isPlayingPreRecorded) {
+      _paused = false;
+      setState(() => _isSpeaking = true);
+      unawaited(StoryAudioService.resume());
     } else {
       _playPageAudio(_currentPageIndex);
     }

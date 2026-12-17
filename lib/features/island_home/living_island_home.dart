@@ -154,8 +154,6 @@ class _LivingIslandHomeState extends ConsumerState<LivingIslandHome> {
               final sidePad = (w * 0.035).clamp(8.0, 18.0);
               final logoFont = compact ? 22.0 : 28.0;
               final crestSize = compact ? 34.0 : 42.0;
-              final heroSize =
-                  (h * (compact ? 0.24 : 0.28)).clamp(112.0, 220.0);
               final startHeight = compact ? 80.0 : 102.0;
               final quickLinksHeight = compact ? 78.0 : 96.0;
 
@@ -199,18 +197,19 @@ class _LivingIslandHomeState extends ConsumerState<LivingIslandHome> {
                             ),
                           ),
                         ),
-                        Center(
-                            child: ConstrainedBox(
-                                constraints:
-                                    const BoxConstraints(maxWidth: 410),
-                                child: Row(children: [
-                                  Expanded(
-                                      child: GardenTicket(compact: compact)),
-                                  const SizedBox(width: 8),
-                                  if (GrowthStore.storiesAllowed)
+                        if (h >= 590)
+                          Center(
+                              child: ConstrainedBox(
+                                  constraints:
+                                      const BoxConstraints(maxWidth: 410),
+                                  child: Row(children: [
                                     Expanded(
-                                        child: TrainTicket(compact: compact)),
-                                ]))),
+                                        child: GardenTicket(compact: compact)),
+                                    const SizedBox(width: 8),
+                                    if (GrowthStore.storiesAllowed)
+                                      Expanded(
+                                          child: TrainTicket(compact: compact)),
+                                  ]))),
                         // فضای میانی برای نمایشِ کاراکترِ سه‌بعدیِ فندقی در صحنهٔ جزیره
                         Expanded(
                           child: LayoutBuilder(
@@ -218,25 +217,24 @@ class _LivingIslandHomeState extends ConsumerState<LivingIslandHome> {
                               BuildContext context,
                               BoxConstraints heroBox,
                             ) {
-                              final effectiveHero = math
-                                  .min(heroSize, heroBox.maxHeight)
-                                  .clamp(0.0, 220.0);
-                              return Stack(
-                                  alignment: Alignment.center,
-                                  children: [
-                                    if (effectiveHero >= 48)
-                                      FandoqiHero(
-                                        onTap: () => openDailyAlbum(context),
-                                        size: effectiveHero,
-                                        controller: _hero,
-                                        reduceMotion: _reduceMotionOf(context),
-                                        imageOpacity: 0.0,
-                                      ),
-                                    Align(
-                                        alignment: Alignment.topCenter,
-                                        child:
-                                            WorldBar(openMap: _openIslandMap)),
-                                  ]);
+                              final barHeight =
+                                  math.min(71.0, heroBox.maxHeight);
+                              final effectiveHero = math.min(
+                                  248.0, heroBox.maxHeight - barHeight);
+                              return Column(children: [
+                                SizedBox(
+                                    height: barHeight,
+                                    child: WorldBar(openMap: _openIslandMap)),
+                                if (effectiveHero >= 48)
+                                  Expanded(
+                                      child: Center(
+                                          child: FandoqiHero(
+                                    onTap: () => openDailyAlbum(context),
+                                    size: effectiveHero,
+                                    controller: _hero,
+                                    reduceMotion: _reduceMotionOf(context),
+                                  ))),
+                              ]);
                             },
                           ),
                         ),

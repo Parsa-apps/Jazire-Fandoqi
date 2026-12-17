@@ -117,6 +117,18 @@ class AudioService {
   static String? _loadedBgmAsset;
   static int _bgmRequest = 0;
   static int _foregroundAudioCount = 0;
+  static int _recitationCount = 0;
+  static double get _musicFactor => _recitationCount > 0 ? 0.0 :
+      (_foregroundAudioCount > 0 ? _duckedBgmFactor : 1.0);
+
+  static void setRecitationActive(bool active) {
+    if (active) {
+      _recitationCount++;
+    } else if (_recitationCount > 0) {
+      _recitationCount--;
+    }
+    unawaited(_bgmPlayer.setVolume(_effectiveBgmVolume));
+  }
 
   /// موتور TTS — فقط برای محتوای پویا و به‌عنوان آخرین راه.
   static final FlutterTts _tts = FlutterTts();
@@ -766,8 +778,7 @@ class AudioService {
   static bool get canPlayAudio => !_muted;
   static double get _effectiveBgmVolume =>
       _maximumBgmVolume *
-      GameData.musicVolume *
-      (_foregroundAudioCount > 0 ? _duckedBgmFactor : 1.0);
+      GameData.musicVolume * _musicFactor;
 
   static Future<void> playBgmSection(String section) async {
     final asset = backgroundTracks[section];
@@ -809,8 +820,7 @@ class AudioService {
   /// ذخیرهٔ مقدار نهایی بر عهدهٔ [GameData.setMusicVolume] است.
   static void setBgmVolume(double volume) {
     final normalized = volume.clamp(0.0, 1.0).toDouble();
-    final duckFactor =
-        _foregroundAudioCount > 0 ? _duckedBgmFactor : 1.0;
+    final duckFactor = _musicFactor;
     unawaited(
       _bgmPlayer.setVolume(_maximumBgmVolume * normalized * duckFactor),
     );

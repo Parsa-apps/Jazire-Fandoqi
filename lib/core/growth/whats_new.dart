@@ -2,10 +2,22 @@ import 'package:flutter/material.dart';
 
 class WhatsNew {
   WhatsNew._();
-  static const String version = '۸.۸.۰';
-  static const String versionName = 'دنیاهای جزیره';
-  static const String buildNumber = '+۳۹';
+  static const String version = '۹.۰.۰';
+  static const String versionName = 'جزیرهٔ شنیدنی';
+  static const String buildNumber = '+۴۰';
   static const List<WhatsNewSection> sections = [
+    WhatsNewSection(
+        id: 'listen',
+        title: 'جزیرهٔ شنیدنی',
+        emoji: '🎧',
+        color: Color(0xff136682),
+        items: [
+          WhatsNewItem(
+              emoji: '📚',
+              title: 'با هم گوش کنیم',
+              body:
+                  'از دنیاهای جزیره، قصه‌ها، شعرها و قرآن را باز کن. برای ۲۴ قصه و ۲۴ شعر صدا داریم و می‌توانی تلاوت ۱۶ سوره را آفلاین بشنوی.')
+        ]),
     WhatsNewSection(
         id: 'worlds',
         title: 'دنیاهای جزیره',

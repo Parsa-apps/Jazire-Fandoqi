@@ -6,6 +6,7 @@ import 'package:just_audio/just_audio.dart';
 
 import '../../app/app_fonts.dart';
 import '../../core/audio_service.dart';
+import '../../shared/widgets/listening_controls.dart';
 import '../../core/learning_content/quran_data.dart';
 import '../../core/recitation_audio.dart';
 
@@ -32,9 +33,16 @@ class _QuranReaderScreenState extends State<QuranReaderScreen> {
   bool _resolving = true;
   bool _hasRecitation = false;
   bool _isPlaying = false;
+  void _playingChanged(bool active) {
+    if (_isPlaying == active) return;
+    _isPlaying = active;
+    AudioService.setRecitationActive(active);
+  }
+
   Duration _duration = Duration.zero;
   Duration _position = Duration.zero;
-  final List<StreamSubscription<dynamic>> _subs = <StreamSubscription<dynamic>>[];
+  final List<StreamSubscription<dynamic>> _subs =
+      <StreamSubscription<dynamic>>[];
 
   Surah get _surah => widget.surah;
 
@@ -52,17 +60,18 @@ class _QuranReaderScreenState extends State<QuranReaderScreen> {
     if (_hasRecitation) {
       try {
         await _player.setAsset(_surah.audioAsset);
+        if (!mounted) return;
         await _player.setLoopMode(LoopMode.off);
+        if (!mounted) return;
         _duration = _player.duration ?? Duration.zero;
         _subs.add(_player.positionStream.listen((pos) {
           if (mounted) setState(() => _position = pos);
         }));
         _subs.add(_player.playerStateStream.listen((state) {
           if (!mounted) return;
-          setState(() => _isPlaying = state.playing);
-          if (state.processingState == ProcessingState.completed) {
-            setState(() => _isPlaying = false);
-          }
+          final ended = state.processingState == ProcessingState.completed;
+          setState(() => _playingChanged(state.playing && !ended));
+          if (ended && state.playing) unawaited(_player.pause());
         }));
         _subs.add(_player.durationStream.listen((d) {
           if (d != null && mounted) setState(() => _duration = d);
@@ -79,6 +88,7 @@ class _QuranReaderScreenState extends State<QuranReaderScreen> {
     for (final sub in _subs) {
       unawaited(sub.cancel());
     }
+    _playingChanged(false);
     _player.dispose();
     super.dispose();
   }
@@ -86,9 +96,14 @@ class _QuranReaderScreenState extends State<QuranReaderScreen> {
   Future<void> _togglePlay() async {
     HapticFeedback.lightImpact();
     if (!_hasRecitation || !AudioService.canPlayAudio) return;
+    if (_player.processingState == ProcessingState.completed) {
+      await _player.seek(Duration.zero);
+      if (!mounted) return;
+    }
     if (_player.playing) {
       await _player.pause();
     } else {
+      AudioService.stopSpeaking();
       await _player.play();
     }
   }
@@ -274,7 +289,7 @@ class _QuranReaderScreenState extends State<QuranReaderScreen> {
                               Text(
                                 _isPlaying
                                     ? 'در حال پخش تلاوت...'
-                                    : 'برای شنیدن تلاوت بزن',
+                                    : 'تلاوت مشاری العفاسی',
                                 style: AppFonts.vazirmatn(
                                   color: Colors.white,
                                   fontSize: 13,
@@ -282,18 +297,10 @@ class _QuranReaderScreenState extends State<QuranReaderScreen> {
                                 ),
                               ),
                               const SizedBox(height: 6),
-                              ClipRRect(
-                                borderRadius: BorderRadius.circular(8),
-                                child: LinearProgressIndicator(
-                                  value: progress,
-                                  backgroundColor:
-                                      Colors.white.withOpacity(0.2),
-                                  valueColor:
-                                      const AlwaysStoppedAnimation<Color>(
-                                          Colors.white),
-                                  minHeight: 6,
-                                ),
-                              ),
+                              ListeningControls(
+                                  player: _player,
+                                  progress: progress,
+                                  duration: _duration),
                               const SizedBox(height: 6),
                               Row(
                                 mainAxisAlignment:
@@ -343,7 +350,9 @@ class _QuranReaderScreenState extends State<QuranReaderScreen> {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Text(
-                'تلاوت این سوره به‌زودی اضافه می‌شود',
+                AudioService.canPlayAudio
+                    ? 'تلاوت در دسترس نیست'
+                    : 'صدا از صفحهٔ اصلی خاموش است',
                 style: AppFonts.vazirmatn(
                   color: Colors.white,
                   fontSize: 13,

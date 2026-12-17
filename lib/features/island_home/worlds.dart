@@ -45,6 +45,8 @@ Future<void> showWorlds(BuildContext home, VoidCallback openMap) async {
     if (GrowthStore.cartoonsAllowed)
       ('کارتون', Icons.live_tv_rounded, '/cartoons', null),
     ('لالایی', Icons.nights_stay_rounded, '/lullabies', null),
+    ('قرآن کودک', Icons.auto_stories_rounded, '/quran', null),
+    ('شعرها', Icons.mic_rounded, '/poems', null),
   ];
   final choice = await showModalBottomSheet<int>(
     context: home,

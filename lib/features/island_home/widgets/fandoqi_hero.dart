@@ -37,13 +37,10 @@ class FandoqiHero extends StatefulWidget {
   final bool reduceMotion;
   final String semanticLabel;
 
-  /// در صفحهٔ اصلی که تصویرِ سه‌بعدیِ فندقی در `home_scene.webp` حضور دارد،
-  /// با `imageOpacity: 0.0` از هم‌پوشانیِ دو تصویر جلوگیری می‌شود و در عینِ حال
-  /// لمس، صدا و ذراتِ جشنِ طلایی روی کاراکتر فعال می‌مانند.
   final double imageOpacity;
 
   static const String waveAsset = 'assets/theme_v2/squirrel_hero.webp';
-  static const String celebrateAsset = waveAsset;
+  static const String celebrateAsset = 'assets/mascot/fandoghi_celebrate_v2.webp';
 
   @override
   State<FandoqiHero> createState() => _FandoqiHeroState();
