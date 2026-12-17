@@ -14,6 +14,7 @@ import '../../core/monetization.dart';
 import '../../presentation/providers/game_state_provider.dart';
 import '../../shared/widgets/parent_pin_gate.dart';
 import '../home/widgets/daily_gifts_dialog.dart';
+import '../garden/garden.dart';
 import '../home/widgets/island_map/island_map_tab.dart';
 import '../profile/profile_editor.dart';
 import '../shop/full_version_paywall.dart';
@@ -196,8 +197,17 @@ class _LivingIslandHomeState extends ConsumerState<LivingIslandHome> {
                             ),
                           ),
                         ),
-                        if (h >= 416)
-                          Center(child: TrainTicket(compact: compact)),
+                        Center(
+                            child: ConstrainedBox(
+                                constraints:
+                                    const BoxConstraints(maxWidth: 410),
+                                child: Row(children: [
+                                  Expanded(
+                                      child: GardenTicket(compact: compact)),
+                                  const SizedBox(width: 8),
+                                  Expanded(
+                                      child: TrainTicket(compact: compact)),
+                                ]))),
                         // فضای میانی برای نمایشِ کاراکترِ سه‌بعدیِ فندقی در صحنهٔ جزیره
                         Expanded(
                           child: LayoutBuilder(
@@ -221,7 +231,7 @@ class _LivingIslandHomeState extends ConsumerState<LivingIslandHome> {
                             },
                           ),
                         ),
-                        if (h < 416) const TrainTicket(compact: true),
+
                         Center(
                           child: PrimaryStartButton(
                             height: startHeight,

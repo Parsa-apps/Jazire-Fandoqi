@@ -65,7 +65,7 @@ class TrainTicket extends StatelessWidget {
                 height: compact ? 50 : 60,
                 child: Row(children: [
                   SizedBox(
-                      width: compact ? 69 : 84,
+                      width: compact ? 44 : 53,
                       child: const Railway(compact: true)),
                   Expanded(
                       child: FittedBox(
@@ -78,13 +78,7 @@ class TrainTicket extends StatelessWidget {
                                     : '${_fa(_stamps)} از ۸ مهر سفر',
                                 style: _title(12, _sea)),
                           ]))),
-                  const Padding(
-                      padding: EdgeInsets.symmetric(horizontal: 10),
-                      child: CircleAvatar(
-                          radius: 15,
-                          backgroundColor: _sea,
-                          child: Icon(Icons.arrow_forward_rounded,
-                              color: Colors.white, size: 20))),
+                  const SizedBox(width: 9),
                 ])),
           ),
         ),
