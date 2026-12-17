@@ -7,6 +7,8 @@ import 'package:jazireh_fandoghi/shared/widgets/prize_burst.dart';
 
 void main() {
   setUp(GameData.resetForTesting);
+  setUp(GrowthStore.resetForTesting);
+  tearDown(GrowthStore.resetForTesting);
   tearDown(GameData.resetForTesting);
   Future<void> open(WidgetTester tester, VoidCallback map) async {
     await tester.binding.setSurfaceSize(const Size(320, 568));
@@ -17,12 +19,31 @@ void main() {
                 disableAnimations: true,
                 textScaler: const TextScaler.linear(1.4)),
             child: child!),
-        routes: {'/lullabies': (_) => const Scaffold(body: Text('sleep'))},
+        routes: {
+          '/surah/fatiha': (_) => const Scaffold(body: Text('reader')),
+          '/lullabies': (_) => const Scaffold(body: Text('sleep'))
+        },
         home: Scaffold(body: WorldBar(openMap: map))));
     await tester.tap(find.byKey(const ValueKey('worlds')));
     await tester.pumpAndSettle();
   }
 
+  testWidgets('Resume tile displays Persian time and opens a reader',
+      (tester) async {
+    GameData.saveListeningMark('/surah/fatiha|0|12000');
+    await open(tester, () {});
+    expect(find.text('۰:۱۲'), findsOneWidget);
+    await tester.tap(find.byKey(const ValueKey('resume-audio')));
+    await tester.pumpAndSettle();
+    expect(find.text('reader'), findsOneWidget);
+  });
+  testWidgets('Disabled stories stay hidden even with a bookmark',
+      (tester) async {
+    GameData.saveListeningMark('/story/story_bear_friendship|0|4000');
+    GrowthStore.storiesAllowed = false;
+    await open(tester, () {});
+    expect(find.byKey(const ValueKey('resume-audio')), findsNothing);
+  });
   testWidgets('Map opens once from the compact grid', (tester) async {
     var maps = 0;
     await open(tester, () => maps++);

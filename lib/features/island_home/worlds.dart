@@ -5,6 +5,7 @@ import '../../core/growth/growth_store.dart';
 import '../../core/play_limit.dart';
 import '../../core/growth/parent_controls.dart';
 import '../../core/game_data.dart';
+import '../../core/listening_mark.dart';
 import '../../core/growth/persian_digits.dart';
 import '../../core/learning/today_path.dart';
 import '../garden/garden.dart';
@@ -17,6 +18,7 @@ const _ink = Color(0xff143954);
 const _gold = Color(0xffffce4d);
 
 Future<void> showWorlds(BuildContext home, VoidCallback openMap) async {
+  final mark = ListeningMark.current;
   final destinations = <(String, IconData, String, Widget Function()?)>[
     (
       'آلبوم امروز',
@@ -70,6 +72,34 @@ Future<void> showWorlds(BuildContext home, VoidCallback openMap) async {
                     CloseButton(onPressed: () => Navigator.pop(context)),
                   ]),
                   const SizedBox(height: 8),
+                  if (mark != null &&
+                      !ParentControls.isRouteBlocked(mark.route))
+                    Padding(
+                        padding: const EdgeInsets.only(bottom: 10),
+                        child: Material(
+                            color: const Color(0xff06685f),
+                            borderRadius: BorderRadius.circular(20),
+                            clipBehavior: Clip.antiAlias,
+                            child: ListTile(
+                              key: const ValueKey('resume-audio'),
+                              onTap: () => Navigator.pop(context, -2),
+                              leading: const Icon(Icons.headphones_rounded,
+                                  color: _gold, size: 30),
+                              title: Text('ادامهٔ شنیدن',
+                                  style: AppFonts.kids(
+                                      fontSize: 16, color: _gold)),
+                              subtitle: Text(mark.title,
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: AppFonts.kids(
+                                      fontSize: 15, color: Colors.white)),
+                              trailing: Text(
+                                  PersianDigits.toFa(
+                                      '${mark.position.inMinutes}:${(mark.position.inSeconds % 60).toString().padLeft(2, "0")}'),
+                                  textDirection: TextDirection.ltr,
+                                  style: AppFonts.kids(
+                                      fontSize: 16, color: Colors.white)),
+                            ))),
                   GridView.builder(
                       shrinkWrap: true,
                       physics: const NeverScrollableScrollPhysics(),
@@ -128,6 +158,13 @@ Future<void> showWorlds(BuildContext home, VoidCallback openMap) async {
   if (!home.mounted || choice == null) return;
   if (choice == -1) {
     openMap();
+    return;
+  }
+  if (choice == -2) {
+    if (mark == null ||
+        ParentControls.isRouteBlocked(mark.route) ||
+        !canStartPlay(home)) return;
+    await Navigator.of(home).pushNamed(mark.route);
     return;
   }
   final target = destinations[choice];

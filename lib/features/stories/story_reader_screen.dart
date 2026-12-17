@@ -9,6 +9,7 @@ import '../../app/app_colors.dart';
 import '../../app/app_fonts.dart';
 import '../../core/audio_service.dart';
 import '../../core/story_audio_service.dart';
+import '../../core/listening_mark.dart';
 import '../../core/fandoghi_coach.dart';
 import '../../core/fandoghi_models.dart';
 import '../../core/game_data.dart';
@@ -55,8 +56,10 @@ class _StoryReaderScreenState extends State<StoryReaderScreen> {
     _pageController = PageController();
     FandoghiCoach.enablePersistentPresence();
 
-    final savedPage = GameData.lastStoryPage;
-    final savedStory = GameData.lastStoryId;
+    final mark = ListeningMark.current;
+    final resume = mark != null && mark.route == '/story/${widget.story.id}';
+    final savedPage = resume ? mark.page : GameData.lastStoryPage;
+    final savedStory = resume ? widget.story.id : GameData.lastStoryId;
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) return;
       if (savedStory == widget.story.id &&
@@ -78,10 +81,16 @@ class _StoryReaderScreenState extends State<StoryReaderScreen> {
     super.dispose();
   }
 
+  ListeningSession? _session;
+  StreamSubscription<Duration>? _progress;
   int _audioRequest = 0;
   bool _paused = false;
   void _cleanupAudio() {
     _audioRequest++;
+    _progress?.cancel();
+    _progress = null;
+    _session?.flush();
+    _session = null;
     _paused = false;
     _autoPlayTimer?.cancel();
     _autoPlayTimer = null;
@@ -104,18 +113,29 @@ class _StoryReaderScreenState extends State<StoryReaderScreen> {
     // متن صفحه به‌صورت ساکن و یکدست نمایش داده می‌شود؛ دیگر هیچ هایلایت
     // خط‌به‌خط یا کلمه‌به‌کلمه‌ای هماهنگ با صدا روی متن حرکت نمی‌کند تا
     // تمرکز کودک روی شنیدن روایت بماند.
+    final session =
+        ListeningSession('/story/${widget.story.id}', page: pageIndex);
+    _session = session;
     final loadedDuration = await StoryAudioService.playPreRecordedOnly(
       widget.story.id,
       page.pageNumber,
+      startAt: session.start,
     );
 
     if (!mounted || request != _audioRequest) return;
     if (loadedDuration != null) {
+      _progress = StoryAudioService.positionStream.listen((pos) {
+        if (mounted &&
+            request == _audioRequest &&
+            _isSpeaking &&
+            StoryAudioService.isPlayingPreRecorded) session.update(pos);
+      });
       // فقط برای اطلاع از اتمام پخش (پخش خودکار صفحه بعد) مشترک می‌شویم؛
       // موقعیت لحظه‌ای صدا دیگر روی متن بازتاب داده نمی‌شود.
       _playerStateSub = StoryAudioService.playerStateStream.listen((state) {
         if (!mounted) return;
         if (state.processingState == ProcessingState.completed) {
+          session.finish();
           setState(() => _isSpeaking = false);
           if (_isAutoPlaying && !_isLastPage) {
             _autoPlayTimer?.cancel();
@@ -130,10 +150,8 @@ class _StoryReaderScreenState extends State<StoryReaderScreen> {
       // بدون حلقهٔ خط/کلمه و بدون هیچ تغییر رنگ متحرکی روی متن.
       try {
         unawaited(AudioService.speak(page.text));
-        final wordCount = page.text
-            .split(RegExp(r'\s+'))
-            .where((w) => w.isNotEmpty)
-            .length;
+        final wordCount =
+            page.text.split(RegExp(r'\s+')).where((w) => w.isNotEmpty).length;
         final estimatedSeconds = (wordCount / 2.2).ceil() + 1;
         await Future<void>.delayed(
           Duration(seconds: estimatedSeconds),
@@ -156,6 +174,7 @@ class _StoryReaderScreenState extends State<StoryReaderScreen> {
     HapticFeedback.lightImpact();
     if (_isSpeaking) {
       if (StoryAudioService.isPlayingPreRecorded) {
+        _session?.flush();
         _paused = true;
         unawaited(StoryAudioService.pause());
       } else {
@@ -377,7 +396,6 @@ class _StoryReaderScreenState extends State<StoryReaderScreen> {
                 const Positioned.fill(
                   child: IgnorePointer(child: StarFieldBackground()),
                 ),
-
               Column(
                 children: [
                   _buildTopHeader(isFav),
@@ -403,11 +421,9 @@ class _StoryReaderScreenState extends State<StoryReaderScreen> {
                   _buildBottomNavBar(),
                 ],
               ),
-
               if (_celebrating)
                 const Positioned.fill(
-                  child:
-                      ParticleCelebration(trigger: true, particleCount: 60),
+                  child: ParticleCelebration(trigger: true, particleCount: 60),
                 ),
             ],
           ),
@@ -452,8 +468,7 @@ class _StoryReaderScreenState extends State<StoryReaderScreen> {
                 Text(
                   'صفحه ${PersianDigits.toFa(_currentPageIndex + 1)} از ${PersianDigits.toFa(widget.story.pages.length)} • ${_isBedtimeMode ? "حالت قصه شب 🌙" : widget.story.categoryLabel}',
                   style: TextStyle(
-                    color:
-                        _isBedtimeMode ? Colors.amberAccent : Colors.white70,
+                    color: _isBedtimeMode ? Colors.amberAccent : Colors.white70,
                     fontSize: 11,
                     fontWeight: FontWeight.bold,
                   ),
@@ -495,8 +510,7 @@ class _StoryReaderScreenState extends State<StoryReaderScreen> {
                     : Colors.white.withOpacity(0.12),
                 borderRadius: BorderRadius.circular(14),
                 border: Border.all(
-                  color:
-                      _isAutoPlaying ? Colors.greenAccent : Colors.white24,
+                  color: _isAutoPlaying ? Colors.greenAccent : Colors.white24,
                 ),
               ),
               child: Icon(
@@ -527,9 +541,7 @@ class _StoryReaderScreenState extends State<StoryReaderScreen> {
                 ),
               ),
               child: Icon(
-                isFav
-                    ? Icons.favorite_rounded
-                    : Icons.favorite_border_rounded,
+                isFav ? Icons.favorite_rounded : Icons.favorite_border_rounded,
                 color: isFav ? Colors.redAccent : Colors.white,
                 size: 20,
               ),
@@ -617,8 +629,7 @@ class _StoryReaderScreenState extends State<StoryReaderScreen> {
                         : Colors.white.withOpacity(0.16),
                     borderRadius: BorderRadius.circular(20),
                     border: Border.all(
-                      color:
-                          _isSpeaking ? Colors.amberAccent : Colors.white24,
+                      color: _isSpeaking ? Colors.amberAccent : Colors.white24,
                     ),
                   ),
                   child: Row(
@@ -628,8 +639,7 @@ class _StoryReaderScreenState extends State<StoryReaderScreen> {
                         _isSpeaking
                             ? Icons.pause_circle_filled_rounded
                             : Icons.volume_up_rounded,
-                        color:
-                            _isSpeaking ? Colors.amberAccent : Colors.white,
+                        color: _isSpeaking ? Colors.amberAccent : Colors.white,
                         size: 20,
                       ),
                       const SizedBox(width: 8),
@@ -648,7 +658,6 @@ class _StoryReaderScreenState extends State<StoryReaderScreen> {
                   ),
                 ),
               ),
-
               Container(
                 padding:
                     const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
@@ -922,7 +931,6 @@ class _StoryReaderScreenState extends State<StoryReaderScreen> {
             )
           else
             const SizedBox(width: 100),
-
           Container(
             padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
             decoration: BoxDecoration(
@@ -938,7 +946,6 @@ class _StoryReaderScreenState extends State<StoryReaderScreen> {
               ),
             ),
           ),
-
           if (!_isLastPage)
             ElevatedButton.icon(
               onPressed: _goToNextPage,

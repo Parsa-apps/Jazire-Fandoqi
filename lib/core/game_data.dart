@@ -241,6 +241,13 @@ class GameData {
   static List<String> completedStories = <String>[];
   static List<String> storyFavorites = <String>[];
   // ذخیره‌ی وضعیت خواندن داستان برای ادامه‌ی مطالعه
+  static String listeningMark = '';
+  static void saveListeningMark(String value) {
+    if (!_isLoaded || listeningMark == value) return;
+    listeningMark = value;
+    unawaited(save());
+  }
+
   static String lastStoryPageStoryId = '';
   static int lastStoryPageIndex = 0;
 
@@ -379,6 +386,7 @@ class GameData {
       islandDecorations = _readIslandDecorations();
       completedStories = _readList('stories');
       storyFavorites = _readList('sfav');
+      listeningMark = _prefs?.getString('listen1') ?? '';
       lastStoryPageStoryId = _prefs?.getString('lastStoryId') ?? '';
       lastStoryPageIndex = _prefs?.getInt('lastStoryPage') ?? 0;
       cartoonFavorites = _readList('cfav');
@@ -665,6 +673,7 @@ class GameData {
     openedPrizes = asList('op');
     completedStories = asList('stories');
     storyFavorites = asList('sfav');
+    listeningMark = asString('listen1', '');
     lastStoryPageStoryId = asString('lastStoryId', '');
     final lsp = d['lastStoryPage'];
     lastStoryPageIndex = (lsp is num ? lsp.toInt() : 0).clamp(0, 100);
@@ -759,6 +768,7 @@ class GameData {
         'op': openedPrizes,
         'stories': completedStories,
         'sfav': storyFavorites,
+        'listen1': listeningMark,
         'lastStoryId': lastStoryPageStoryId,
         'lastStoryPage': lastStoryPageIndex,
         'cfav': cartoonFavorites,
@@ -932,6 +942,7 @@ class GameData {
     await prefs.setStringList('op', List<String>.from(openedPrizes));
     await prefs.setStringList('stories', List<String>.from(completedStories));
     await prefs.setStringList('sfav', List<String>.from(storyFavorites));
+    await prefs.setString('listen1', listeningMark);
     await prefs.setString('lastStoryId', lastStoryPageStoryId);
     await prefs.setInt('lastStoryPage', lastStoryPageIndex);
     await prefs.setStringList('cfav', List<String>.from(cartoonFavorites));
@@ -1688,6 +1699,7 @@ class GameData {
     'op',
     'stories',
     'sfav',
+    'listen1',
     'lastStoryId',
     'lastStoryPage',
     'cfav',
@@ -1726,6 +1738,7 @@ class GameData {
     final merged = _buildSnapshot()
       ..remove('practice1')
       ..remove('train1')
+      ..remove('listen1')
       ..remove('room1')
       ..remove('ownedItems')
       ..addAll(child);
@@ -1788,6 +1801,7 @@ class GameData {
     islandDecorations = <String, String>{};
     completedStories = <String>[];
     storyFavorites = <String>[];
+    listeningMark = '';
     lastStoryPageStoryId = '';
     lastStoryPageIndex = 0;
     cartoonFavorites = <String>[];
@@ -2018,6 +2032,7 @@ class GameData {
   /// and is never called by the production UI.
   @visibleForTesting
   static void resetForTesting() {
+    listeningMark = '';
     _tickets = {};
     _room = {};
     _recent = {};

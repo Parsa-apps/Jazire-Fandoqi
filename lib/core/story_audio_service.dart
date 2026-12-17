@@ -100,8 +100,8 @@ class StoryAudioService {
 
   /// پخش ساده بدون انتظار (برای UI که می‌خواهد کنترل کند)
   /// مقدار برگشتی: طول زمان فایل (Duration) یا null در صورت نبود فایل
-  static Future<Duration?> playPreRecordedOnly(
-      String storyId, int pageNumber) async {
+  static Future<Duration?> playPreRecordedOnly(String storyId, int pageNumber,
+      {Duration Function(Duration?)? startAt}) async {
     final token = ++_request;
     _cancelCompletion();
     _isPlayingPreRecorded = false;
@@ -116,6 +116,11 @@ class StoryAudioService {
       AudioService.stopSpeaking();
       final loadedDuration = await _player.setAsset(assetPath);
       if (token != _request || !AudioService.canPlayAudio) return null;
+      final offset = startAt?.call(loadedDuration) ?? Duration.zero;
+      if (offset > Duration.zero) {
+        await _player.seek(offset);
+        if (token != _request || !AudioService.canPlayAudio) return null;
+      }
       _currentAsset = assetPath;
       _isPlayingPreRecorded = true;
       _beginDucking();

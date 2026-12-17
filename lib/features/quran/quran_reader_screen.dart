@@ -6,6 +6,7 @@ import 'package:just_audio/just_audio.dart';
 
 import '../../app/app_fonts.dart';
 import '../../core/audio_service.dart';
+import '../../core/listening_mark.dart';
 import '../../shared/widgets/listening_controls.dart';
 import '../../core/learning_content/quran_data.dart';
 import '../../core/recitation_audio.dart';
@@ -32,6 +33,7 @@ class _QuranReaderScreenState extends State<QuranReaderScreen> {
 
   bool _resolving = true;
   bool _hasRecitation = false;
+  late final _session = ListeningSession('/surah/${_surah.id}');
   bool _isPlaying = false;
   void _playingChanged(bool active) {
     if (_isPlaying == active) return;
@@ -64,12 +66,28 @@ class _QuranReaderScreenState extends State<QuranReaderScreen> {
         await _player.setLoopMode(LoopMode.off);
         if (!mounted) return;
         _duration = _player.duration ?? Duration.zero;
+        final start = _session.start(_duration);
+        if (start > Duration.zero) {
+          await _player.seek(start);
+          if (!mounted) return;
+          _position = start;
+        }
         _subs.add(_player.positionStream.listen((pos) {
-          if (mounted) setState(() => _position = pos);
+          if (!mounted) return;
+          if (_isPlaying &&
+              _player.processingState != ProcessingState.completed) {
+            _session.update(pos);
+          }
+          setState(() => _position = pos);
         }));
         _subs.add(_player.playerStateStream.listen((state) {
           if (!mounted) return;
           final ended = state.processingState == ProcessingState.completed;
+          if (ended) {
+            _session.finish();
+          } else if (!state.playing) {
+            _session.flush();
+          }
           setState(() => _playingChanged(state.playing && !ended));
           if (ended && state.playing) unawaited(_player.pause());
         }));
@@ -88,6 +106,7 @@ class _QuranReaderScreenState extends State<QuranReaderScreen> {
     for (final sub in _subs) {
       unawaited(sub.cancel());
     }
+    _session.flush();
     _playingChanged(false);
     _player.dispose();
     super.dispose();
