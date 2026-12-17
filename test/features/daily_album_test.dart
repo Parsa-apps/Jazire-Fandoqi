@@ -1,4 +1,5 @@
 import 'dart:io';
+import 'dart:convert';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:jazireh_fandoghi/core/game_data.dart';
@@ -32,9 +33,13 @@ void main() {
     }
     expect(GameData.stars, 180);
     expect(GameData.openedPrizes, hasLength(7));
+    final portraits = <String>{};
     for (final id in TodayPath.album) {
       expect(TodayPath.owns(id), isTrue);
-      expect(File('assets/mascot/fandoghi_baby_$id.webp').existsSync(), isTrue);
+      expect(
+          portraits
+              .add(base64Encode(File(albumPortrait(id)).readAsBytesSync())),
+          isTrue);
     }
   });
   test('siblings keep separate pictures and claims', () {

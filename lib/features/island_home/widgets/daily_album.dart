@@ -13,13 +13,22 @@ const _ink = Color(0xff143850),
 String _fa(int n) => PersianDigits.toFa(n);
 TextStyle _text(double n, [Color c = _ink]) =>
     AppFonts.kids(fontSize: n, color: c, height: 1.45);
-String _asset(String id) => 'assets/mascot/fandoghi_baby_$id.webp';
+const _portraits = {
+  'wink': 'fandoghi_wave_v2.webp',
+  'think': 'owl_professor_clean.png',
+  'wow': 'squirrel_science_clean.png',
+  'cheer': 'dino_math_clean.png',
+  'proud': 'bunny_artist_clean.png',
+  'shy': 'penguin_letters_clean.png',
+  'party': 'fandoghi_celebrate_v2.webp',
+};
+String albumPortrait(String id) => 'assets/mascot/${_portraits[id]!}';
 const _questions = {
   'wink': 'اگر بخواهی بدون حرف زدن به دوستت سلام کنی، چه کار می‌کنی؟',
   'think': 'وقتی یک معما سخت می‌شود، از چه کسی کمک می‌گیری؟',
   'wow': 'امروز چه چیزی تو را شگفت‌زده کرد؟',
-  'cheer': 'چطور می‌توانی دوستت را تشویق کنی؟',
-  'proud': 'چه کاری را خودت یاد گرفتی که به آن افتخار می‌کنی؟',
+  'cheer': 'دوستت تا سه شمرد. چطور تشویقش می‌کنی؟',
+  'proud': 'اگر کنار خرگوش نقاش باشی، دوست داری چه چیزی بکشی؟',
   'shy': 'وقتی خجالت می‌کشی، چه چیزی به تو کمک می‌کند؟',
   'party': 'دوست داری شادی‌ات را با چه کسی قسمت کنی؟',
 };
@@ -129,7 +138,7 @@ class DailyAlbum extends StatelessWidget {
                 title: Text('با هم حرف بزنیم',
                     style: _text(22), textAlign: TextAlign.center),
                 content: Column(mainAxisSize: MainAxisSize.min, children: [
-                  Image.asset(_asset(id), height: 170, cacheWidth: 400),
+                  Image.asset(albumPortrait(id), height: 170, cacheWidth: 400),
                   Text(_questions[id]!,
                       style: _text(18), textAlign: TextAlign.center)
                 ]),
@@ -250,19 +259,18 @@ class DailyAlbum extends StatelessWidget {
                                             builder: (_, v, child) =>
                                                 Transform.scale(
                                                     scale: v, child: child),
-                                            child: ClipOval(
-                                                child: Image.asset(
-                                                    _asset([
-                                                      'wink',
-                                                      'think',
-                                                      'wow',
-                                                      'cheer',
-                                                      'party'
-                                                    ][n]),
-                                                    fit: BoxFit.cover,
-                                                    width: 104,
-                                                    height: 104,
-                                                    cacheWidth: 280)))
+                                            child: Image.asset(
+                                                albumPortrait([
+                                                  'wink',
+                                                  'think',
+                                                  'wow',
+                                                  'cheer',
+                                                  'party'
+                                                ][n]),
+                                                fit: BoxFit.contain,
+                                                width: 104,
+                                                height: 104,
+                                                cacheWidth: 280))
                                       ])),
                                   if (n == 4 && !earned)
                                     Padding(
@@ -318,7 +326,7 @@ class DailyAlbum extends StatelessWidget {
                                                                   onTap: () => _view(
                                                                       context, id),
                                                                   child: Image.asset(
-                                                                      _asset(id),
+                                                                      albumPortrait(id),
                                                                       semanticLabel: 'عکس ${_fa(TodayPath.album.indexOf(id) + 1)}',
                                                                       cacheWidth: 200))
                                                               : const Icon(Icons.lock_rounded, color: Color(0xff937650), semanticLabel: 'عکس قفل است')))
