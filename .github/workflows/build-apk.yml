@@ -281,6 +281,7 @@ jobs:
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
+          retention-days: 1
           name: jazire_fandoqi_v${{ steps.version.outputs.name }}_myket_production_apk
           path: |
             build/app/outputs/flutter-apk/app-myket-release.apk
@@ -299,6 +300,7 @@ jobs:
       - name: Upload AAB
         uses: actions/upload-artifact@v4
         with:
+          retention-days: 1
           name: jazire_fandoqi_v${{ steps.version.outputs.name }}_myket_production_aab
           path: build/app/outputs/bundle/myketRelease/app-myket-release.aab
           if-no-files-found: error
