@@ -1,4 +1,5 @@
 import '../game_data.dart';
+import '../growth/growth_store.dart';
 
 /// یک کار واقعی برای امروز — بدون نمرهٔ ساختگی و بدون پیش‌بینی دروغ.
 class TodayTask {
@@ -25,12 +26,12 @@ class TodayTask {
 class TodayPath {
   TodayPath._();
 
-  static const List<String> stations = <String>[
-    'literacy',
-    'math',
-    'drawing',
-    'story',
-  ];
+  static List<String> get stations => <String>[
+        'literacy',
+        'math',
+        'drawing',
+        GrowthStore.storiesAllowed ? 'story' : 'garden',
+      ];
 
   static TodayTask forChild({String? today}) {
     final doneCount = countDone(today: today);
@@ -109,7 +110,17 @@ class TodayPath {
       );
     }
 
-    if (!GameData.isTodayStationDone('story', today: today)) {
+    if (!GrowthStore.storiesAllowed &&
+        !GameData.isTodayStationDone('garden', today: today)) {
+      return TodayTask(
+          title: 'باغ پروانه‌ها',
+          reason: 'پنج الگوی باغ را کامل کن.',
+          route: '/garden',
+          station: 'garden',
+          doneCount: doneCount);
+    }
+    if (GrowthStore.storiesAllowed &&
+        !GameData.isTodayStationDone('story', today: today)) {
       return TodayTask(
         title: 'قصهٔ کلاس اول',
         reason: 'حالا متن کوتاه با همان نشانه‌هایی که نوشتی.',
@@ -129,6 +140,28 @@ class TodayPath {
     );
   }
 
+  static const album = [
+    'wink',
+    'think',
+    'wow',
+    'cheer',
+    'proud',
+    'shy',
+    'party'
+  ];
+  static bool owns(String id) => GameData.openedPrizes.contains('album_$id');
+  static const rewardKey = 'pathReward';
+  static int claim({String? today}) {
+    if (!GameData.isLoaded ||
+        countDone(today: today) != stations.length ||
+        GameData.isTodayStationDone(rewardKey, today: today)) return 0;
+    final id = album.firstWhere((id) => !owns(id), orElse: () => '');
+    if (id.isNotEmpty) {
+      GameData.openedPrizes = [...GameData.openedPrizes, 'album_$id'];
+    }
+    return GameData.grantStationStars(rewardKey, 20, today: today);
+  }
+
   static int countDone({String? today}) {
     var n = 0;
     for (final station in stations) {
@@ -142,6 +175,7 @@ class TodayPath {
     'math': 'ریاضی',
     'drawing': 'نقاشی',
     'story': 'قصه',
+    'garden': 'باغ پروانه‌ها',
   };
 
   /// جمع‌بندی صادقانهٔ امروز — بدون نمرهٔ ساختگی.

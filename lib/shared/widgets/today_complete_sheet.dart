@@ -3,13 +3,15 @@ import 'package:flutter/services.dart';
 
 import '../../app/app_fonts.dart';
 import '../../core/audio_service.dart';
+import '../../core/learning/today_path.dart';
 import '../../core/growth/persian_digits.dart';
 
 /// 🎉 صفحه/دیالوگِ جشنِ پاداشِ سه‌بعدی (مطابقِ طرحِ مرجع `05_reward_phone.png`).
 Future<void> showTodayCompleteSheet(
   BuildContext context, {
-  int bonusStars = 20,
+  int? bonusStars,
 }) async {
+  final awarded = bonusStars ?? TodayPath.claim();
   HapticFeedback.heavyImpact();
   AudioService.win();
 
@@ -17,14 +19,17 @@ Future<void> showTodayCompleteSheet(
     context: context,
     backgroundColor: Colors.transparent,
     isScrollControlled: true,
-    builder: (BuildContext ctx) => _RewardCelebrationCard(
-      bonusStars: bonusStars,
-    ),
+    builder: (BuildContext ctx) => SingleChildScrollView(
+        child: _RewardCelebrationCard(
+      daily: bonusStars == null,
+      bonusStars: awarded,
+    )),
   );
 }
 
 class _RewardCelebrationCard extends StatelessWidget {
-  const _RewardCelebrationCard({required this.bonusStars});
+  const _RewardCelebrationCard({required this.bonusStars, required this.daily});
+  final bool daily;
 
   final int bonusStars;
 
@@ -146,7 +151,9 @@ class _RewardCelebrationCard extends StatelessWidget {
                 ),
                 const SizedBox(height: 4),
                 Text(
-                  'همهٔ کارهای امروزت را انجام دادی!',
+                  daily
+                      ? 'همهٔ کارهای امروزت را انجام دادی!'
+                      : 'تعداد سیب‌ها را درست شمردی!',
                   textAlign: TextAlign.center,
                   style: AppFonts.vazirmatn(
                     fontSize: 13.5,
@@ -175,7 +182,9 @@ class _RewardCelebrationCard extends StatelessWidget {
                       const Text('⭐', style: TextStyle(fontSize: 22)),
                       const SizedBox(width: 8),
                       Text(
-                        '+${PersianDigits.toFa(bonusStars)}',
+                        bonusStars == 0
+                            ? 'ثبت شد'
+                            : '+${PersianDigits.toFa(bonusStars)}',
                         style: AppFonts.kids(
                           fontSize: 22,
                           fontWeight: FontWeight.w900,

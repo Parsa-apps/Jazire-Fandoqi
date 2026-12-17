@@ -2,10 +2,22 @@ import 'package:flutter/material.dart';
 
 class WhatsNew {
   WhatsNew._();
-  static const String version = '۸.۴.۰';
-  static const String versionName = 'باغ پروانه‌ها';
-  static const String buildNumber = '+۳۵';
+  static const String version = '۸.۵.۰';
+  static const String versionName = 'آلبوم فندقی';
+  static const String buildNumber = '+۳۶';
   static const List<WhatsNewSection> sections = [
+    WhatsNewSection(
+        id: 'album',
+        title: 'آلبوم فندقی',
+        emoji: '📔',
+        color: Color(0xff056653),
+        items: [
+          WhatsNewItem(
+              emoji: '🐿️',
+              title: 'روی فندقی بزن',
+              body:
+                  'چهار کار امروز را تمام کن و جایزه‌ات را بگیر. هفت تصویر فندقی در آلبوم منتظر تو هستند. لازم نیست روزها پشت سر هم باشند.')
+        ]),
     WhatsNewSection(
         id: 'garden',
         title: 'باغ پروانه‌ها',

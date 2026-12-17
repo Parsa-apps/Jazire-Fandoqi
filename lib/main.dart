@@ -79,6 +79,7 @@ import 'features/games/math/ten_frame_game.dart';
 import 'features/games/math/compare_crocodile_game.dart';
 import 'features/games/math/clock_hour_game.dart';
 import 'features/games/math/add_subtract_game.dart';
+import 'features/garden/garden.dart';
 import 'features/games/alphabet_academy/dictation_game.dart';
 // ── نسخه ۷: شهر بازی‌های تازه (۱۰ بازی جدید) ──
 import 'features/games/mini_games/games_carnival_screen.dart';
@@ -375,6 +376,7 @@ class _JazirehFandoghiAppState extends State<JazirehFandoghiApp>
         '/cartoons': (context) => OnlineCartoonGate(
               child: const CartoonHubScreen(),
             ),
+        '/garden': (context) => const GardenGame(),
         '/stories': (context) => const StoriesHubScreen(),
         '/stories/read': (context) {
           final story = DecodableStories.forToday().toChildrenStory();

@@ -21,6 +21,7 @@ import '../shop/full_version_paywall.dart';
 import '../shop/full_version_purchase_entry.dart';
 import '../story_train/story_train.dart';
 import 'widgets/fandoqi_hero.dart';
+import 'widgets/daily_album.dart';
 import 'widgets/island_logo.dart';
 import 'widgets/island_scene.dart';
 import 'widgets/primary_start_button.dart';
@@ -218,16 +219,21 @@ class _LivingIslandHomeState extends ConsumerState<LivingIslandHome> {
                               final effectiveHero = math
                                   .min(heroSize, heroBox.maxHeight)
                                   .clamp(0.0, 220.0);
-                              if (effectiveHero < 48)
-                                return const SizedBox.shrink();
-                              return Center(
-                                child: FandoqiHero(
-                                  size: effectiveHero,
-                                  controller: _hero,
-                                  reduceMotion: _reduceMotionOf(context),
-                                  imageOpacity: 0.0,
-                                ),
-                              );
+                              return Stack(
+                                  alignment: Alignment.center,
+                                  children: [
+                                    if (effectiveHero >= 48)
+                                      FandoqiHero(
+                                        onTap: () => openDailyAlbum(context),
+                                        size: effectiveHero,
+                                        controller: _hero,
+                                        reduceMotion: _reduceMotionOf(context),
+                                        imageOpacity: 0.0,
+                                      ),
+                                    const Align(
+                                        alignment: Alignment.topLeft,
+                                        child: DailyBadge()),
+                                  ]);
                             },
                           ),
                         ),

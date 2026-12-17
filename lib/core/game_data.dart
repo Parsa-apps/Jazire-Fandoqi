@@ -1555,6 +1555,18 @@ class GameData {
     return next;
   }
 
+  // Persist the reward and its daily marker together, before notifying the UI.
+  static int grantStationStars(String station, int amount, {String? today}) {
+    if (!_isLoaded ||
+        station.isEmpty ||
+        amount <= 0 ||
+        isTodayStationDone(station, today: today)) return 0;
+    final gain = min(amount, _maxStoredCounter - stars);
+    stars += gain;
+    markTodayStation(station, today: today);
+    return gain;
+  }
+
   static void markTodayStation(String station, {String? today}) {
     if (!_isLoaded || station.isEmpty) return;
     final day = today ?? _dateKey();

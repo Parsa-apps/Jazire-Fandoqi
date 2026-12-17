@@ -87,7 +87,7 @@ class _NumbersHubState extends State<NumbersHubScreen> {
   Future<void> _answerCountingQuiz(int chosen) async {
     HapticFeedback.mediumImpact();
     if (chosen == _quizTarget) {
-      GameData.stars += 20;
+      GameData.addStars(20);
       await showTodayCompleteSheet(context, bonusStars: 20);
       if (!mounted) return;
       setState(() {

@@ -113,11 +113,7 @@ class _GardenGameState extends State<GardenGame>
     collected.add(kind);
     if (first) independent++;
     if (round == 5) {
-      reward = !GameData.isTodayStationDone('garden');
-      if (reward) {
-        GameData.markTodayStation('garden');
-        GameData.addStars(1);
-      }
+      reward = GameData.grantStationStars('garden', 1) > 0;
       AudioService.playWin();
     } else {
       AudioService.playCorrect();

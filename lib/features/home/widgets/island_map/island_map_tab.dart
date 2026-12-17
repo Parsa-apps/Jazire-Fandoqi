@@ -1031,6 +1031,7 @@ class _IslandMapTabState extends ConsumerState<IslandMapTab>
       'math': Icons.calculate_rounded,
       'drawing': Icons.palette_rounded,
       'story': Icons.auto_stories_rounded,
+      'garden': Icons.local_florist_rounded,
       'rest': Icons.bedtime_rounded,
       'done': Icons.emoji_events_rounded,
     };
