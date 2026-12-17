@@ -1,3 +1,4 @@
+import '../../shared/widgets/prize_burst.dart';
 import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -358,7 +359,9 @@ class _GardenGameState extends State<GardenGame>
       ]);
 
   Widget _result() => _card(Column(children: [
-        _collection(!MediaQuery.disableAnimationsOf(context)),
+        PrizeBurst(
+            stars: reward ? 1 : 0,
+            child: _collection(!MediaQuery.disableAnimationsOf(context))),
         Text('پنج معما را حل کردی!',
             style: _title(25, _green), textAlign: TextAlign.center),
         if (reward)

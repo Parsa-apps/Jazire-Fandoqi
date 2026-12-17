@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
 import '../../app/app_fonts.dart';
+import 'prize_burst.dart';
 import '../../core/audio_service.dart';
 import '../../core/learning/today_path.dart';
 import '../../core/growth/persian_digits.dart';
@@ -20,10 +21,12 @@ Future<void> showTodayCompleteSheet(
     backgroundColor: Colors.transparent,
     isScrollControlled: true,
     builder: (BuildContext ctx) => SingleChildScrollView(
-        child: _RewardCelebrationCard(
-      daily: bonusStars == null,
-      bonusStars: awarded,
-    )),
+        child: PrizeBurst(
+            stars: awarded,
+            child: _RewardCelebrationCard(
+              daily: bonusStars == null,
+              bonusStars: awarded,
+            ))),
   );
 }
 

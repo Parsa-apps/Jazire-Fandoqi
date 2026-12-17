@@ -1,3 +1,4 @@
+import '../../shared/widgets/prize_burst.dart';
 import 'dart:async';
 import 'dart:math';
 import 'package:flutter/material.dart';
@@ -510,8 +511,10 @@ class _HarborState extends State<Harbor>
       onPressed: action,
       child: Text(label, style: _font(19)));
   Widget _result() => Column(children: [
-        Image.asset('assets/mascot/fandoghi_celebrate_v2.webp',
-            height: 144, cacheWidth: 320),
+        PrizeBurst(
+            stars: reward ? 1 : 0,
+            child: Image.asset('assets/mascot/fandoghi_celebrate_v2.webp',
+                height: 144, cacheWidth: 320)),
         Text('به بندر رسیدیم!', style: _font(25, _sea)),
         if (reward)
           Text('یک ستاره برای سفر امروز گرفتی!',

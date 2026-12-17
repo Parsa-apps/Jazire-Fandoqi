@@ -1,3 +1,4 @@
+import '../../shared/widgets/prize_burst.dart';
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
@@ -465,10 +466,12 @@ class _TrainRideState extends State<TrainRide> with WidgetsBindingObserver {
                               curve: Curves.easeOutBack,
                               builder: (_, v, child) =>
                                   Transform.scale(scale: v, child: child),
-                              child: Image.asset(
-                                  'assets/mascot/fandoghi_celebrate_v2.webp',
-                                  height: 114,
-                                  cacheWidth: 320)),
+                              child: PrizeBurst(
+                                  stars: replay ? 0 : 1,
+                                  child: Image.asset(
+                                      'assets/mascot/fandoghi_celebrate_v2.webp',
+                                      height: 114,
+                                      cacheWidth: 320))),
                           Text(
                               replay
                                   ? 'باز هم به مقصد رسیدیم!'
