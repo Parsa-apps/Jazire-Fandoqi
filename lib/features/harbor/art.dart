@@ -76,7 +76,8 @@ class _Token extends CustomPainter {
         }
         path.close();
     }
-    canvas.drawShadow(path, const Color(0x6615325f), 4, false);
+    canvas.drawPath(path.shift(const Offset(0, 3)),
+        Paint()..color = const Color(0x2615325f));
     final brush = Paint()..color = item.color;
     if (item.id == 'c12') {
       brush.shader = const LinearGradient(

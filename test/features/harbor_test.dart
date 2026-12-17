@@ -1,6 +1,7 @@
 import 'dart:io';
 import 'dart:math';
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:just_audio/just_audio.dart';
 import 'package:jazireh_fandoghi/core/game_data.dart';
@@ -86,6 +87,24 @@ void main() {
               disableAnimations: true,
               textScaler: TextScaler.linear(1.25)),
           child: Harbor(makePlayer: voice == null ? null : () => voice)));
+  testWidgets('all cargo tiles rasterize at phone scale', (tester) async {
+    final key = GlobalKey();
+    await tester.pumpWidget(MaterialApp(
+        home: Scaffold(
+            body: RepaintBoundary(
+                key: key,
+                child: Wrap(children: [
+                  for (final item in [...Cargo.colors, ...Cargo.shapes])
+                    CargoIcon(item, size: 82.68)
+                ])))));
+    final boundary =
+        key.currentContext!.findRenderObject()! as RenderRepaintBoundary;
+    await tester.runAsync(() async {
+      final image = await boundary.toImage(pixelRatio: 1.4);
+      expect(image.width, greaterThan(0));
+      image.dispose();
+    });
+  });
   testWidgets('muted full voyage, retry, replay and once per day credit',
       (t) async {
     t.view.physicalSize = const Size(320, 568);
