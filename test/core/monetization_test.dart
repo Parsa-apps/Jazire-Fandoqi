@@ -265,7 +265,19 @@ void main() {
     expect(store.values['entitlement.receipt_token'], isNull);
   });
 
-  test('a ForeignStore receipt cannot activate the full version even if signed',
+  test('unsupported store never calls billing and cannot activate full version',
+      () async {
+    StoreDetector.debugOverride(StoreVendor.unknown);
+    expect(await Monetization.purchaseFullVersion(), isFalse);
+    expect(await Monetization.restoreFullVersion(), isFalse);
+    expect(await Monetization.hasFullVersion(), isFalse);
+    expect(store.calls, isNot(contains('purchase')));
+    expect(store.calls, isNot(contains('restore')));
+    expect(store.calls, isNot(contains('verifyReceipt')));
+    expect(store.values, isEmpty);
+  });
+
+  test('a foreign receipt returned by the Bazaar bridge is rejected',
       () async {
     StoreDetector.debugOverride(StoreVendor.bazaar);
     store.purchaseResponse = <String, Object?>{
@@ -275,7 +287,8 @@ void main() {
     expect(await Monetization.purchaseFullVersion(), isFalse);
     expect(await Monetization.restoreFullVersion(), isFalse);
     expect(await Monetization.hasFullVersion(), isFalse);
-    expect(store.calls, isNot(contains('purchase')));
+    expect(store.calls, contains('purchase'));
+    expect(store.calls, contains('restore'));
     expect(store.calls, isNot(contains('verifyReceipt')));
     expect(store.values, isEmpty);
   });
