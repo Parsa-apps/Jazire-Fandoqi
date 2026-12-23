@@ -57,7 +57,7 @@ void main() {
   });
 
   test('the about screen never links to the publisher website', () {
-    // برنامه‌های درون‌پرداختِ مایکت نباید کاربر را به سایت ناشر ببرند.
+    // برنامه‌های درون‌پرداختِ کافه‌بازار نباید کاربر را به سایت ناشر ببرند.
     expect(source.contains('websiteUrl'), isFalse);
     expect(source.contains('github.io'), isFalse);
     expect(source.contains('ورود مستقیم به سایت'), isFalse);

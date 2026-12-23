@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Gate a production Myket APK using aapt/apksigner output, never build labels.
+"""Gate a production Bazaar APK using aapt/apksigner output, never build labels.
 
 The caller must first run apksigner and VerifyApkSigner.java successfully. The
 latter emits a stable report from the verifier's certificate API. This gate
@@ -41,10 +41,10 @@ def verify(*, pubspec: str, badging: str, manifest: str, signature: str,
         if any(value.lower() not in ("false", "0x0", "0x00000000")
                for value in declarations):
             raise ProductionApkError(f"APK is marked {flag}")
-    if "uses-permission: name='ir.mservices.market.BILLING'" not in badging:
-        raise ProductionApkError("Myket billing permission is missing")
-    if "com.farsitel.bazaar.permission.PAY_THROUGH_BAZAAR" in badging:
-        raise ProductionApkError("Myket APK must not contain another market's billing permission")
+    if "uses-permission: name='com.farsitel.bazaar.permission.PAY_THROUGH_BAZAAR'" not in badging:
+        raise ProductionApkError("Bazaar billing permission is missing")
+    if any(term in (badging + "\n" + manifest).lower() for term in ("ir.mservices.market", "myket")):
+        raise ProductionApkError("Bazaar APK must not contain another market's billing permission")
     expected = expected_signer.strip().lower()
     signers = re.findall(r"^Signer #\d+ certificate SHA-256 digest:\s*([0-9a-fA-F]+)\s*$",
                          signature, re.M)
@@ -56,7 +56,7 @@ def verify(*, pubspec: str, badging: str, manifest: str, signature: str,
         raise ProductionApkError("Android debug certificate cannot sign a production APK")
     return {
         "package": package.group(1), "version": version.group(1),
-        "version_code": version.group(2), "store": "myket",
+        "version_code": version.group(2), "store": "bazaar",
         "certificate_sha256": expected,
     }
 
@@ -74,7 +74,7 @@ def main() -> int:
     except (ProductionApkError, OSError) as error:
         print(f"::error::Production APK rejected: {error}", file=sys.stderr)
         return 1
-    print("::notice::Production Myket APK verified: "
+    print("::notice::Production Bazaar APK verified: "
           f"{identity['version']}+{identity['version_code']}; "
           "release certificate matched; debuggable=false; testOnly=false")
     return 0

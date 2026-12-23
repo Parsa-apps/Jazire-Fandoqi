@@ -1,28 +1,16 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 
-/// 🏪 فروشگاهی که اپ از آن نصب شده است.
-///
-/// اپ روی چند فروشگاه ایرانی منتشر می‌شود و هر کدام سرویس پرداخت
-/// درون‌برنامه‌ای خودش را دارد. در خرید و بازی‌ها نام فروشگاه نشان داده
-/// نمی‌شود و کاربر چیزی انتخاب نمی‌کند؛ خودِ اپ از روی flavor ساخت
-/// (`STORE_CHANNEL`) درگاه را انتخاب می‌کند. تنها استثنا صفحهٔ «درباره و
-/// پشتیبانی» است که به‌خاطر قانون درون‌پرداخت مایکت باید نام و لینک همان
-/// فروشگاه را نشان بدهد، نه وب‌سایت ناشر.
+/// Store channel for the Bazaar edition.
 enum StoreVendor {
   /// کافه‌بازار (`com.farsitel.bazaar`) → پرداخت با Poolakey.
   bazaar,
-
-  /// مایکت (`ir.mservices.market`) → پرداخت با Myket Billing Client.
-  myket,
 
   /// نصب مستقیم APK، ADB، یا فروشگاهی که پشتیبانی نمی‌شود.
   /// در این حالت درگاه پرداختی وجود ندارد و خرید باید محترمانه رد شود.
   unknown;
 
-  /// Legacy vendors remain identifiable for support links, but this release
-  /// accepts payments and permanent ownership only through Myket.
-  bool get supportsBilling => this == StoreVendor.myket;
+  bool get supportsBilling => this == StoreVendor.bazaar;
 }
 
 /// تشخیص فروشگاه نصب‌کننده و انتخاب خودکار درگاه پرداخت.
@@ -48,7 +36,6 @@ class StoreDetector {
 
   /// بستهٔ رسمی هر فروشگاه.
   static const String bazaarPackage = 'com.farsitel.bazaar';
-  static const String myketPackage = 'ir.mservices.market';
 
   static StoreVendor? _cached;
 
@@ -101,8 +88,6 @@ class StoreDetector {
     switch ((name ?? '').trim().toLowerCase()) {
       case 'bazaar':
         return StoreVendor.bazaar;
-      case 'myket':
-        return StoreVendor.myket;
       case 'unknown':
         return StoreVendor.unknown;
     }
@@ -115,7 +100,6 @@ class StoreDetector {
     final id = (installerPackage ?? '').trim().toLowerCase();
     if (id.isEmpty) return StoreVendor.unknown;
     if (id == bazaarPackage) return StoreVendor.bazaar;
-    if (id == myketPackage) return StoreVendor.myket;
     return StoreVendor.unknown;
   }
 

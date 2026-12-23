@@ -163,7 +163,7 @@ void main() {
       () async {
     for (final change in <Map<String, Object?>>[
       {'productId': 'coins_100'},
-      {'store': 'bazaar'},
+      {'store': 'foreign'},
       {'purchaseState': 1},
       {'purchaseState': null},
       {'signedData': ''},
@@ -189,7 +189,7 @@ void main() {
       success: true,
       status: BillingStatus.verified,
       productId: 'full_version',
-      store: 'myket',
+      store: 'bazaar',
       purchaseState: 0,
       purchaseToken: 'forged-token',
       signedData: 'unsigned-data',
@@ -205,7 +205,7 @@ void main() {
       () async {
     store.values[Monetization.signedReceiptKey] = jsonEncode({
       'schema': Monetization.receiptCacheSchema,
-      'store': 'myket',
+      'store': 'bazaar',
       'signedData': PaywallTestStore.signedData,
       'signature': 'tampered-signature',
     });
@@ -265,11 +265,11 @@ void main() {
     expect(store.values['entitlement.receipt_token'], isNull);
   });
 
-  test('a Bazaar receipt cannot activate the full version even if signed',
+  test('a ForeignStore receipt cannot activate the full version even if signed',
       () async {
     StoreDetector.debugOverride(StoreVendor.bazaar);
     store.purchaseResponse = <String, Object?>{
-      ...PaywallTestStore.verifiedPurchase, 'store': 'bazaar',
+      ...PaywallTestStore.verifiedPurchase, 'store': 'foreign',
     };
     store.restoreResponse = store.purchaseResponse;
     expect(await Monetization.purchaseFullVersion(), isFalse);
@@ -280,11 +280,11 @@ void main() {
     expect(store.values, isEmpty);
   });
 
-  test('an offline Bazaar cache cannot grant a Myket full-version entitlement',
+  test('an offline ForeignStore cache cannot grant a Bazaar full-version entitlement',
       () async {
     store.values[Monetization.signedReceiptKey] = jsonEncode({
       'schema': Monetization.receiptCacheSchema,
-      'store': 'bazaar',
+      'store': 'foreign',
       'signedData': PaywallTestStore.signedData,
       'signature': PaywallTestStore.signature,
     });

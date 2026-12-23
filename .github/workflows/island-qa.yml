@@ -7,11 +7,11 @@ name: Island QA - analyze, test, build
 #   2. Hard gate: the redesigned island code must be analyzer-clean.
 #   3. Mandatory full test suite (findings republished).
 #   4. Hard gate: island + home smoke tests must pass.
-#   5. Native Myket production/receipt tests and compilation only.
+#   5. Native Bazaar production/receipt tests and compilation only.
 #      QA never publishes an installable debug/verification APK.
 on:
   push:
-    branches: ['arena/**']
+    branches: ['release/fandoqi-9.1-bazaar']
   workflow_dispatch:
 
 jobs:
@@ -20,6 +20,8 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v4
+        with:
+          fetch-depth: 2
 
       - name: Setup Java 17
         uses: actions/setup-java@v4
@@ -243,11 +245,11 @@ jobs:
       - name: Production APK policy tests
         run: python3 -m unittest discover -s tool -p 'test_verify_production_apk.py' -v
 
-      - name: Native Myket tests and compilation (no APK)
+      - name: Native Bazaar tests and compilation (no APK)
         run: |
           mkdir -p qa-gate-log
           set +e
-          (cd android && ./gradlew --no-daemon testMyketReleaseUnitTest --console=plain) > qa-gate-log/native-receipts.log 2>&1
+          (cd android && ./gradlew --no-daemon testBazaarReleaseUnitTest --console=plain) > qa-gate-log/native-receipts.log 2>&1
           status=$?
           cat qa-gate-log/native-receipts.log
           if [ "$status" -ne 0 ]; then
@@ -281,5 +283,5 @@ jobs:
             format-changed.txt
             overflow-detail.txt
             qa-gate-log/
-            build/app/test-results/testMyketReleaseUnitTest/
+            build/app/test-results/testBazaarReleaseUnitTest/
           if-no-files-found: ignore

@@ -13,8 +13,6 @@ import ir.cafebazaar.poolakey.request.PurchaseRequest
 /**
  * 🏪 درگاه پرداخت کافه‌بازار (Poolakey).
  *
- * هم‌شکلِ [MyketBilling] عمل می‌کند تا [MainActivity] بدون دانستن نام
- * فروشگاه فقط یکی از این دو را صدا بزند. رفتار قبلی اپ عیناً حفظ شده:
  * خرید release فقط بعد از تأیید امضای RSA توسط Poolakey پذیرفته می‌شود.
  */
 class BazaarBilling(

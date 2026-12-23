@@ -24,7 +24,7 @@ class PaywallTestStore {
     'purchaseToken': 'verified-test-receipt',
     'orderId': 'verified-test-order',
     'productId': 'full_version',
-    'store': 'myket',
+    'store': 'bazaar',
     'purchaseState': 0,
     'signedData': signedData,
     'signature': signature,
@@ -51,24 +51,24 @@ class PaywallTestStore {
     HivePlayerStore.useMemoryStorage(clear: true);
     SecureStore.resetForTesting();
     Monetization.resetForTesting();
-    StoreDetector.debugOverride(StoreVendor.myket);
+    StoreDetector.debugOverride(StoreVendor.bazaar);
     final messenger =
         TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger;
     messenger.setMockMethodCallHandler(billing, (call) async {
       calls.add(call.method);
-      if (call.method == 'storeVendor') return 'myket';
+      if (call.method == 'storeVendor') return 'bazaar';
       if (!trustedRelease) {
         return <String, Object?>{
           'success': false,
           'status': 'untrusted_build',
-          'message': 'نسخهٔ رسمی انتشار مایکت لازم است',
+          'message': 'نسخهٔ رسمی انتشار کافه‌بازار لازم است',
         };
       }
       if (call.method == 'verifyReceipt') {
         final args = call.arguments as Map;
         if (!rejectReceiptVerification &&
             args['signedData'] == signedData &&
-            args['signature'] == signature && args['store'] == 'myket') {
+            args['signature'] == signature && args['store'] == 'bazaar') {
           return verifiedPurchase;
         }
         return <String, Object?>{

@@ -2,7 +2,7 @@ import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
 
-/// The production release explicitly uses Myket for payments. Only payment
+/// The production release explicitly uses Bazaar for payments. Only payment
 /// information, release notes and store support may name it; educational UI
 /// stays neutral and must never promote a competing billing gateway.
 void main() {
@@ -27,14 +27,14 @@ void main() {
   bool hasStringLiteral(String line) =>
       line.contains("'") || line.contains('"');
 
-  const myketPaymentSurfaces = <String>{
+  const bazaarPaymentSurfaces = <String>{
     'lib/core/billing_service.dart',
     'lib/core/growth/whats_new.dart',
     'lib/features/shop/full_version_paywall.dart',
     'lib/shared/widgets/purchase_access_status.dart',
   };
 
-  test('store branding stays inside the approved Myket payment and support surfaces', () {
+  test('store branding stays inside the approved Bazaar payment and support surfaces', () {
     final offenders = <String>[];
 
     final dartFiles = Directory('lib')
@@ -58,8 +58,8 @@ void main() {
         for (final name in storeNames) {
           if (line.contains(name)) {
             final path = file.path.replaceAll('\\', '/');
-            if ((name == 'مایکت' || name == 'Myket') &&
-                myketPaymentSurfaces.contains(path)) {
+            if ((name == 'کافه‌بازار' || name == 'CafeBazaar' || name == 'Cafe Bazaar') &&
+                bazaarPaymentSurfaces.contains(path)) {
               continue;
             }
             offenders.add('${file.path}:${i + 1} → $name');
@@ -97,13 +97,13 @@ void main() {
         reason: 'امتیازدهی باید به فروشگاه نصب‌کننده برود');
   });
 
-  test('payment and receipt status explicitly identify Myket, not another gateway', () {
+  test('payment and receipt status explicitly identify Bazaar, not another gateway', () {
     final paywall =
         File('lib/features/shop/full_version_paywall.dart').readAsStringSync();
     final status =
         File('lib/shared/widgets/purchase_access_status.dart').readAsStringSync();
-    expect(paywall, contains('در پرداخت مایکت'));
-    expect(status, contains('رسید امضاشدهٔ مایکت تأیید شد'));
+    expect(paywall, contains('در پرداخت کافه‌بازار'));
+    expect(status, contains('رسید امضاشدهٔ کافه‌بازار تأیید شد'));
   });
 
   test('about screen source never links to the publisher website', () {

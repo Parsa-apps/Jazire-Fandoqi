@@ -124,7 +124,7 @@ void main() {
     await _dispose(tester);
   });
 
-  testWidgets('a blocked destination opens only after the verified Myket purchase',
+  testWidgets('a blocked destination opens only after the verified Bazaar purchase',
       (tester) async {
     var mounts = 0;
     await _open(tester, GameAccessGate.lazy(
@@ -158,7 +158,7 @@ void main() {
     await _dispose(tester);
   });
 
-  testWidgets('a Myket purchase removes locks on the mounted map without reopening it',
+  testWidgets('a Bazaar purchase removes locks on the mounted map without reopening it',
       (tester) async {
     GameData.currentStage = 6;
     await _open(tester, const ProviderScope(child: StageMapScreen()));

@@ -2,15 +2,18 @@ name: Build APK & AAB - جزیره فندقی v9.1
 
 
 on:
-  push:
-    branches: [ main, master, 'arena/**' ]
   workflow_dispatch:
+    inputs:
+      expected_bazaar_signer:
+        description: 'SHA-256 certificate of the currently published Bazaar APK'
+        required: true
+        type: string
 
 jobs:
   build:
     runs-on: ubuntu-latest
     permissions:
-      contents: write
+      contents: read
     env:
       # A production release requires the official key. Missing credentials
       # fail the job; this workflow never falls back to a test/debug APK.
@@ -33,7 +36,7 @@ jobs:
             echo "raw=$RAW"
             echo "name=$NAME"
             echo "code=$CODE"
-            echo "tag=v$NAME"
+            echo "tag=v$NAME-bazaar"
           } >> "$GITHUB_OUTPUT"
           echo "Release identity: $RAW (tag v$NAME)"
 
@@ -82,6 +85,7 @@ jobs:
 
       - name: Configure release signing
         env:
+          EXPECTED_BAZAAR_SIGNER: ${{ inputs.expected_bazaar_signer }}
           KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
         run: |
           set -euo pipefail
@@ -102,10 +106,11 @@ jobs:
           keytool -exportcert -alias fandoghi -keystore android/release.keystore \
             -storepass:env KEYSTORE_PASSWORD | sha256sum | awk '{print $1}' \
             > "$RUNNER_TEMP/release-signer.sha256"
-          # Verified against both Myket APKs attached to v8.2.0 (build 33).
-          expected="f34f0f6ba20fc3ad188d953c0f4ba85db82cfff1ec2d5c24e3f21281f9eb067b"
+          # Set only from the verified published Bazaar predecessor.
+          expected="$EXPECTED_BAZAAR_SIGNER"
+          [[ "$expected" =~ ^[0-9a-f]{64}$ ]] || exit 1
           if ! grep -Fxq "$expected" "$RUNNER_TEMP/release-signer.sha256"; then
-            echo "::error::Release certificate does not match the Myket v8.2.0 signer."
+            echo "::error::Release certificate does not match the currently published Bazaar signer."
             exit 1
           fi
           echo "Official release signing configured."
@@ -140,7 +145,7 @@ jobs:
         run: |
           mkdir -p qa-gate-log
           set +e
-          flutter build apk --release --flavor myket > qa-gate-log/apk-build.log 2>&1
+          flutter build apk --release --flavor bazaar > qa-gate-log/apk-build.log 2>&1
           status=$?
           tail -n 40 qa-gate-log/apk-build.log
           if [ "$status" -ne 0 ]; then
@@ -150,11 +155,11 @@ jobs:
           fi
           exit "$status"
 
-      - name: Native production and Myket receipt tests
+      - name: Native production and Bazaar receipt tests
         run: |
           mkdir -p qa-gate-log
           set +e
-          (cd android && ./gradlew --no-daemon testMyketReleaseUnitTest --console=plain) > qa-gate-log/native-receipts.log 2>&1
+          (cd android && ./gradlew --no-daemon testBazaarReleaseUnitTest --console=plain) > qa-gate-log/native-receipts.log 2>&1
           status=$?
           cat qa-gate-log/native-receipts.log
           if [ "$status" -ne 0 ]; then
@@ -165,13 +170,13 @@ jobs:
             python3 - <<'PYTEST'
           from pathlib import Path
           import xml.etree.ElementTree as ET
-          suites = [ET.parse(p).getroot() for p in Path('build/app/test-results/testMyketReleaseUnitTest').glob('TEST-*.xml')]
+          suites = [ET.parse(p).getroot() for p in Path('build/app/test-results/testBazaarReleaseUnitTest').glob('TEST-*.xml')]
           assert len(suites) >= 2, 'Expected receipt and production-build policy test results'
           total = sum(int(s.attrib['tests']) for s in suites)
           failed = sum(int(s.attrib['failures']) + int(s.attrib['errors']) for s in suites)
           skipped = sum(int(s.attrib.get('skipped', 0)) for s in suites)
           assert failed == 0 and skipped == 0 and total > 0
-          print(f'::notice::Native production / Myket RSA tests: {total} passed')
+          print(f'::notice::Native production / Bazaar RSA tests: {total} passed')
           PYTEST
             status=$?
           fi
@@ -180,7 +185,7 @@ jobs:
       - name: Verify release signing (APK)
         run: |
           set -euo pipefail
-          APK="build/app/outputs/flutter-apk/app-myket-release.apk"
+          APK="build/app/outputs/flutter-apk/app-bazaar-release.apk"
           APS="$(ls "$ANDROID_HOME"/build-tools/*/apksigner 2>/dev/null | sort -V | tail -1)"
           test -n "$APS" || { echo "apksigner not found under $ANDROID_HOME/build-tools"; exit 1; }
           "$APS" verify --print-certs "$APK"
@@ -192,15 +197,15 @@ jobs:
           echo "APK cryptographic signature and official signer verified."
 
       - name: Build AAB (Release)
-        run: flutter build appbundle --release --flavor myket
+        run: flutter build appbundle --release --flavor bazaar
 
-      - name: Verify official production Myket APK
+      - name: Verify official production Bazaar APK
         run: |
           set -euo pipefail
           AAPT="$(ls "$ANDROID_HOME"/build-tools/*/aapt 2>/dev/null | sort -V | tail -1)"
           test -n "$AAPT"
-          "$AAPT" dump badging build/app/outputs/flutter-apk/app-myket-release.apk > qa-gate-log/apk-info.txt
-          "$AAPT" dump xmltree build/app/outputs/flutter-apk/app-myket-release.apk AndroidManifest.xml > qa-gate-log/manifest.txt
+          "$AAPT" dump badging build/app/outputs/flutter-apk/app-bazaar-release.apk > qa-gate-log/apk-info.txt
+          "$AAPT" dump xmltree build/app/outputs/flutter-apk/app-bazaar-release.apk AndroidManifest.xml > qa-gate-log/manifest.txt
           python3 tool/verify_production_apk.py \
             --pubspec pubspec.yaml --badging qa-gate-log/apk-info.txt \
             --manifest qa-gate-log/manifest.txt --signature qa-gate-log/release-signature.txt \
@@ -217,14 +222,14 @@ jobs:
             echo "debuggable=false"
             echo "test_only=false"
             echo "release_certificate=matched"
-            echo "store=myket"
+            echo "store=bazaar"
             echo "paywall_regression_gate=passed"
             echo "animated_gold_lock_tests=passed"
             echo "native_rsa_receipt_tests=passed"
             echo "native_production_policy_tests=passed"
-            echo "full_version_store=myket_only"
+            echo "full_version_store=bazaar_only"
             echo "entitlement_receipt_schema=2"
-            sha256sum build/app/outputs/flutter-apk/app-myket-release.apk
+            sha256sum build/app/outputs/flutter-apk/app-bazaar-release.apk
           } > build/app/outputs/flutter-apk/build-info.txt
           cat build/app/outputs/flutter-apk/build-info.txt
 
@@ -235,11 +240,11 @@ jobs:
         run: |
           set -euo pipefail
           DIST="build/dist"
-          APK_NAME="jazire-fandoqi-v${VER}-myket-release.apk"
-          AAB_NAME="jazire-fandoqi-v${VER}-myket-release.aab"
+          APK_NAME="jazire-fandoqi-v${VER}-bazaar-release.apk"
+          AAB_NAME="jazire-fandoqi-v${VER}-bazaar-release.aab"
           mkdir -p "$DIST"
-          cp build/app/outputs/flutter-apk/app-myket-release.apk "$DIST/$APK_NAME"
-          cp build/app/outputs/bundle/myketRelease/app-myket-release.aab "$DIST/$AAB_NAME"
+          cp build/app/outputs/flutter-apk/app-bazaar-release.apk "$DIST/$APK_NAME"
+          cp build/app/outputs/bundle/bazaarRelease/app-bazaar-release.aab "$DIST/$AAB_NAME"
           # A checksum lets anyone detect a truncated or corrupted download:
           # the size shown by the browser must match and `sha256sum -c` must pass.
           ( cd "$DIST" && sha256sum "$APK_NAME" > "$APK_NAME.sha256" && sha256sum "$AAB_NAME" > "$AAB_NAME.sha256" )
@@ -272,19 +277,19 @@ jobs:
         run: |
           echo "build_type=release"
           echo "signing=official_release_keystore"
-          echo "::notice::artifact=apk name=jazire_fandoqi_v${VER}_myket_production_apk"
+          echo "::notice::artifact=apk name=jazire_fandoqi_v${VER}_bazaar_production_apk"
           echo "::notice::artifact=apk file=${APK_NAME} bytes=${APK_BYTES} sha256=${APK_SHA256}"
-          echo "::notice::artifact=aab name=jazire_fandoqi_v${VER}_myket_production_aab file=${AAB_NAME} bytes=${AAB_BYTES} sha256=${AAB_SHA256}"
-          echo "::notice::apk_path=build/app/outputs/flutter-apk/app-myket-release.apk"
+          echo "::notice::artifact=aab name=jazire_fandoqi_v${VER}_bazaar_production_aab file=${AAB_NAME} bytes=${AAB_BYTES} sha256=${AAB_SHA256}"
+          echo "::notice::apk_path=build/app/outputs/flutter-apk/app-bazaar-release.apk"
           echo "::notice::run_url=${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}/actions/runs/${GITHUB_RUN_ID}"
 
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
           retention-days: 1
-          name: jazire_fandoqi_v${{ steps.version.outputs.name }}_myket_production_apk
+          name: jazire_fandoqi_v${{ steps.version.outputs.name }}_bazaar_production_apk
           path: |
-            build/app/outputs/flutter-apk/app-myket-release.apk
+            build/app/outputs/flutter-apk/app-bazaar-release.apk
             build/app/outputs/flutter-apk/build-info.txt
           if-no-files-found: error
 
@@ -301,58 +306,7 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           retention-days: 1
-          name: jazire_fandoqi_v${{ steps.version.outputs.name }}_myket_production_aab
-          path: build/app/outputs/bundle/myketRelease/app-myket-release.aab
+          name: jazire_fandoqi_v${{ steps.version.outputs.name }}_bazaar_production_aab
+          path: build/app/outputs/bundle/bazaarRelease/app-bazaar-release.aab
           if-no-files-found: error
 
-      - name: Publish GitHub Release (APK & AAB)
-        env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          TAG: ${{ steps.version.outputs.tag }}
-          RAW: ${{ steps.version.outputs.raw }}
-          DIST: ${{ steps.assets.outputs.dir }}
-          APK_NAME: ${{ steps.assets.outputs.apk }}
-          AAB_NAME: ${{ steps.assets.outputs.aab }}
-        run: |
-          set -euo pipefail
-          INFO="build/app/outputs/flutter-apk/build-info.txt"
-          # One clearly named APK (the old duplicate app-myket-release.apk upload
-          # is gone) plus a .sha256 sidecar so downloads can be verified.
-          ASSETS=(
-            "$DIST/$APK_NAME" "$DIST/$APK_NAME.sha256"
-            "$DIST/$AAB_NAME" "$DIST/$AAB_NAME.sha256"
-            "$INFO"
-          )
-          if gh release view "$TAG" >/dev/null 2>&1; then
-            gh release upload "$TAG" "${ASSETS[@]}" --clobber
-          else
-            gh release create "$TAG" "${ASSETS[@]}" \
-              --title "جزیره فندقی v${RAW} — نسخهٔ انتشار رسمی مایکت (APK + AAB)" \
-              --notes-file RELEASE_NOTES.md \
-              --latest
-          fi
-
-      - name: Publish download links and checksums
-        env:
-          TAG: ${{ steps.version.outputs.tag }}
-          APK_NAME: ${{ steps.assets.outputs.apk }}
-          AAB_NAME: ${{ steps.assets.outputs.aab }}
-          APK_BYTES: ${{ steps.assets.outputs.apk_bytes }}
-          AAB_BYTES: ${{ steps.assets.outputs.aab_bytes }}
-          APK_SHA256: ${{ steps.assets.outputs.apk_sha256 }}
-          AAB_SHA256: ${{ steps.assets.outputs.aab_sha256 }}
-        run: |
-          set -euo pipefail
-          BASE="https://github.com/${GITHUB_REPOSITORY}/releases/download/${TAG}"
-          {
-            echo "## دانلود مستقیم (بدون زیپ) — ${TAG}"
-            echo
-            echo "| فایل | حجم (بایت) | SHA-256 |"
-            echo "|---|---|---|"
-            echo "| [${APK_NAME}](${BASE}/${APK_NAME}) | ${APK_BYTES} | \`${APK_SHA256}\` |"
-            echo "| [${AAB_NAME}](${BASE}/${AAB_NAME}) | ${AAB_BYTES} | \`${AAB_SHA256}\` |"
-            echo
-            echo 'فایل‌های Release زیپ نیستند. اگر زیپِ آرتیفکتِ Actions هنگام استخراج خطا داد،'
-            echo 'همین فایل‌ها را مستقیماً دانلود کنید و با `sha256sum -c` صحت آن‌ها را بررسی کنید.'
-          } >> "$GITHUB_STEP_SUMMARY"
-          cat "$GITHUB_STEP_SUMMARY"

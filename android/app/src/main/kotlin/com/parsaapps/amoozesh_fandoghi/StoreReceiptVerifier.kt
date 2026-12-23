@@ -26,9 +26,7 @@ internal class StoreReceiptVerifier(
         expectedProductId: String,
     ): BillingOutcome {
         val key = publicKeys[store]
-        if ((expectedProductId == ProductionBillingPolicy.FULL_VERSION_PRODUCT_ID &&
-                store != StoreVendor.MYKET) ||
-            store == StoreVendor.UNKNOWN || key.isNullOrBlank() ||
+        if (store != StoreVendor.BAZAAR || key.isNullOrBlank() ||
             signedData.isNullOrBlank() || signature.isNullOrBlank() ||
             expectedProductId.isBlank()
         ) {

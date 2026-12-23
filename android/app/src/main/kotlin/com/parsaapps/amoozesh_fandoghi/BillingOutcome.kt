@@ -50,7 +50,7 @@ data class BillingOutcome(
 
         fun untrustedBuild() = BillingOutcome(
             false,
-            message = "خرید و فعال‌سازی فقط در نسخهٔ رسمی انتشار مایکت امکان‌پذیر است",
+            message = "خرید و فعال‌سازی فقط در نسخهٔ رسمی انتشار کافه‌بازار امکان‌پذیر است",
             status = "untrusted_build",
         )
 
@@ -64,44 +64,21 @@ data class BillingOutcome(
 /** فروشگاهی که اپ از آن نصب شده است. آینهٔ `StoreVendor` در سمت Dart. */
 enum class StoreVendor(val packageName: String) {
     BAZAAR("com.farsitel.bazaar"),
-    MYKET("ir.mservices.market"),
     UNKNOWN("");
 
     companion object {
         const val BAZAAR_PACKAGE = "com.farsitel.bazaar"
-        const val MYKET_PACKAGE = "ir.mservices.market"
 
         fun fromInstaller(installer: String?): StoreVendor =
             when (installer?.trim()?.lowercase()) {
                 BAZAAR_PACKAGE -> BAZAAR
-                MYKET_PACKAGE -> MYKET
                 else -> UNKNOWN
             }
 
-        /**
-         * فروشگاهِ قطعیِ این بیلد، بر اساس flavor ساخت.
-         *
-         * هر قطعهٔ ارسالی به یک فروشگاه مشخص است: APKهای flavor «myket»
-         * به مایکت می‌روند و AABهای flavor «bazaar» به کافه‌بازار. پس کانال
-         * ساخت منبعِ قابل‌اتکاتری از تشخیص زمان‌اجراست.
-         *
-         * چرا این لازم است: `resolve()` به تشخیص نصب‌کنندهٔ سیستم‌عامل
-         * تکیه می‌کرد؛ اما وقتی آن تشخیص مبهم می‌شود (مثلاً نصب از سوی
-         * مکانیزمی که `installingPackageName` دقیقاً برابر بستهٔ فروشگاه
-         * نیست، یا دستگاه تستی که هر دو اپِ بازار و مایکت را دارد — که
-         * طبق منطقِ قبلی `UNKNOWN` برمی‌گرداند)، خریدِ درون‌برنامه‌ایِ
-         * مایکت با پیام «این نسخه از فروشگاه رسمی نصب نشده است» مسدود
-         * می‌شد، در حالی که APK دقیقاً همان بیلدِ مایکت بود. کانال ساخت
-         * این ابهام را قطعی می‌کند.
-         *
-         * مقدار توسط `BuildConfig.STORE_CHANNEL` (تنظیم‌شده در
-         * productFlavors) تأمین می‌شود. مقدار ناشناخته `null` برمی‌گرداند
-         * تا caller به تشخیص زمان‌اجرا برگردد.
-         */
+        /** The build channel determines the official store. */
         fun fromChannel(channel: String?): StoreVendor? =
             when (channel?.trim()?.lowercase()) {
                 "bazaar" -> BAZAAR
-                "myket" -> MYKET
                 else -> null
             }
 
@@ -145,13 +122,7 @@ enum class StoreVendor(val packageName: String) {
         fun resolve(context: Context): StoreVendor {
             val fromInstaller = fromInstaller(installerPackage(context))
             if (fromInstaller != UNKNOWN) return fromInstaller
-            val hasBazaar = isInstalled(context, BAZAAR_PACKAGE)
-            val hasMyket = isInstalled(context, MYKET_PACKAGE)
-            return when {
-                hasBazaar && !hasMyket -> BAZAAR
-                hasMyket && !hasBazaar -> MYKET
-                else -> UNKNOWN
-            }
+            return if (isInstalled(context, BAZAAR_PACKAGE)) BAZAAR else UNKNOWN
         }
     }
 }

@@ -11,7 +11,7 @@ void main() {
       );
       expect(
         StoreDetector.fromInstallerPackage('ir.mservices.market'),
-        StoreVendor.myket,
+        StoreVendor.unknown,
       );
     });
 
@@ -38,7 +38,7 @@ void main() {
       );
       expect(
         StoreDetector.fromInstallerPackage('Ir.MServices.Market'),
-        StoreVendor.myket,
+        StoreVendor.unknown,
       );
     });
 
@@ -60,7 +60,7 @@ void main() {
     // دستی هم — وقتی فقط یک فروشگاه روی دستگاه نصب است — بتوانند خرید کنند.
     test('maps the names the native bridge returns', () {
       expect(StoreDetector.fromNativeVendorName('bazaar'), StoreVendor.bazaar);
-      expect(StoreDetector.fromNativeVendorName('MYKET'), StoreVendor.myket);
+      expect(StoreDetector.fromNativeVendorName('MYKET'), isNull);
       expect(
         StoreDetector.fromNativeVendorName(' unknown '),
         StoreVendor.unknown,
@@ -90,10 +90,10 @@ void main() {
       messenger.setMockMethodCallHandler(channel, (call) async {
         calls++;
         expect(call.method, 'storeVendor');
-        return 'myket';
+        return 'bazaar';
       });
-      expect(await StoreDetector.detect(), StoreVendor.myket);
-      expect(await StoreDetector.detect(), StoreVendor.myket);
+      expect(await StoreDetector.detect(), StoreVendor.bazaar);
+      expect(await StoreDetector.detect(), StoreVendor.bazaar);
       expect(calls, 1);
     });
 
@@ -107,9 +107,9 @@ void main() {
 
     test('unrecognized native response uses the actual installer fallback', () async {
       messenger.setMockMethodCallHandler(channel, (call) async {
-        return call.method == 'installerPackage' ? StoreDetector.myketPackage : null;
+        return call.method == 'installerPackage' ? StoreDetector.bazaarPackage : null;
       });
-      expect(await StoreDetector.detect(), StoreVendor.myket);
+      expect(await StoreDetector.detect(), StoreVendor.bazaar);
     });
 
     test('missing native plugin stays unknown, including debug', () async {
@@ -121,16 +121,14 @@ void main() {
   });
 
   group('billing availability', () {
-    test('only Myket can take a payment in the production release', () {
-      expect(StoreVendor.bazaar.supportsBilling, isFalse);
-      expect(StoreVendor.myket.supportsBilling, isTrue);
+    test('only Bazaar can take a payment in the production release', () {
+      expect(StoreVendor.bazaar.supportsBilling, isTrue);
       // بدون فروشگاه، خرید باید محترمانه رد شود نه اینکه خطای مبهم بدهد.
       expect(StoreVendor.unknown.supportsBilling, isFalse);
     });
 
     test('the package constants match the official store ids', () {
       expect(StoreDetector.bazaarPackage, 'com.farsitel.bazaar');
-      expect(StoreDetector.myketPackage, 'ir.mservices.market');
     });
   });
 }

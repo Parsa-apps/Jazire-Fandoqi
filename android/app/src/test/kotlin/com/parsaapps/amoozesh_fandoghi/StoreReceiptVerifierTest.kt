@@ -44,24 +44,23 @@ class StoreReceiptVerifierTest {
     private fun verifier(keyPair: KeyPair = keys) = StoreReceiptVerifier(
         PACKAGE,
         mapOf(
-            StoreVendor.MYKET to Base64.getEncoder().encodeToString(keyPair.public.encoded),
             StoreVendor.BAZAAR to Base64.getEncoder().encodeToString(keyPair.public.encoded),
         ),
         decodeBase64 = { Base64.getDecoder().decode(it) },
     )
 
     private fun check(data: String, signature: String = sign(data)) =
-        verifier().verify(StoreVendor.MYKET, data, signature, PRODUCT)
+        verifier().verify(StoreVendor.BAZAAR, data, signature, PRODUCT)
 
     @Test
-    fun signedCompletedMyketPurchaseIsAccepted() {
+    fun signedCompletedBazaarPurchaseIsAccepted() {
         val data = receipt()
-        val result = verifier().verify(StoreVendor.MYKET, data, sign(data), PRODUCT)
+        val result = verifier().verify(StoreVendor.BAZAAR, data, sign(data), PRODUCT)
         assertTrue(result.success)
         assertEquals("verified", result.status)
         assertEquals(PRODUCT, result.productId)
         assertEquals(0, result.purchaseState)
-        assertEquals("myket", result.store)
+        assertEquals("bazaar", result.store)
         assertEquals(data, result.signedData)
         assertEquals("signed-test-purchase-token", result.token)
         // RSA is separate from the bridge's official-release attestation.
@@ -71,9 +70,9 @@ class StoreReceiptVerifierTest {
     }
 
     @Test
-    fun evenCorrectlySignedBazaarReceiptCannotGrantFullVersion() {
+    fun evenCorrectlySignedForeignStoreReceiptCannotGrantFullVersion() {
         val data = receipt()
-        val result = verifier().verify(StoreVendor.BAZAAR, data, sign(data), PRODUCT)
+        val result = verifier().verify(StoreVendor.UNKNOWN, data, sign(data), PRODUCT)
         assertFalse(result.success)
         assertEquals("invalid_receipt", result.status)
     }
@@ -82,9 +81,9 @@ class StoreReceiptVerifierTest {
     fun sameReceiptCanBeVerifiedOfflineWithoutAnyBillingSdk() {
         val data = receipt()
         val signature = sign(data)
-        assertTrue(verifier().verify(StoreVendor.MYKET, data, signature, PRODUCT).success)
+        assertTrue(verifier().verify(StoreVendor.BAZAAR, data, signature, PRODUCT).success)
         // A new verifier instance simulates a new process reading saved proof.
-        assertTrue(verifier().verify(StoreVendor.MYKET, data, signature, PRODUCT).success)
+        assertTrue(verifier().verify(StoreVendor.BAZAAR, data, signature, PRODUCT).success)
     }
 
     @Test
@@ -135,12 +134,12 @@ class StoreReceiptVerifierTest {
     }
 
     @Test
-    fun myketTokenAliasIsAcceptedButStillNeedsValidSignature() {
+    fun bazaarTokenAliasIsAcceptedButStillNeedsValidSignature() {
         val data = receipt {
             it.remove("purchaseToken")
-            it.put("token", "signed-myket-token")
+            it.put("token", "signed-bazaar-token")
         }
-        assertEquals("signed-myket-token", check(data).token)
+        assertEquals("signed-bazaar-token", check(data).token)
         assertFalse(check(data, "unsigned-placeholder").success)
     }
 
@@ -150,7 +149,7 @@ class StoreReceiptVerifierTest {
         assertFalse(check(data, "").success)
         assertFalse(check(data, "not-base64!").success)
         assertFalse(check("not-json").success)
-        assertFalse(verifier().verify(StoreVendor.MYKET, null, null, PRODUCT).success)
+        assertFalse(verifier().verify(StoreVendor.BAZAAR, null, null, PRODUCT).success)
         assertFalse(verifier().verify(StoreVendor.UNKNOWN, data, sign(data), PRODUCT).success)
     }
 

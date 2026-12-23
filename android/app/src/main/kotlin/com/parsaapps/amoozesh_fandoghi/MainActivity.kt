@@ -18,10 +18,7 @@ import io.flutter.embedding.engine.FlutterEngine
 import io.flutter.plugin.common.MethodChannel
 import java.util.UUID
 
-/** Production-only Myket billing. Legacy store links are kept for support,
- * but no alternate store, debug/profile APK or unsigned verification build
- * can purchase, restore or validate an offline full-version entitlement.
- */
+/** Production Bazaar billing; release signer and signed receipts are mandatory. */
 class MainActivity : FlutterFragmentActivity() {
     private val channelName = "kudake_iran/billing"
     private val backupChannelName = "kudake_iran/backup"
@@ -30,24 +27,14 @@ class MainActivity : FlutterFragmentActivity() {
         StoreReceiptVerifier(
             applicationContext.packageName,
             mapOf(
-                StoreVendor.MYKET to BuildConfig.MYKET_RSA_PUBLIC_KEY,
+                StoreVendor.BAZAAR to BuildConfig.BAZAAR_RSA_PUBLIC_KEY,
             ),
         )
     }
     private var purchaseInProgress = false
     private var pendingBackupResult: MethodChannel.Result? = null
 
-    /**
-     * فروشگاهِ این بیلد؛ یک‌بار محاسبه و کش می‌شود.
-     *
-     * منبعِ قطعی کانال ساخت (`BuildConfig.STORE_CHANNEL`) است: هر قطعهٔ
-     * ارسالی به یک فروشگاه مشخص می‌رود (APKهای flavor «myket» → مایکت،
-     * AABهای flavor «bazaar» → کافه‌بازار)، پس تشخیص زمان‌اجرا فقط به
-     * عنوان fallback نگه داشته می‌شود. این کار جلوی مسدودشدن خرید را در
-     * مواردی می‌گیرد که تشخیص نصب‌کننده مبهم می‌شود (مثلاً نصب از سوی
-     * مکانیزمی که `installingPackageName` دقیقاً بستهٔ فروشگاه نیست، یا
-     * دستگاهی که هر دو اپِ بازار و مایکت را دارد).
-     */
+    /** Build channel determines the store. */
     private val vendor: StoreVendor by lazy(LazyThreadSafetyMode.NONE) {
         StoreVendor.fromChannel(BuildConfig.STORE_CHANNEL)
             ?: StoreVendor.resolve(applicationContext)
@@ -62,14 +49,14 @@ class MainActivity : FlutterFragmentActivity() {
             testOnly = (flags and ApplicationInfo.FLAG_TEST_ONLY) != 0,
             expectedSigner = BuildConfig.EXPECTED_SIGNING_SHA256,
             actualSigner = SecurityModule(applicationContext).signingCertificateSha256(),
-            myketKeyConfigured = BuildConfig.MYKET_RSA_PUBLIC_KEY.isNotBlank(),
+            bazaarKeyConfigured = BuildConfig.BAZAAR_RSA_PUBLIC_KEY.isNotBlank(),
         )
     }
     private val billingMethods = setOf("purchase", "consume", "restore", "verifyReceipt")
-    private val myketClient = lazy(LazyThreadSafetyMode.NONE) {
-        MyketBilling(applicationContext, BuildConfig.MYKET_RSA_PUBLIC_KEY)
+    private val bazaarClient = lazy(LazyThreadSafetyMode.NONE) {
+        BazaarBilling(this, BuildConfig.BAZAAR_RSA_PUBLIC_KEY)
     }
-    private val myket: MyketBilling by myketClient
+    private val bazaar: BazaarBilling by bazaarClient
 
     private val backupPicker = registerForActivityResult(
         ActivityResultContracts.OpenDocument(),
@@ -97,6 +84,7 @@ class MainActivity : FlutterFragmentActivity() {
 
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
         super.configureFlutterEngine(flutterEngine)
+        if (productionBillingAllowed) bazaar.connect()
         // 🌐 نمایش فایل‌های HTML پیوست‌شده (لایو والپیپر و اپ جادویی) داخل اپ
         flutterEngine.platformViewsController.registry
             .registerViewFactory("html_webview", HtmlWebViewFactory(applicationContext))
@@ -203,14 +191,9 @@ class MainActivity : FlutterFragmentActivity() {
             }
     }
 
-    // نکته: درگاه مایکت برخلاف TrivialDrive گوگل، requestCode و
-    // handleActivityResult ندارد؛ نتیجهٔ خرید را SDK خودش با یک
-    // ResultReceiver داخلی به listener می‌رساند، پس نیازی به
-    // override کردن onActivityResult نیست. (Poolakey/کافه‌بازار هم از
-    // ActivityResultRegistry خودش استفاده می‌کند.)
     private fun purchase(arguments: Map<*, *>?, result: MethodChannel.Result) {
         val productId = arguments?.get("productId") as? String
-        if (productId.isNullOrBlank()) {
+        if (productId != fullVersionProductId) {
             result.success(failure("شناسه محصول نامعتبر است"))
             return
         }
@@ -225,22 +208,16 @@ class MainActivity : FlutterFragmentActivity() {
         purchaseInProgress = true
         // پاسخ فقط یک‌بار به Flutter برمی‌گردد، حتی اگر SDK دوبار callback بزند.
         val reply = singleReply(result) { purchaseInProgress = false }
-        myket.purchase(this, productId, payload, reply)
+        bazaar.purchase(activityResultRegistry, productId, payload, reply)
     }
 
     private fun consume(arguments: Map<*, *>?, result: MethodChannel.Result) {
-        val token = arguments?.get("purchaseToken") as? String
-        if (token.isNullOrBlank()) {
-            result.success(failure("توکن خرید نامعتبر است"))
-            return
-        }
-        val reply = singleReply(result)
-        myket.consume(token, reply)
+        result.success(failure("خرید دائمی قابل مصرف نیست"))
     }
 
     private fun restore(result: MethodChannel.Result) {
         val reply = singleReply(result)
-        myket.restore(fullVersionProductId, reply)
+        bazaar.restore(fullVersionProductId, reply)
     }
 
     /**
@@ -275,36 +252,18 @@ class MainActivity : FlutterFragmentActivity() {
                 webUrl = "https://cafebazaar.ir/app/$packageName",
                 action = Intent.ACTION_EDIT,
             )
-            StoreVendor.MYKET -> openStoreIntent(
-                deepLink = "myket://comment?id=$packageName",
-                storePackage = StoreVendor.MYKET_PACKAGE,
-                webUrl = "https://myket.ir/app/$packageName",
-                action = Intent.ACTION_EDIT,
-            )
             StoreVendor.UNKNOWN -> false
         }
         result.success(opened)
     }
 
-    /**
-     * صفحهٔ اطلاعات برنامه در فروشگاه این بیلد.
-     *
-     * مایکت برای برنامه‌های درون‌پرداخت اجازهٔ لینک به وب‌سایت ناشر را
-     * نمی‌دهد و اینتنت رسمی `myket://details?id=` را می‌خواهد:
-     * https://myket.ir/kb/pages/open-application-page-in-myket/
-     */
+    /** Official listing for this build. */
     private fun openStoreDetails(result: MethodChannel.Result) {
         val opened = when (vendor) {
             StoreVendor.BAZAAR -> openStoreIntent(
                 deepLink = "bazaar://details?id=$packageName",
                 storePackage = StoreVendor.BAZAAR_PACKAGE,
                 webUrl = "https://cafebazaar.ir/app/$packageName",
-                action = Intent.ACTION_VIEW,
-            )
-            StoreVendor.MYKET -> openStoreIntent(
-                deepLink = "myket://details?id=$packageName",
-                storePackage = StoreVendor.MYKET_PACKAGE,
-                webUrl = "https://myket.ir/app/$packageName",
                 action = Intent.ACTION_VIEW,
             )
             StoreVendor.UNKNOWN -> false
@@ -343,7 +302,7 @@ class MainActivity : FlutterFragmentActivity() {
     private fun failure(message: String) = mapOf("success" to false, "message" to message)
 
     override fun onDestroy() {
-        if (myketClient.isInitialized()) myket.dispose()
+        if (bazaarClient.isInitialized()) bazaar.dispose()
         super.onDestroy()
     }
 }

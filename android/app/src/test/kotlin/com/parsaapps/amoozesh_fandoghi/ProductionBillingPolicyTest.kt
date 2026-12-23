@@ -11,7 +11,7 @@ import java.util.Base64
 
 class ProductionBillingPolicyTest {
     private data class BuildIdentity(
-        val channel: String = "myket",
+        val channel: String = "bazaar",
         val buildType: String = "release",
         val debuggable: Boolean = false,
         val testOnly: Boolean = false,
@@ -26,12 +26,12 @@ class ProductionBillingPolicyTest {
 
     private fun receipt() = BillingOutcome(
         success = true, token = "native-test-token", status = "verified",
-        productId = "full_version", store = "myket", purchaseState = 0,
+        productId = "full_version", store = "bazaar", purchaseState = 0,
         signedData = "native-verified-data", signature = "native-verified-signature",
     )
 
     @Test
-    fun onlyOfficialMyketReleaseCanUseBilling() {
+    fun onlyOfficialBazaarReleaseCanUseBilling() {
         assertTrue(BuildIdentity().allowed())
         assertTrue(BuildIdentity(actual = "A".repeat(64)).allowed())
     }
@@ -63,19 +63,19 @@ class ProductionBillingPolicyTest {
 
     @Test
     fun anotherStoreOrUnknownBuildChannelIsDenied() {
-        for (channel in listOf("bazaar", "unknown", "", "MYKET")) {
+        for (channel in listOf("foreign", "unknown", "", "BAZAAR")) {
             assertFalse(BuildIdentity(channel = channel).allowed())
         }
     }
 
     @Test
-    fun missingMyketPublicKeyIsDenied() {
+    fun missingBazaarPublicKeyIsDenied() {
         assertFalse(BuildIdentity(keyConfigured = false).allowed())
     }
 
     @Test
-    fun configuredMyketKeyIsAnActualRsaPublicKey() {
-        val encoded = Base64.getDecoder().decode(BuildConfig.MYKET_RSA_PUBLIC_KEY)
+    fun configuredBazaarKeyIsAnActualRsaPublicKey() {
+        val encoded = Base64.getDecoder().decode(BuildConfig.BAZAAR_RSA_PUBLIC_KEY)
         val key = KeyFactory.getInstance("RSA")
             .generatePublic(X509EncodedKeySpec(encoded)) as RSAPublicKey
         assertTrue(key.modulus.bitLength() >= 1024)
@@ -90,14 +90,14 @@ class ProductionBillingPolicyTest {
     }
 
     @Test
-    fun bridgeAttestsOnlyVerifiedMyketReceiptInOfficialRelease() {
+    fun bridgeAttestsOnlyVerifiedBazaarReceiptInOfficialRelease() {
         val approved = ProductionBillingPolicy.protect(receipt(), allowed = true)
         assertTrue(approved.success)
         assertTrue(approved.releaseVerified)
         assertEquals(true, approved.toMap()["releaseVerified"])
-        val bazaar = ProductionBillingPolicy.protect(receipt().copy(store = "bazaar"), true)
-        assertFalse(bazaar.success)
-        assertFalse(bazaar.releaseVerified)
+        val foreign = ProductionBillingPolicy.protect(receipt().copy(store = "foreign"), true)
+        assertFalse(foreign.success)
+        assertFalse(foreign.releaseVerified)
     }
 
     @Test
@@ -116,7 +116,7 @@ class ProductionBillingPolicyTest {
     fun permanentFullVersionIsNeverConsumed() {
         assertFalse(ProductionBillingPolicy.canConsume("full_version"))
         assertFalse(ProductionBillingPolicy.canConsume(""))
-        assertTrue(ProductionBillingPolicy.canConsume("coins_100"))
+        assertFalse(ProductionBillingPolicy.canConsume("coins_100"))
     }
 
     @Test

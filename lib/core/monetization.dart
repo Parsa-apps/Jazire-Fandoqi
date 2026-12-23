@@ -62,7 +62,7 @@ class Monetization {
       // official release. It still must not unlock any paid destination.
       return _publish(FullVersionAccessStatus.untrustedBuild);
     }
-    if (restored.hasMyketFullVersionReceipt) {
+    if (restored.hasBazaarFullVersionReceipt) {
       final accepted = await _acceptReceipt(restored, expectedRevision: revision);
       if (accepted || revision != _revision) return _lastDecision;
       return _revoke(revision, FullVersionAccessStatus.needsRestore);
@@ -81,7 +81,7 @@ class Monetization {
     if (saved != null) {
       final proof = await _verifySavedReceipt(saved);
       if (revision != _revision) return _lastDecision;
-      return _publish(proof.hasMyketFullVersionReceipt
+      return _publish(proof.hasBazaarFullVersionReceipt
           ? FullVersionAccessStatus.offlineVerified
           : FullVersionAccessStatus.needsRestore);
     }
@@ -99,7 +99,7 @@ class Monetization {
           record['schema'] == receiptCacheSchema &&
           record['signedData'] is String &&
           record['signature'] is String &&
-          record['store'] == 'myket') {
+          record['store'] == 'bazaar') {
         return BillingService.verifyFullVersionReceipt(
           signedData: record['signedData'] as String,
           signature: record['signature'] as String,
@@ -122,7 +122,7 @@ class Monetization {
     BillingResult result, {
     int? expectedRevision,
   }) async {
-    if (!result.hasMyketFullVersionReceipt) {
+    if (!result.hasBazaarFullVersionReceipt) {
       lastPurchaseError = result.message.isNotEmpty
           ? result.message : 'رسید امضاشدهٔ نسخهٔ کامل دریافت نشد';
       return false;
@@ -137,7 +137,7 @@ class Monetization {
     if (expectedRevision != null && expectedRevision != _revision) {
       return _lastDecision;
     }
-    if (!proof.hasMyketFullVersionReceipt) {
+    if (!proof.hasBazaarFullVersionReceipt) {
       lastPurchaseError = 'امضای رسید نسخهٔ کامل تأیید نشد';
       return false;
     }

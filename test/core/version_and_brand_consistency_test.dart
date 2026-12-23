@@ -57,7 +57,7 @@ void main() {
       expect(
         workflow.contains('name: jazire_fandoqi_v'
             r'${{ steps.version.outputs.name }}'
-            '_myket_production_$flavor'),
+            '_bazaar_production_$flavor'),
         isTrue,
         reason: 'نام آرتیفکت $flavor باید از خروجیِ مرحلهٔ version '
             'ساخته شود',

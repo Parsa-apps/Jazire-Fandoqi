@@ -235,32 +235,6 @@ void main() {
     await _disposeAnimatedTree(tester);
   });
 
-  testWidgets('about screen on Myket shows the Myket page instead of a website', (tester) async {
-    await tester.pumpWidget(
-      const MaterialApp(home: AboutScreen(vendorOverride: StoreVendor.myket)),
-    );
-    expect(find.text(AppLegal.developerName), findsOneWidget);
-    expect(find.byKey(const ValueKey('full_version_purchase_entry')),
-        findsOneWidget);
-    expect(find.text('خرید نسخه کامل'), findsOneWidget);
-    expect(find.text('بازیابی خرید نسخهٔ کامل'), findsOneWidget);
-    expect(find.text(StoreListing.myketName), findsOneWidget);
-    expect(find.text(StoreListing.buttonLabel(StoreVendor.myket)), findsOneWidget);
-    expect(find.text(StoreListing.kicker), findsOneWidget);
-    expect(find.byKey(const ValueKey('store_page_link')), findsOneWidget);
-    expect(find.text(AppLegal.websiteName), findsNothing);
-    expect(find.text(AppLegal.websiteAddress), findsNothing);
-    expect(find.text('ورود مستقیم به سایت'), findsNothing);
-    expect(find.byKey(const ValueKey('parsa_website_address')), findsNothing);
-    expect(find.byKey(const ValueKey('parsa_website_link')), findsNothing);
-
-    await _scrollUntilContactsAreBuilt(tester);
-    expect(find.text(AppLegal.supportEmail), findsOneWidget);
-    expect(find.text(AppLegal.telegramHandle), findsOneWidget);
-
-    await _disposeAnimatedTree(tester);
-  });
-
   testWidgets('about screen on Bazaar shows the Bazaar page instead of a website', (tester) async {
     await tester.pumpWidget(
       const MaterialApp(home: AboutScreen(vendorOverride: StoreVendor.bazaar)),
