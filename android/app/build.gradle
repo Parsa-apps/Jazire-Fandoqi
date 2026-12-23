@@ -188,9 +188,9 @@ gradle.taskGraph.whenReady { taskGraph ->
     }
     if (releaseRequested) {
         if (!hasReleaseSigning || !(releaseSigningSha256 ==~ /[0-9a-f]{64}/) ||
-            usesAndroidDebugCertificate) {
+            usesAndroidDebugCertificate || releaseSigningSha256 != "f34f0f6ba20fc3ad188d953c0f4ba85db82cfff1ec2d5c24e3f21281f9eb067b") {
             throw new GradleException(
-                "Official release signing is required. Debug/verification signing cannot produce a release."
+                "The signer must match the published Bazaar 7.5.6 APK. Debug, unsigned or other-signature builds are rejected."
             )
         }
         try {

@@ -10,8 +10,6 @@ name: Island QA - analyze, test, build
 #   5. Native Bazaar production/receipt tests and compilation only.
 #      QA never publishes an installable debug/verification APK.
 on:
-  push:
-    branches: ['release/fandoqi-9.1-bazaar']
   workflow_dispatch:
 
 jobs:

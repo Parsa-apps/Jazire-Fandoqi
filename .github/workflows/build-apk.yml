@@ -3,11 +3,6 @@ name: Build APK & AAB - جزیره فندقی v9.1
 
 on:
   workflow_dispatch:
-    inputs:
-      expected_bazaar_signer:
-        description: 'SHA-256 certificate of the currently published Bazaar APK'
-        required: true
-        type: string
 
 jobs:
   build:
@@ -85,7 +80,6 @@ jobs:
 
       - name: Configure release signing
         env:
-          EXPECTED_BAZAAR_SIGNER: ${{ inputs.expected_bazaar_signer }}
           KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
         run: |
           set -euo pipefail
@@ -106,8 +100,8 @@ jobs:
           keytool -exportcert -alias fandoghi -keystore android/release.keystore \
             -storepass:env KEYSTORE_PASSWORD | sha256sum | awk '{print $1}' \
             > "$RUNNER_TEMP/release-signer.sha256"
-          # Set only from the verified published Bazaar predecessor.
-          expected="$EXPECTED_BAZAAR_SIGNER"
+          # SHA-256 verified from published Bazaar 7.5.6+29 APK.
+          expected="f34f0f6ba20fc3ad188d953c0f4ba85db82cfff1ec2d5c24e3f21281f9eb067b"
           [[ "$expected" =~ ^[0-9a-f]{64}$ ]] || exit 1
           if ! grep -Fxq "$expected" "$RUNNER_TEMP/release-signer.sha256"; then
             echo "::error::Release certificate does not match the currently published Bazaar signer."
