@@ -109,6 +109,57 @@ void main() {
     await _disposeAnimatedTree(tester);
   });
 
+  for (final screen in <Size>[const Size(360, 800), const Size(412, 915)]) {
+    testWidgets('home toolbar centers and spaces every control at ${screen.width}px',
+        (tester) async {
+      GameData.resetForTesting();
+      GameData.onboardingSeen = true;
+      tester.view.physicalSize = screen;
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.resetPhysicalSize);
+      addTearDown(tester.view.resetDevicePixelRatio);
+
+      await tester.pumpWidget(
+        const ProviderScope(child: MaterialApp(home: HomeScreen())),
+      );
+      await tester.pump(const Duration(milliseconds: 250));
+
+      final toolbar = find.byKey(const ValueKey<String>('home-toolbar'));
+      final sound = find.byKey(const ValueKey<String>('home-sound-button'));
+      expect(toolbar, findsOneWidget);
+      expect(find.descendant(of: toolbar, matching: sound), findsOneWidget);
+      final circles = <Finder>[
+        sound,
+        for (final label in <String>[
+          'تنظیمات والدین', 'کتابخانه', 'هدیهٔ روزانه', 'نسخه کامل',
+        ])
+          find.byKey(ValueKey<String>('home-action-$label')),
+      ];
+      final center = tester.getCenter(sound);
+      final buttonSize = tester.getSize(sound);
+      for (final circle in circles) {
+        expect(circle, findsOneWidget);
+        expect(tester.getCenter(circle).dy, closeTo(center.dy, 0.1));
+        expect(tester.getSize(circle), buttonSize);
+      }
+      final allControls = [
+        ...circles,
+        find.byKey(const ValueKey<String>('home-profile-chip')),
+        find.byKey(const ValueKey<String>('home-star-chip')),
+      ];
+      final rects = allControls.map(tester.getRect).toList()
+        ..sort((a, b) => a.left.compareTo(b.left));
+      final gap = rects[1].left - rects[0].right;
+      expect(gap, greaterThan(0));
+      for (var i = 1; i < rects.length; i++) {
+        expect(rects[i].center.dy, closeTo(center.dy, 0.1));
+        expect(rects[i].left - rects[i - 1].right, closeTo(gap, 0.1));
+      }
+      expect(tester.takeException(), isNull);
+      await _disposeAnimatedTree(tester);
+    });
+  }
+
   testWidgets('the classic island map with all 6 hubs is still reachable',
       (tester) async {
     GameData.resetForTesting();

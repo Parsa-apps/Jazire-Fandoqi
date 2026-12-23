@@ -37,7 +37,6 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
   void initState() {
     super.initState();
     _musicVolume = GameData.musicVolume;
-    _tabWidgets[2] = _buildIslandHome();
 
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) return;
@@ -92,11 +91,14 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
               ),
             ),
           ),
-          Positioned(
-            top: 4,
-            left: 10,
-            child: SafeArea(child: _buildSoundToggle()),
-          ),
+          // The island home places sound in its own shared toolbar.
+          // Keep the floating control only on the other tabs.
+          if (_currentTab != 2)
+            Positioned(
+              top: 4,
+              left: 10,
+              child: SafeArea(child: _buildSoundToggle(35)),
+            ),
           if (_currentTab == 2)
             Positioned(
               left: 10,
@@ -117,7 +119,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
     );
   }
 
-  Widget _buildSoundToggle() {
+  Widget _buildSoundToggle(double size) {
     final enabled = GameData.soundEnabled;
     final toggleColor =
         enabled ? const Color(0xFF80DEEA) : const Color(0xFFFF8A80);
@@ -141,8 +143,9 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
               setState(() => _showMusicControl = !_showMusicControl);
             },
             child: Container(
-              width: 35,
-              height: 35,
+              key: const ValueKey<String>('home-sound-button'),
+              width: size,
+              height: size,
               decoration: BoxDecoration(
                 shape: BoxShape.circle,
                 gradient: const LinearGradient(
@@ -168,7 +171,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
               child: Icon(
                 enabled ? Icons.volume_up_rounded : Icons.volume_off_rounded,
                 color: toggleColor,
-                size: 19,
+                size: size * 0.54,
               ),
             ),
           ),
@@ -345,10 +348,14 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
       onOpenBackpack: () => _selectTab(1),
       onOpenAchievements: () => _selectTab(0),
       onOpenProfile: () => _selectTab(4),
+      soundToggleBuilder: _buildSoundToggle,
     );
   }
 
   Widget _tabFor(int index) {
+    // Rebuild this widget configuration so sound-setting changes reach the
+    // shared toolbar. IndexedStack retains LivingIslandHome's State.
+    if (index == 2) return _buildIslandHome();
     final existing = _tabWidgets[index];
     if (existing != null) return existing;
 

@@ -35,12 +35,14 @@ class LivingIslandHome extends ConsumerStatefulWidget {
     this.onOpenBackpack,
     this.onOpenAchievements,
     this.onOpenProfile,
+    this.soundToggleBuilder,
   });
 
   final VoidCallback? onOpenStageMap;
   final VoidCallback? onOpenBackpack;
   final VoidCallback? onOpenAchievements;
   final VoidCallback? onOpenProfile;
+  final Widget Function(double size)? soundToggleBuilder;
 
   @override
   ConsumerState<LivingIslandHome> createState() => _LivingIslandHomeState();
@@ -270,32 +272,39 @@ class _LivingIslandHomeState extends ConsumerState<LivingIslandHome> {
     final rawName = GameData.childName.trim();
     final displayName = rawName.isNotEmpty ? rawName : 'سلام';
     final isFullVerified = Monetization.accessStatus.value.isVerified;
-    final btnSize = width < 345
-        ? 30.0
-        : compact
-            ? 33.0
-            : 36.0;
+    final btnSize = width < 300
+        ? 26.0
+        : width < 345
+            ? 30.0
+            : compact
+                ? 33.0
+                : 36.0;
+    final gap = compact ? 4.0 : 6.0;
+    final chipHeight = btnSize + 2;
+    final soundToggleBuilder = widget.soundToggleBuilder;
 
-    return Padding(
-      // فاصلهٔ چپ برای تداخل‌نکردن با دکمهٔ صدایِ HomeScreen در گوشهٔ بالا-چپ
-      padding: const EdgeInsetsDirectional.only(end: 42),
-      child: Row(
+    // All controls share one Row, so safe-area padding, center line, button
+    // sizes and horizontal spacing remain consistent across phone widths.
+    return Row(
+        key: const ValueKey<String>('home-toolbar'),
+        crossAxisAlignment: CrossAxisAlignment.center,
         children: <Widget>[
           Expanded(
             child: _buildAvatarChip(
               avatar: GameData.avatar,
               displayName: displayName,
               compact: compact,
+              height: chipHeight,
             ),
           ),
-          const SizedBox(width: 6),
+          SizedBox(width: gap),
           ConstrainedBox(
-            constraints: BoxConstraints(maxWidth: compact ? 54 : 76),
+            constraints: BoxConstraints(maxWidth: width < 300 ? 44 : compact ? 54 : 76),
             child: FittedBox(
                 fit: BoxFit.scaleDown,
-                child: _buildStarCounterPill(compact: compact)),
+                child: _buildStarCounterPill(compact: compact, height: chipHeight)),
           ),
-          const SizedBox(width: 5),
+          SizedBox(width: gap),
           if (!isFullVerified) ...<Widget>[
             _buildGlassCircleIcon(
               size: btnSize,
@@ -304,7 +313,7 @@ class _LivingIslandHomeState extends ConsumerState<LivingIslandHome> {
               iconColor: const Color(0xFFFFD54F),
               onTap: () => showFullVersionPaywall(context),
             ),
-            const SizedBox(width: 4),
+            SizedBox(width: gap),
           ],
           _buildGlassCircleIcon(
             size: btnSize,
@@ -313,7 +322,7 @@ class _LivingIslandHomeState extends ConsumerState<LivingIslandHome> {
             iconColor: const Color(0xFFFFD54F),
             onTap: _openGifts,
           ),
-          const SizedBox(width: 4),
+          SizedBox(width: gap),
           _buildGlassCircleIcon(
             size: btnSize,
             semanticLabel: IslandHomeStrings.library,
@@ -321,7 +330,7 @@ class _LivingIslandHomeState extends ConsumerState<LivingIslandHome> {
             iconColor: const Color(0xFF80DEEA),
             onTap: _openLibrary,
           ),
-          const SizedBox(width: 4),
+          SizedBox(width: gap),
           _buildGlassCircleIcon(
             size: btnSize,
             semanticLabel: IslandHomeStrings.parentSettings,
@@ -329,8 +338,11 @@ class _LivingIslandHomeState extends ConsumerState<LivingIslandHome> {
             iconColor: const Color(0xFFE0F7FA),
             onTap: _openParentPanel,
           ),
+          if (soundToggleBuilder != null) ...<Widget>[
+            SizedBox(width: gap),
+            soundToggleBuilder(btnSize),
+          ],
         ],
-      ),
     );
   }
 
@@ -339,12 +351,13 @@ class _LivingIslandHomeState extends ConsumerState<LivingIslandHome> {
     required String avatar,
     required String displayName,
     required bool compact,
+    required double height,
   }) {
     final trimmed = avatar.trim();
     final isAssetPath = trimmed.startsWith('assets/') ||
         trimmed.endsWith('.webp') ||
         trimmed.endsWith('.png');
-    final avatarSize = compact ? 26.0 : 30.0;
+    final avatarSize = math.min(compact ? 26.0 : 30.0, height - 6);
 
     return Semantics(
       button: true,
@@ -355,7 +368,8 @@ class _LivingIslandHomeState extends ConsumerState<LivingIslandHome> {
           behavior: HitTestBehavior.opaque,
           onTap: _openProfile,
           child: Container(
-            height: compact ? 34 : 38,
+            key: const ValueKey<String>('home-profile-chip'),
+            height: height,
             padding: const EdgeInsets.fromLTRB(10, 3, 4, 3),
             decoration: BoxDecoration(
               borderRadius: BorderRadius.circular(999),
@@ -429,10 +443,11 @@ class _LivingIslandHomeState extends ConsumerState<LivingIslandHome> {
   }
 
   /// کپسولِ شیشه‌ایِ شمارندهٔ ستاره‌ها (مطابقِ طرحِ مرجع `۲۵۰ ⭐`)
-  Widget _buildStarCounterPill({required bool compact}) {
+  Widget _buildStarCounterPill({required bool compact, required double height}) {
     final stars = GameData.stars;
     return Container(
-      height: compact ? 34 : 38,
+      key: const ValueKey<String>('home-star-chip'),
+      height: height,
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 3),
       decoration: BoxDecoration(
         borderRadius: BorderRadius.circular(999),
@@ -492,6 +507,7 @@ class _LivingIslandHomeState extends ConsumerState<LivingIslandHome> {
             behavior: HitTestBehavior.opaque,
             onTap: onTap,
             child: Container(
+              key: ValueKey<String>('home-action-$semanticLabel'),
               width: size,
               height: size,
               decoration: BoxDecoration(
