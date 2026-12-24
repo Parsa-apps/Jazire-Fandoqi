@@ -52,9 +52,19 @@ fi
 cd "$base"
 compose=(docker compose --project-name fandoqi-parent-auth --env-file .env -f compose.yml)
 "${compose[@]}" config --quiet
+reserve() {
+  if [ "$(df --output=avail -B1 / | tail -1)" -lt 2000000000 ]; then
+    echo "STOP: minimum root reserve touched; stopping only Fandoqi services, preserving DB"
+    "${compose[@]}" stop rest auth db
+    exit 1
+  fi
+}
+
 "${compose[@]}" up -d --wait --wait-timeout 240 --pull never db auth
+reserve
 "${compose[@]}" exec -T db psql -v ON_ERROR_STOP=1 -U postgres -d postgres < parent_account.sql
 "${compose[@]}" up -d --wait --wait-timeout 120 --pull never rest
+reserve
 curl -fsS --max-time 10 http://127.0.0.1:18092/health >/dev/null
 python3 - <<'PY'
 import json,urllib.request
