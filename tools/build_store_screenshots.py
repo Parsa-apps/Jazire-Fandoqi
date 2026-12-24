@@ -42,7 +42,7 @@ SOURCE_DIR = ROOT / "assets"
 OUTPUT_DIR = ROOT / "store" / "myket" / "upload"
 MIRROR_DIR = ROOT / "store" / "bazaar" / "upload"
 PREVIEW = ROOT / "store" / "myket" / "screenshots_preview.jpg"
-ICON = ROOT / "assets" / "icon" / "jazireh-fandoghi-app-icon-512.png"
+ICON = ROOT / "assets" / "icons" / "app_icon.png"
 FONT_BOLD = ROOT / "assets" / "fonts" / "Vazirmatn-Bold.ttf"
 FONT_REGULAR = ROOT / "assets" / "fonts" / "Vazirmatn-Regular.ttf"
 
