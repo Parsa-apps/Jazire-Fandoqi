@@ -3,9 +3,24 @@ import 'package:flutter/material.dart';
 class WhatsNew {
   WhatsNew._();
   static const String version = '۹.۱.۱';
-  static const String versionName = 'ادامهٔ شنیدن';
+  static const String versionName = 'جزیرهٔ مرتب‌تر';
   static const String buildNumber = '+۴۲';
   static const List<WhatsNewSection> sections = [
+    WhatsNewSection(
+        id: 'release-polish',
+        title: 'جزیرهٔ مرتب‌تر',
+        emoji: '🌰',
+        color: Color(0xff06685f),
+        items: [
+          WhatsNewItem(
+              emoji: '🏝️',
+              title: 'نشان و دکمه‌های خانه',
+              body: 'نشان جزیره در خانه و آغاز برنامه اصلاح شده و دکمه‌های بالا منظم‌تر کنار هم قرار گرفته‌اند.'),
+          WhatsNewItem(
+              emoji: '🛒',
+              title: 'اتصال به بازار',
+              body: 'مسیر آماده‌سازی خرید و بازیابی نسخهٔ کامل بهبود یافته است. خرید فقط در بازار رسمی انجام می‌شود.'),
+        ]),
     WhatsNewSection(
         id: 'resume',
         title: 'ادامهٔ شنیدن',
