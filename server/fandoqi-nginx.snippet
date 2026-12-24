@@ -1,12 +1,13 @@
 # Include ONLY in the existing HTTPS parsa-apps.ir server{}, after backup,
 # loopback isolation tests, and an explicit nginx -t. Do not alter NichMarket.
+location = /fandoqi-account { return 301 /fandoqi-account/; }
 location ^~ /fandoqi-account/ {
     alias /var/www/fandoqi-account/;
     index index.html;
     add_header Cache-Control "no-store" always;
     add_header Referrer-Policy "no-referrer" always;
     add_header X-Content-Type-Options "nosniff" always;
-    add_header Content-Security-Policy "default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self'; form-action 'self'; base-uri 'none'; frame-ancestors 'none'" always;
+    add_header Content-Security-Policy "default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; font-src 'self'; connect-src 'self'; form-action 'self'; base-uri 'none'; frame-ancestors 'none'" always;
 }
 location ~ ^/fandoqi-api/auth/v1/(signup|token|recover|resend|verify|user|logout|health)$ {
     client_max_body_size 48k;
