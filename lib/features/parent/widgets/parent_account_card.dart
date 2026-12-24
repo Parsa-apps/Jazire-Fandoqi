@@ -152,48 +152,11 @@ class _ParentAccountCardState extends State<ParentAccountCard> {
   Future<String?> _secret({
     required String title, required String detail, bool backup = true,
     bool repeat = false,
-  }) async {
-    final first = TextEditingController();
-    final second = TextEditingController();
-    final form = GlobalKey<FormState>();
-    try {
-      return await showDialog<String>(
-        context: context, builder: (context) => AlertDialog(
-          title: Text(title),
-          content: SingleChildScrollView(child: Form(key: form, child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Text(detail),
-              const SizedBox(height: 12),
-              TextFormField(controller: first, obscureText: true,
-                textDirection: TextDirection.ltr, maxLength: 128,
-                autofillHints: const [AutofillHints.password],
-                decoration: const InputDecoration(labelText: 'رمز'),
-                validator: (v) => v == null || v.isEmpty ||
-                    (backup && !ParentCloudBackup.validPassphrase(v))
-                    ? 'رمز معتبر وارد کنید.' : null),
-              if (repeat) TextFormField(controller: second, obscureText: true,
-                textDirection: TextDirection.ltr, maxLength: 128,
-                decoration: const InputDecoration(labelText: 'تکرار رمز'),
-                validator: (v) => v == first.text ? null : 'رمزها یکسان نیستند.'),
-            ],
-          ))),
-          actions: [
-            TextButton(onPressed: () => Navigator.pop(context),
-                child: const Text('انصراف')),
-            FilledButton(onPressed: () {
-              if (form.currentState!.validate()) {
-                Navigator.pop(context, first.text);
-              }
-            }, child: const Text('ادامه')),
-          ],
-        ),
-      );
-    } finally {
-      first.dispose();
-      second.dispose();
-    }
-  }
+  }) => showDialog<String>(
+    context: context,
+    builder: (_) => _SecretDialog(title: title, detail: detail,
+        backup: backup, repeat: repeat),
+  );
 
   Future<void> _backup() => _run(() async {
     final existing = await _api.readBackup();
@@ -303,16 +266,16 @@ class _ParentAccountCardState extends State<ParentAccountCard> {
             ]),
             const SizedBox(height: 10),
             TextField(controller: _email, enabled: !_busy,
-                keyboardType: TextInputType.emailAddress,
+                keyboardType: TextInputType.emailAddress, maxLength: 254,
                 textDirection: TextDirection.ltr,
                 autofillHints: const [AutofillHints.email],
                 decoration: const InputDecoration(labelText: 'ایمیل والد')),
             if (_mode != _Mode.recover) ...[
               const SizedBox(height: 8),
               TextField(controller: _password, enabled: !_busy,
-                obscureText: _obscure, textDirection: TextDirection.ltr,
+                obscureText: _obscure, textDirection: TextDirection.ltr, maxLength: 128,
                 autofillHints: [_mode == _Mode.signup ? AutofillHints.newPassword : AutofillHints.password],
-                decoration: InputDecoration(labelText: 'رمز عبور',
+                decoration: InputDecoration(labelText: 'رمز عبور', counterText: '',
                   suffixIcon: IconButton(
                     tooltip: _obscure ? 'نمایش رمز' : 'پنهان کردن رمز',
                     onPressed: () => setState(() => _obscure = !_obscure),
@@ -321,7 +284,7 @@ class _ParentAccountCardState extends State<ParentAccountCard> {
             ],
             if (_mode == _Mode.signup) ...[
               TextField(controller: _repeat, enabled: !_busy,
-                obscureText: _obscure, textDirection: TextDirection.ltr,
+                obscureText: _obscure, textDirection: TextDirection.ltr, maxLength: 128,
                 decoration: const InputDecoration(labelText: 'تکرار رمز')),
               CheckboxListTile(
                 value: _adultConsent,
@@ -361,5 +324,62 @@ class _ParentAccountCardState extends State<ParentAccountCard> {
         ],
       ],
     ),
+  );
+}
+
+
+/// Owns its controllers for the lifetime of the dialog, including dismissal
+/// animation, rather than disposing them while the route is still visible.
+class _SecretDialog extends StatefulWidget {
+  const _SecretDialog({required this.title, required this.detail,
+    required this.backup, required this.repeat});
+  final String title;
+  final String detail;
+  final bool backup;
+  final bool repeat;
+
+  @override
+  State<_SecretDialog> createState() => _SecretDialogState();
+}
+
+class _SecretDialogState extends State<_SecretDialog> {
+  final _first = TextEditingController();
+  final _second = TextEditingController();
+  final _form = GlobalKey<FormState>();
+
+  @override
+  void dispose() {
+    _first.dispose();
+    _second.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => AlertDialog(
+    title: Text(widget.title),
+    content: SingleChildScrollView(child: Form(key: _form, child: Column(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Text(widget.detail),
+        const SizedBox(height: 12),
+        TextFormField(controller: _first, obscureText: true,
+          textDirection: TextDirection.ltr, maxLength: 128,
+          decoration: const InputDecoration(labelText: 'رمز'),
+          validator: (v) => v == null || v.isEmpty ||
+              (widget.backup && !ParentCloudBackup.validPassphrase(v))
+              ? 'رمز معتبر وارد کنید.' : null),
+        if (widget.repeat) TextFormField(controller: _second, obscureText: true,
+          textDirection: TextDirection.ltr, maxLength: 128,
+          decoration: const InputDecoration(labelText: 'تکرار رمز'),
+          validator: (v) => v == _first.text ? null : 'رمزها یکسان نیستند.'),
+      ],
+    ))),
+    actions: [
+      TextButton(onPressed: () => Navigator.pop(context),
+          child: const Text('انصراف')),
+      FilledButton(onPressed: () {
+        if (_form.currentState!.validate()) Navigator.pop(context, _first.text);
+      }, child: const Text('ادامه')),
+    ],
   );
 }

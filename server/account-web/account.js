@@ -38,7 +38,11 @@ async function loadConfig() {
   const r = await fetch('config.json', {cache:'no-store', credentials:'same-origin'});
   if(!r.ok) throw new Error('config unavailable');
   const c = await r.json();
-  if (c.basePath !== '/fandoqi-api' || typeof c.anonKey !== 'string' || !c.anonKey) throw new Error('bad config');
+  if (c.basePath !== '/fandoqi-api' || typeof c.anonKey !== 'string') throw new Error('bad config');
+  const pieces = c.anonKey.split('.');
+  if (pieces.length !== 3 || pieces.some(p => !p)) throw new Error('bad key');
+  const payload = JSON.parse(atob(pieces[1].replace(/-/g,'+').replace(/_/g,'/').padEnd(Math.ceil(pieces[1].length/4)*4,'=')));
+  if (payload.role !== 'anon' || payload.iss !== 'fandoqi-parent-auth') throw new Error('wrong key audience');
   config = c;
 }
 async function api(path, method='GET', payload, authenticated=false) {

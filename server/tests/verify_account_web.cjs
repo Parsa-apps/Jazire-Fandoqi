@@ -10,9 +10,9 @@ function page(kind,opts={}){
     if(!elements.has(id))elements.set(id,{hidden:true,value:'',type:'password',href:'fandoqi://account/login',textContent:'',disabled:false,handler:{},classList:{toggle(){}},addEventListener(e,h){this.handler[e]=h},focus(){},setAttribute(){}});
     return elements.get(id);
   }
-  const context={document:{getElementById:el},URLSearchParams,location:{hash:kind?'#type='+kind+'&token_hash=fixture-only':'',search:'',pathname:'/fandoqi-account/'},history:{replaceState(){}},navigator:{userAgent:opts.desktop?'Desktop':'Android Chrome/130'},fetch:async(url,request)=>{
+  const context={document:{getElementById:el},URLSearchParams,atob,location:{hash:kind?'#type='+kind+'&token_hash=fixture-only':'',search:'',pathname:'/fandoqi-account/'},history:{replaceState(){}},navigator:{userAgent:opts.desktop?'Desktop':'Android Chrome/130'},fetch:async(url,request)=>{
     calls.push({url,request});
-    if(url==='config.json')return {ok:true,json:async()=>({basePath:'/fandoqi-api',anonKey:'test'})};
+    if(url==='config.json')return {ok:true,json:async()=>({basePath:'/fandoqi-api',anonKey:'header.'+Buffer.from(JSON.stringify({role:'anon',iss:'fandoqi-parent-auth'})).toString('base64url')+'.signature'})};
     if(opts.failure && url.endsWith('/verify'))return {ok:false};
     const body=url.endsWith('/verify')?{access_token:'fixture-session'}:{};
     return {ok:true,text:async()=>JSON.stringify(body)};
@@ -26,6 +26,7 @@ function page(kind,opts={}){
     await p.el('verify').handler.click();
     assert.equal(p.el('next-step').hidden,false,kind);
     assert.match(p.el('open-app').href,/^intent:\/\/account\/login#/);
+    assert.match(p.el('open-app').href,/scheme=fandoqi;package=com.parsaapps.amoozesh_fandoghi;/);
     assert.doesNotMatch(p.el('open-app').href,/fixture|token_hash|access_token/);
   }
   for(const kind of ['invite','recovery']){

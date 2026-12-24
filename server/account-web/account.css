@@ -36,4 +36,4 @@ footer{display:flex;flex-direction:column;align-items:center;color:#c5d4e4;font-
 footer a{color:var(--gold);text-decoration:none}
 @media(min-width:650px){.shell{padding-top:46px}.card{padding:30px}}
 
-.fandoqi-mark { max-width: 100%; height: auto; }
+.brandline{display:flex;align-items:center;justify-content:center;gap:14px;max-width:100%;margin-bottom:5px}.parsa-brand{min-width:0}.hero .brandmark{width:68px;height:68px;margin:0 auto 2px}.hero .wordmark{font-size:15px;letter-spacing:1px}.fandoqi-mark{display:block;width:min(170px,52%);height:auto;object-fit:contain}.hero{padding:18px 14px 20px}.hero h1{font-size:clamp(20px,5.4vw,27px);margin:7px 0}.tagline{font-size:13px}

@@ -31,7 +31,9 @@ class ParentAccountApi {
       final decoded = jsonDecode(utf8.decode(base64Url.decode(
         base64Url.normalize(parts[1]),
       )));
-      return decoded is Map && decoded['role'] == 'anon';
+      return decoded is Map &&
+          decoded['role'] == 'anon' &&
+          decoded['iss'] == 'fandoqi-parent-auth';
     } catch (_) {
       return false;
     }
@@ -43,7 +45,7 @@ class ParentAccountApi {
     // Older Android devices retain a session in memory only. Never write an
     // account refresh token through the legacy obfuscated store.
     try {
-      return await _secureChannel.invokeMethod<bool>('hasStrongStorage') ==
+      return await _secureChannel.invokeMethod<bool>('hasStrongStorage').timeout(const Duration(seconds: 2), onTimeout: () => false) ==
           true;
     } catch (_) {
       return false;
@@ -155,7 +157,7 @@ class ParentAccountApi {
   Future<void> _remember(ParentSession next) async {
     session = next;
     if (await _canPersist()) {
-      await SecureStore.write(_refreshKey, next.refreshToken);
+      await SecureStore.write(_refreshKey, next.refreshToken).timeout(const Duration(seconds: 2), onTimeout: () {});
     }
   }
 
@@ -168,7 +170,7 @@ class ParentAccountApi {
 
   Future<void> restore() async {
     if (session != null || !await _canPersist()) return;
-    final token = await SecureStore.read(_refreshKey);
+    final token = await SecureStore.read(_refreshKey).timeout(const Duration(seconds: 2), onTimeout: () => null);
     if (token == null || token.isEmpty) return;
     try {
       final data = await _request('POST', '/auth/v1/token',
@@ -177,7 +179,7 @@ class ParentAccountApi {
       await _remember(await _parseSession(data));
     } on ParentAccountError catch (error) {
       if (error.status == 400 || error.status == 401) {
-        await SecureStore.delete(_refreshKey);
+        await SecureStore.delete(_refreshKey).timeout(const Duration(seconds: 2), onTimeout: () {});
         return;
       }
       rethrow;
@@ -224,7 +226,7 @@ class ParentAccountApi {
       }
     } finally {
       session = null;
-      await SecureStore.delete(_refreshKey);
+      await SecureStore.delete(_refreshKey).timeout(const Duration(seconds: 2), onTimeout: () {});
     }
   }
 
@@ -270,7 +272,7 @@ class ParentAccountApi {
     await _request('POST', '/rest/v1/rpc/delete_parent_account',
         bearer: verified.accessToken, payload: <String, Object?>{});
     session = null;
-    await SecureStore.delete(_refreshKey);
+    await SecureStore.delete(_refreshKey).timeout(const Duration(seconds: 2), onTimeout: () {});
   }
 
   void close() => _client.close();

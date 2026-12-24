@@ -5,7 +5,7 @@ import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
 import 'package:jazireh_fandoghi/core/account/parent_account_api.dart';
 
-String key(String role) => 'header.${base64Url.encode(utf8.encode(jsonEncode({'role': role}))).replaceAll('=', '')}.signature';
+String key(String role, {String issuer = 'fandoqi-parent-auth'}) => 'header.${base64Url.encode(utf8.encode(jsonEncode({'role': role, 'iss': issuer}))).replaceAll('=', '')}.signature';
 
 Map<String, dynamic> session({bool confirmed = true}) => {
   'access_token': 'access-test',
@@ -22,6 +22,7 @@ void main() {
   test('never accepts a service-role key or malformed key', () {
     expect(ParentAccountApi.validPublicKey(key('anon')), isTrue);
     expect(ParentAccountApi.validPublicKey(key('service_role')), isFalse);
+    expect(ParentAccountApi.validPublicKey(key('anon', issuer:'nichmarket')), isFalse);
     expect(ParentAccountApi.validPublicKey(''), isFalse);
   });
 

@@ -37,8 +37,9 @@ class MainActivity : FlutterFragmentActivity() {
     private var parentAccountChannel: MethodChannel? = null
 
     private fun isParentAccountLink(intent: Intent?): Boolean {
-        val uri = intent?.data ?: return false
-        return intent.action == Intent.ACTION_VIEW && uri.scheme == "fandoqi" &&
+        val request = intent ?: return false
+        val uri = request.data ?: return false
+        return request.action == Intent.ACTION_VIEW && uri.scheme == "fandoqi" &&
             uri.host == "account" && uri.path == "/login" &&
             uri.query == null && uri.fragment == null && uri.port == -1 && uri.userInfo == null
     }
