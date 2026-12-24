@@ -195,6 +195,30 @@ gradle.taskGraph.whenReady { taskGraph ->
         task.path ==~ /:app:(assemble|bundle).*Release/
     }
     if (releaseRequested) {
+        // This account-enabled release must not ship with the account card
+        // silently disabled, or with a key from the other Parsa app.
+        try {
+            def encodedDefines = (project.findProperty("dart-defines") ?: "").toString()
+            def parentDefines = encodedDefines.split(",").findAll { it }.collect {
+                new String(java.util.Base64.decoder.decode(it), java.nio.charset.StandardCharsets.UTF_8)
+            }.findAll { it.startsWith("FANDOQI_PARENT_ANON_KEY=") }
+            if (parentDefines.size() != 1) throw new IllegalStateException("missing account key")
+            def parentKey = parentDefines[0].substring("FANDOQI_PARENT_ANON_KEY=".length())
+            def parts = parentKey.split("\\.")
+            if (parts.length != 3) throw new IllegalStateException("invalid account key")
+            def claims = new groovy.json.JsonSlurper().parseText(
+                new String(java.util.Base64.urlDecoder.decode(parts[1]), java.nio.charset.StandardCharsets.UTF_8))
+            def providedHash = System.getenv("FANDOQI_PARENT_ANON_SHA256") ?: ""
+            def embeddedHash = java.security.MessageDigest.getInstance("SHA-256")
+                .digest(parentKey.getBytes(java.nio.charset.StandardCharsets.UTF_8))
+                .collect { String.format("%02x", it & 0xff) }.join("")
+            if (claims.role != "anon" || claims.iss != "fandoqi-parent-auth" ||
+                !(providedHash ==~ /[0-9a-f]{64}/) || providedHash != embeddedHash) {
+                throw new IllegalStateException("wrong account key or fingerprint")
+            }
+        } catch (Exception ignored) {
+            throw new GradleException("Fandoqi parent-account release requires the dedicated public anon key and verified FANDOQI_PARENT_ANON_SHA256. Never embed a service-role key.")
+        }
         if (ownerSignIntermediate) {
             if (hasReleaseSigning || releaseSigningSha256 != originalBazaarSigner) {
                 throw new GradleException("Invalid owner-signing intermediate configuration.")
