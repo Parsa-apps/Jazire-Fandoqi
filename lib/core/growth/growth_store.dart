@@ -14,7 +14,7 @@ class GrowthStore {
   GrowthStore._();
 
   static const String hiveKey = 'growth_v62';
-  static const String appVersion = '9.1.0';
+  static const String appVersion = '9.1.1';
 
   static final ValueNotifierLike changes = ValueNotifierLike();
 

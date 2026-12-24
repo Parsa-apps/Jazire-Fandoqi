@@ -2,10 +2,25 @@ import 'package:flutter/material.dart';
 
 class WhatsNew {
   WhatsNew._();
-  static const String version = '۹.۱.۰';
-  static const String versionName = 'ادامهٔ شنیدن';
-  static const String buildNumber = '+۴۱';
+  static const String version = '۹.۱.۱';
+  static const String versionName = 'جزیرهٔ مرتب‌تر';
+  static const String buildNumber = '+۴۲';
   static const List<WhatsNewSection> sections = [
+    WhatsNewSection(
+        id: 'release-polish',
+        title: 'جزیرهٔ مرتب‌تر',
+        emoji: '🌰',
+        color: Color(0xff06685f),
+        items: [
+          WhatsNewItem(
+              emoji: '🏝️',
+              title: 'نشان و دکمه‌های خانه',
+              body: 'نشان جزیره در خانه و آغاز برنامه اصلاح شده و دکمه‌های بالا منظم‌تر کنار هم قرار گرفته‌اند.'),
+          WhatsNewItem(
+              emoji: '🛒',
+              title: 'پرداخت مایکت',
+              body: 'نسخهٔ مایکت از مسیر رسمی همان فروشگاه برای خرید و بازیابی نسخهٔ کامل استفاده می‌کند. آیکون رسمی جزیره نیز تازه شده است.'),
+        ]),
     WhatsNewSection(
         id: 'resume',
         title: 'ادامهٔ شنیدن',
