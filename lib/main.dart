@@ -262,22 +262,31 @@ class _JazirehFandoghiAppState extends State<JazirehFandoghiApp>
 
   Future<void> _openPendingParentAccount() async {
     if (!ParentAccountApi.configured || widget.securityBlocked ||
-        !_revealStarted || !_reveal.isCompleted || _accountRouteOpen ||
+        !_revealStarted || !_reveal.isCompleted ||
         _accountLinkBusy || !mounted) return;
     _accountLinkBusy = true;
     try {
       final pending = await _accountLinks.invokeMethod<bool>('consume') ?? false;
       final nav = navigatorKey.currentState;
-      if (!pending || nav == null || !mounted) return;
+      // Consume a repeated tap even while the parent route is already open.
+      // It must not be queued to reopen the PIN screen on a later resume.
+      if (!pending || nav == null || !mounted || _accountRouteOpen) return;
       _accountRouteOpen = true;
-      await nav.pushNamed('/parent/account');
+      unawaited(_showParentAccount(nav));
     } on PlatformException {
       // App remains usable without the external-link bridge.
     } on MissingPluginException {
       // Widget tests/other platforms do not expose this channel.
     } finally {
-      _accountRouteOpen = false;
       _accountLinkBusy = false;
+    }
+  }
+
+  Future<void> _showParentAccount(NavigatorState nav) async {
+    try {
+      await nav.pushNamed('/parent/account');
+    } finally {
+      _accountRouteOpen = false;
     }
   }
 
