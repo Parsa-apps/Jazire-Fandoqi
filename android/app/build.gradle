@@ -14,6 +14,14 @@ plugins {
 def keystoreProperties = new Properties()
 def keystorePropertiesFile = rootProject.file("key.properties")
 def hasReleaseSigning = keystorePropertiesFile.exists()
+// Explicit compilation-only mode for owner-controlled signing. The private key
+// never leaves the owner. This unsigned intermediate is not installable;
+// runtime verification still requires the original Bazaar certificate.
+def ownerSignIntermediate = System.getenv("FANDOQI_OWNER_SIGN_INTERMEDIATE") == "true"
+def originalBazaarSigner = "f34f0f6ba20fc3ad188d953c0f4ba85db82cfff1ec2d5c24e3f21281f9eb067b"
+if (ownerSignIntermediate && hasReleaseSigning) {
+    throw new GradleException("Owner-signing intermediate and local signing must not be mixed.")
+}
 if (hasReleaseSigning) {
     keystorePropertiesFile.withInputStream { keystoreProperties.load(it) }
 }
@@ -35,7 +43,7 @@ def bazaarRsaPublicKey = billingProperties.getProperty("bazaarRsaPublicKey", "")
 // repackaged APK is always signed with a different certificate.
 // Unit-test/debug compilations without key.properties embed an empty digest.
 // Billing rejects those builds; release packaging itself fails without a key.
-def releaseSigningSha256 = ""
+def releaseSigningSha256 = ownerSignIntermediate ? originalBazaarSigner : ""
 def usesAndroidDebugCertificate = false
 if (hasReleaseSigning) {
     try {
@@ -187,8 +195,13 @@ gradle.taskGraph.whenReady { taskGraph ->
         task.path ==~ /:app:(assemble|bundle).*Release/
     }
     if (releaseRequested) {
-        if (!hasReleaseSigning || !(releaseSigningSha256 ==~ /[0-9a-f]{64}/) ||
-            usesAndroidDebugCertificate || releaseSigningSha256 != "f34f0f6ba20fc3ad188d953c0f4ba85db82cfff1ec2d5c24e3f21281f9eb067b") {
+        if (ownerSignIntermediate) {
+            if (hasReleaseSigning || releaseSigningSha256 != originalBazaarSigner) {
+                throw new GradleException("Invalid owner-signing intermediate configuration.")
+            }
+            logger.warn("UNSIGNED OWNER-SIGNING INTERMEDIATE: do not upload or install.")
+        } else if (!hasReleaseSigning || !(releaseSigningSha256 ==~ /[0-9a-f]{64}/) ||
+            usesAndroidDebugCertificate || releaseSigningSha256 != originalBazaarSigner) {
             throw new GradleException(
                 "The signer must match the published Bazaar 7.5.6 APK. Debug, unsigned or other-signature builds are rejected."
             )
