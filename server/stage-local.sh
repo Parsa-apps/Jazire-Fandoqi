@@ -79,6 +79,14 @@ else:
 print('Anonymous backup access rejected.')
 PY
 python3 "$base/test-stage.py"
+reserve
+mkdir -p -m 700 "$base/private-backups"
+dump="$base/private-backups/fandoqi-stage-$(date -u +%Y%m%d-%H%M%S).dump"
+"${compose[@]}" exec -T db pg_dump -Fc -U postgres postgres > "$dump.part"
+chmod 600 "$dump.part"
+"${compose[@]}" exec -T db pg_restore -l < "$dump.part" >/dev/null
+mv "$dump.part" "$dump"
+echo "Private database backup archive verified (not a restore test)."
 "${compose[@]}" ps
 df -h /
 echo "FANDOQI LOCAL STAGE READY; PUBLIC SIGNUP CLOSED; NICHMARKET UNCHANGED."
