@@ -2,9 +2,9 @@ import 'package:flutter/material.dart';
 
 class WhatsNew {
   WhatsNew._();
-  static const String version = '۹.۱.۰';
+  static const String version = '۹.۱.۱';
   static const String versionName = 'ادامهٔ شنیدن';
-  static const String buildNumber = '+۴۱';
+  static const String buildNumber = '+۴۲';
   static const List<WhatsNewSection> sections = [
     WhatsNewSection(
         id: 'resume',
