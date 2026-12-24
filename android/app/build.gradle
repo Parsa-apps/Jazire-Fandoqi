@@ -179,6 +179,8 @@ android {
             versionNameSuffix "-preview"
         }
         release {
+            // ARM-only production: do not advertise x86 through dependency-only JNI files.
+            ndk { abiFilters 'armeabi-v7a', 'arm64-v8a' }
             // Professional build optimization: minify + shrink resources
             minifyEnabled true
             shrinkResources true
