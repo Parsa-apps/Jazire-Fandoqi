@@ -21,6 +21,29 @@ void main() {
     expect(jsonEncode(data), isNot(contains('receipt')));
   });
 
+  test('restoring profiles keeps device parent PIN and restores each child', () async {
+    GameData.updateProfile(name: 'First', avatarIcon: '😊', age: 6);
+    GameData.stars = 23;
+    GrowthStore.activeSiblingId = 'one';
+    GrowthStore.siblings = [
+      {'id':'one', 'name':'First', 'age':6, 'avatar':'😊'},
+      {'id':'two', 'name':'Second', 'age':7, 'avatar':'🐿️'},
+    ];
+    GrowthStore.siblingSnapshots = {
+      'two': {'childName':'Second', 'childAge':7, 'stars':12},
+    };
+    final data = ParentCloudBackup.snapshot();
+    GameData.parentPinHash = 'device-only-pin-hash';
+    GameData.stars = 0;
+    GrowthStore.siblings = [];
+    await ParentCloudBackup.restore(data);
+    expect(GameData.parentPinHash, 'device-only-pin-hash');
+    expect(GameData.childName, 'First');
+    expect(GameData.stars, 23);
+    expect(GrowthStore.siblings.length, 2);
+    expect(GrowthStore.siblingSnapshots['two']?['stars'], 12);
+  });
+
   test('strong passphrase required; ciphertext is private and authentic',
       () async {
     GameData.updateProfile(name:'TestChild', avatarIcon:'😊');

@@ -1,0 +1,11 @@
+{
+  "name": "fandoqi-account-rls-test",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "node verify_parent_rls.mjs"
+  },
+  "devDependencies": {
+    "@electric-sql/pglite": "0.6.4"
+  }
+}

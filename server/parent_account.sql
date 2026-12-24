@@ -6,8 +6,18 @@ create table if not exists public.parent_backups (
   updated_at timestamptz not null default now(),
   constraint parent_backup_size check (
     octet_length(encrypted::text) <= 1500000 and jsonb_typeof(encrypted) = 'object'
-    and encrypted->>'v' = '1'
-    and encrypted ?& array['salt','nonce','mac','ciphertext']
+    and encrypted ?& array['v','salt','nonce','mac','ciphertext']
+    and encrypted - array['v','salt','nonce','mac','ciphertext'] = '{}'::jsonb
+    and jsonb_typeof(encrypted->'v') = 'number' and encrypted->>'v' = '1'
+    and jsonb_typeof(encrypted->'salt') = 'string'
+    and (encrypted->>'salt') ~ '^[A-Za-z0-9+/]{22}==$'
+    and jsonb_typeof(encrypted->'nonce') = 'string'
+    and (encrypted->>'nonce') ~ '^[A-Za-z0-9+/]{16}$'
+    and jsonb_typeof(encrypted->'mac') = 'string'
+    and (encrypted->>'mac') ~ '^[A-Za-z0-9+/]{22}==$'
+    and jsonb_typeof(encrypted->'ciphertext') = 'string'
+    and char_length(encrypted->>'ciphertext') between 4 and 1048576
+    and (encrypted->>'ciphertext') ~ '^[A-Za-z0-9+/]+={0,2}$'
   )
 );
 alter table public.parent_backups enable row level security;
