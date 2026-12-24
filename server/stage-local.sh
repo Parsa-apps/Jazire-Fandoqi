@@ -14,7 +14,7 @@ if [ -e "$base" ]; then
 else
   if ss -ltn | grep -Eq ':(18092|18093)[[:space:]]'; then echo "STOP: loopback port already used"; exit 1; fi
   mkdir -m 700 "$base"
-  cp "$here/compose.yml" "$here/parent_account.sql" "$base/"
+  cp "$here/compose.yml" "$here/parent_account.sql" "$here/test-stage.py" "$base/"
   cp -a "$here/db-init" "$here/account-web" "$base/"
   mkdir -m 700 "$base/database"
   python3 - "$base" <<'PY'
@@ -68,6 +68,7 @@ else:
  raise SystemExit('STOP: anonymous backup access not rejected')
 print('Anonymous backup access rejected.')
 PY
+python3 "$base/test-stage.py"
 "${compose[@]}" ps
 df -h /
 echo "FANDOQI LOCAL STAGE READY; PUBLIC SIGNUP CLOSED; NICHMARKET UNCHANGED."
