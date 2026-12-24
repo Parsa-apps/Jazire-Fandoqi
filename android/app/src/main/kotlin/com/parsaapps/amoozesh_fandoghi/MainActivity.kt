@@ -33,6 +33,23 @@ class MainActivity : FlutterFragmentActivity() {
     }
     private var purchaseInProgress = false
     private var pendingBackupResult: MethodChannel.Result? = null
+    private var pendingParentAccountLink = false
+    private var parentAccountChannel: MethodChannel? = null
+
+    private fun isParentAccountLink(intent: Intent?): Boolean {
+        val uri = intent?.data ?: return false
+        return intent.action == Intent.ACTION_VIEW && uri.scheme == "fandoqi" &&
+            uri.host == "account" && uri.path == "/login" &&
+            uri.query == null && uri.fragment == null && uri.port == -1 && uri.userInfo == null
+    }
+
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        if (isParentAccountLink(intent)) {
+            pendingParentAccountLink = true
+            parentAccountChannel?.invokeMethod("open", null)
+        }
+    }
 
     /** Build channel determines the store. */
     private val vendor: StoreVendor by lazy(LazyThreadSafetyMode.NONE) {
@@ -84,6 +101,15 @@ class MainActivity : FlutterFragmentActivity() {
 
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
         super.configureFlutterEngine(flutterEngine)
+        if (isParentAccountLink(intent)) pendingParentAccountLink = true
+        parentAccountChannel = MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "kudake_iran/parent_account_link")
+        parentAccountChannel?.setMethodCallHandler { call, result ->
+            if (call.method == "consume") {
+                val pending = pendingParentAccountLink
+                pendingParentAccountLink = false
+                result.success(pending)
+            } else result.notImplemented()
+        }
         if (productionBillingAllowed) bazaar.connect()
         // 🌐 نمایش فایل‌های HTML پیوست‌شده (لایو والپیپر و اپ جادویی) داخل اپ
         flutterEngine.platformViewsController.registry
@@ -154,9 +180,14 @@ class MainActivity : FlutterFragmentActivity() {
             .setMethodCallHandler { call, result ->
                 val store = SecureStore(applicationContext)
                 when (call.method) {
+                    "hasStrongStorage" -> result.success(android.os.Build.VERSION.SDK_INT >= 23)
                     "write" -> {
                         val key = call.argument<String>("key") ?: ""
                         val value = call.argument<String>("value") ?: ""
+                        if (key == "fandoqi_parent_refresh_v1" && android.os.Build.VERSION.SDK_INT < 23) {
+                            result.error("NO_KEYSTORE", "Encrypted storage required", null)
+                            return@setMethodCallHandler
+                        }
                         store.write(key, value)
                         result.success(null)
                     }

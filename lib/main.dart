@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:ui';
 
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:jazireh_fandoghi/app/app_fonts.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
@@ -68,6 +69,7 @@ import 'features/sel/sel_hub_screen.dart';
 import 'features/gateway/learning_library_screen.dart';
 import 'features/stage_map/stage_map_screen.dart';
 import 'features/parent/parent_hub.dart';
+import 'core/account/parent_account_api.dart';
 import 'features/splash/splash_screen.dart';
 import 'features/tutorial/app_tutorial_screen.dart';
 import 'features/shop/game_access_gate.dart';
@@ -186,6 +188,9 @@ class _JazirehFandoghiAppState extends State<JazirehFandoghiApp>
   /// و آرام نمایان شود (و تعویض مسیر زیر آن دیده نشود).
   late final AnimationController _reveal;
   bool _revealStarted = false;
+  bool _accountRouteOpen = false;
+  bool _accountLinkBusy = false;
+  static const _accountLinks = MethodChannel('kudake_iran/parent_account_link');
 
   /// ⭐ نسخه ۷: جشن سراسری ارتقای «سطح جزیره» — در هر صفحه‌ای که
   /// کودک پیشرفت کند (بازی‌های قدیمی و جدید) یک‌بار جشن گرفته می‌شود.
@@ -196,6 +201,12 @@ class _JazirehFandoghiAppState extends State<JazirehFandoghiApp>
     super.initState();
     WidgetsBinding.instance.addObserver(this);
     _startup = widget.startupCoordinator ?? StartupCoordinator();
+    if (ParentAccountApi.configured && !widget.securityBlocked) {
+      _accountLinks.setMethodCallHandler((call) async {
+        if (call.method == 'open') await _openPendingParentAccount();
+        return null;
+      });
+    }
     _reveal = AnimationController(
       vsync: this,
       duration: const Duration(milliseconds: 520),
@@ -244,7 +255,30 @@ class _JazirehFandoghiAppState extends State<JazirehFandoghiApp>
     if (!widget.securityBlocked) FandoghiIntro.requestIfPending();
     _revealStarted = true;
     _reveal.value = 0;
-    _reveal.forward();
+    _reveal.forward().whenComplete(() {
+      if (mounted) unawaited(_openPendingParentAccount());
+    });
+  }
+
+  Future<void> _openPendingParentAccount() async {
+    if (!ParentAccountApi.configured || widget.securityBlocked ||
+        !_revealStarted || !_reveal.isCompleted || _accountRouteOpen ||
+        _accountLinkBusy || !mounted) return;
+    _accountLinkBusy = true;
+    try {
+      final pending = await _accountLinks.invokeMethod<bool>('consume') ?? false;
+      final nav = navigatorKey.currentState;
+      if (!pending || nav == null || !mounted) return;
+      _accountRouteOpen = true;
+      await nav.pushNamed('/parent/account');
+    } on PlatformException {
+      // App remains usable without the external-link bridge.
+    } on MissingPluginException {
+      // Widget tests/other platforms do not expose this channel.
+    } finally {
+      _accountRouteOpen = false;
+      _accountLinkBusy = false;
+    }
   }
 
   @override
@@ -252,6 +286,7 @@ class _JazirehFandoghiAppState extends State<JazirehFandoghiApp>
     // فاز ۷: هنگام برگشت از پس‌زمینه، تم و فونت به‌روز می‌شوند
     if (state == AppLifecycleState.resumed) {
       _themeController.refresh();
+      unawaited(_openPendingParentAccount());
     }
   }
 
@@ -259,6 +294,7 @@ class _JazirehFandoghiAppState extends State<JazirehFandoghiApp>
   void dispose() {
     GameData.changes.removeListener(_onGameDataChanged);
     WidgetsBinding.instance.removeObserver(this);
+    if (ParentAccountApi.configured) _accountLinks.setMethodCallHandler(null);
     _reveal.dispose();
     if (widget.startupCoordinator == null) _startup.dispose();
     _themeController.dispose();
@@ -482,6 +518,7 @@ class _JazirehFandoghiAppState extends State<JazirehFandoghiApp>
         '/buddy_chat': (context) => const BuddyChatScreen(),
         '/stickers': (context) => const StickerAlbumScreen(),
         '/parent': (context) => const ParentHub(),
+        '/parent/account': (context) => const ParentHub(openAccount: true),
         '/about': (context) => const AboutScreen(),
         '/privacy': (context) => const PrivacyPolicyScreen(),
         '/life-skills': (context) => GameAccessGate(

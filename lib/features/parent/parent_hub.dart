@@ -29,7 +29,8 @@ import 'tabs/parent_tools_tab.dart';
 /// FLAG_SECURE برای جلوگیری از اسکرین‌شات/ضبط.
 /// ═══════════════════════════════════════════════════════════════
 class ParentHub extends StatefulWidget {
-  const ParentHub({super.key});
+  const ParentHub({super.key, this.openAccount = false});
+  final bool openAccount;
 
   @override
   State<ParentHub> createState() => _ParentHubState();
@@ -48,7 +49,8 @@ class _ParentHubState extends State<ParentHub>
   void initState() {
     super.initState();
     WidgetsBinding.instance.addObserver(this);
-    _tabController = TabController(length: 6, vsync: this);
+    _currentIndex = widget.openAccount ? 5 : 0;
+    _tabController = TabController(length: 6, vsync: this, initialIndex: _currentIndex);
     _tabController.addListener(() {
       if (!_tabController.indexIsChanging) {
         setState(() => _currentIndex = _tabController.index);
@@ -365,7 +367,7 @@ class _ParentHubState extends State<ParentHub>
             const ParentTimeTab(),
             const ParentContentTab(),
             const ParentChildrenTab(),
-            ParentToolsTab(askPin: _askPin, onSetupPin: _setupPin),
+            ParentToolsTab(askPin: _askPin, onSetupPin: _setupPin, openAccount: widget.openAccount),
           ],
         ),
       ),

@@ -11,6 +11,8 @@ import '../../../core/game_data.dart';
 import '../../../core/growth/growth.dart';
 import '../../../shared/widgets/theme_selector_widget.dart';
 import '../widgets/parent_widgets.dart';
+import '../widgets/parent_account_card.dart';
+import '../../../core/account/parent_account_api.dart';
 
 /// تب ابزار: بکاپ امن، پین، گزارش خطا، حریم خصوصی، پشتیبانی و تم.
 class ParentToolsTab extends StatefulWidget {
@@ -19,11 +21,13 @@ class ParentToolsTab extends StatefulWidget {
     required String subtitle,
   }) askPin;
   final VoidCallback onSetupPin;
+  final bool openAccount;
 
   const ParentToolsTab({
     super.key,
     required this.askPin,
     required this.onSetupPin,
+    this.openAccount = false,
   });
 
   @override
@@ -36,6 +40,10 @@ class _ParentToolsTabState extends State<ParentToolsTab> {
     return ListView(
       padding: const EdgeInsets.fromLTRB(16, 8, 16, 32),
       children: [
+        if (ParentAccountApi.configured) ...[
+          ParentAccountCard(initiallyExpanded: widget.openAccount),
+          const SizedBox(height: 16),
+        ],
         // بکاپ
         ParentCard(
           child: Column(
@@ -45,7 +53,7 @@ class _ParentToolsTabState extends State<ParentToolsTab> {
                 emoji: '💾',
                 title: 'بکاپ امن پیشرفت',
                 subtitle:
-                    'فایل رمزنگاری‌شده‌ی .parsa با استاندارد AES-256-GCM. رمز فایل همان پین والدین است؛ هیچ نسخه‌ای روی سرور نیست.',
+                    'فایل رمزنگاری‌شده‌ی .parsa با استاندارد AES-256-GCM. رمز فایل محلی همان پین والدین است؛ این ابزار فایل را به اینترنت نمی‌فرستد.',
               ),
               const SizedBox(height: 12),
               Row(

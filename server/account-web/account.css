@@ -1,0 +1,39 @@
+@font-face{font-family:Vazirmatn;src:url('/assets/fonts/Vazirmatn-Variable.woff2') format('woff2');font-display:swap;font-weight:100 900}
+:root{color-scheme:light;--navy:#0b1730;--blue:#19334e;--gold:#edc477;--emerald:#087f65;--ink:#17233a;--muted:#607189;--surface:#fff}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;min-height:100vh;background:radial-gradient(circle at 20% 5%,#1d3c54,transparent 35%),linear-gradient(145deg,#071222,#122e43);font-family:Vazirmatn,Tahoma,Arial,sans-serif;color:var(--ink);font-weight:500;line-height:1.9}
+.shell{width:min(560px,100%);margin:0 auto;padding:24px 16px 30px}
+.hero{text-align:center;border:1px solid #eac57844;border-radius:28px;background:linear-gradient(155deg,#162d47,#081428 65%);padding:24px 20px 30px;color:white;box-shadow:0 16px 55px #0005}
+.brandmark{display:block;width:130px;height:130px;object-fit:contain;margin:0 auto 6px}
+.wordmark{font-family:Arial,sans-serif;font-weight:900;letter-spacing:2px;font-size:23px}
+.wordmark span{color:var(--gold)}
+.eyebrow{margin:5px 0 0;color:#a8f0d8;font-size:13px;font-weight:700}
+.hero h1{font-size:clamp(23px,6vw,32px);line-height:1.55;margin:10px 0;color:#fff;font-weight:850}
+.tagline{font-size:14px;color:#dbe7f2;margin:0}
+.card{margin-top:16px;background:var(--surface);border-radius:24px;padding:24px 22px;box-shadow:0 16px 50px #0004}
+.pill{display:inline-block;background:#e6f4ee;color:#08694f;padding:4px 12px;border-radius:30px;font-size:12px;font-weight:800}
+h2{font-size:23px;line-height:1.6;margin:13px 0 8px;color:var(--navy);font-weight:850}
+#description{font-size:14px;color:#42536b;margin:0 0 20px}
+label{display:block;font-weight:650;font-size:14px;margin:12px 0 5px}
+input{width:100%;height:54px;padding:12px 15px;border:1px solid #c9d5df;background:#fafcfe;border-radius:13px;font:inherit;color:var(--ink);outline:none}
+input:focus{border-color:var(--emerald);box-shadow:0 0 0 3px #087f6525}
+.field{position:relative}
+.field input{padding-right:78px}
+#toggle{position:absolute;right:9px;top:8px;height:38px;border:0;border-radius:10px;background:#e6f4ee;color:#08765d;padding:0 12px;font:inherit;font-size:13px;cursor:pointer}
+.hint{font-size:12px;color:var(--muted);margin:8px 0 18px}
+.primary{display:block;width:100%;min-height:54px;border:0;background:linear-gradient(100deg,#09654f,#087f65);color:#fff;font:inherit;font-weight:800;border-radius:14px;padding:13px;cursor:pointer;box-shadow:0 7px 18px #087f6529}
+.primary:disabled{opacity:.55;cursor:wait}
+.primary:focus-visible,#toggle:focus-visible,a:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
+#message{font-size:14px;padding:13px;border-radius:12px;background:#eef8f3;color:#0b6049;line-height:1.9}
+#next-step{margin-top:16px;text-align:center}
+.app-link{display:flex;align-items:center;justify-content:center;text-decoration:none;min-height:54px}
+.app-help{font-size:12px;color:var(--muted);margin:12px 0 4px}
+.download-link{color:#09654f;font-size:13px;font-weight:750;text-underline-offset:3px}
+#message.error{background:#fff0ee;color:#912b2b}
+.footnote{border-top:1px solid #e4e9f0;padding-top:16px;margin:22px 0 0;font-size:12px;color:#68778a}
+footer{display:flex;flex-direction:column;align-items:center;color:#c5d4e4;font-size:12px;margin:20px 0}
+footer a{color:var(--gold);text-decoration:none}
+@media(min-width:650px){.shell{padding-top:46px}.card{padding:30px}}
+
+.fandoqi-mark { max-width: 100%; height: auto; }

@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="referrer" content="no-referrer">
+  <meta name="theme-color" content="#0b1730">
+  <title>حساب پارسا اپس | جزیره فندقی</title>
+  <link rel="icon" href="assets/parsa-logo.png">
+  <link rel="stylesheet" href="account.css">
+  <script src="account.js" defer></script>
+</head>
+<body>
+  <main class="shell">
+    <section class="hero" aria-label="پارسا اپس">
+      <img class="brandmark" src="assets/parsa-logo.png" alt="لوگوی پارسا اپس" width="130" height="130">
+      <div class="wordmark" dir="ltr">PARSA <span>APPS</span></div>
+      <img src="assets/fandoqi-logo.webp" alt="جزیره فندقی" width="220" height="167" class="fandoqi-mark">
+      <p class="eyebrow">حساب والدین • جزیره فندقی</p>
+      <h1>حساب امن والدین، همراه فندقی</h1>
+      <p class="tagline">تأیید حساب و مدیریت رمز عبور، در دامنه رسمی پارسا اپس</p>
+    </section>
+    <section class="card">
+      <div class="pill" aria-hidden="true">● &nbsp; حساب کاربری</div>
+      <h2 id="heading">به حساب پارسا اپس خوش آمدید</h2>
+      <p id="description">برای تأیید ایمیل یا بازیابی رمز، لینک اختصاصی ارسال‌شده به ایمیل‌تان را باز کنید.</p>
+      <button id="verify" type="button" class="primary" hidden>تأیید حساب</button>
+      <form id="reset" hidden>
+        <label for="password">رمز عبور جدید</label>
+        <div class="field">
+          <input id="password" type="password" autocomplete="new-password" minlength="12" maxlength="128" required dir="ltr">
+          <button type="button" id="toggle" aria-controls="password" aria-pressed="false">نمایش</button>
+        </div>
+        <label for="confirm">تکرار رمز جدید</label>
+        <input id="confirm" type="password" autocomplete="new-password" minlength="12" maxlength="128" required dir="ltr">
+        <p class="hint">رمز عبور باید حداقل ۱۲ کاراکتر داشته باشد.</p>
+        <button id="submit" class="primary" type="submit">ذخیره رمز عبور جدید</button>
+      </form>
+      <p id="message" aria-live="polite" role="status" hidden></p>
+      <div id="next-step" hidden>
+        <a id="open-app" class="primary app-link" href="fandoqi://account/login">ورود به جزیره فندقی</a>
+        <p class="app-help">اگر برنامه باز نشد، نسخه جدید جزیره فندقی را نصب یا به‌روزرسانی کنید.</p>
+        <a class="download-link" href="https://parsa-apps.ir/#projects">دانلود یا به‌روزرسانی برنامه</a>
+      </div>
+      <p class="footnote">پارسا اپس هرگز رمز عبور شما را از طریق ایمیل درخواست نمی‌کند.</p>
+    </section>
+    <footer><span>طراحی و توسعه توسط پارسا اپس</span><a href="https://parsa-apps.ir/">وب‌سایت پارسا اپس</a></footer>
+  </main>
+</body>
+</html>
