@@ -1,8 +1,12 @@
 name: PARSA official Fandoqi baseline build
-run-name: parsa-fandoqi-official-${{ inputs.market }}
+run-name: parsa-fandoqi-official-${{ inputs.market }}-${{ inputs.request_id }}
 on:
   workflow_dispatch:
     inputs:
+      request_id:
+        description: Unique team request ID
+        required: true
+        type: string
       market:
         description: Build the verified existing release for one store (not a new version)
         required: true
@@ -31,8 +35,10 @@ jobs:
         shell: bash
         env:
           MARKET: ${{ inputs.market }}
+          REQUEST_ID: ${{ inputs.request_id }}
         run: |
           set -euo pipefail
+          [[ "$REQUEST_ID" =~ ^[0-9a-f]{24}$ ]]
           case "$MARKET" in
             bazaar) SHA=9c6234513248c064ec6a43cb73c37785ed671bfd ;;
             myket) SHA=4256a863fd73865e881fcc3038a6283917bf32ef ;;
