@@ -1,0 +1,158 @@
+name: PARSA official Fandoqi baseline build
+run-name: parsa-fandoqi-official-${{ inputs.market }}
+on:
+  workflow_dispatch:
+    inputs:
+      market:
+        description: Build the verified existing release for one store (not a new version)
+        required: true
+        type: choice
+        options:
+          - bazaar
+          - myket
+permissions: {}
+concurrency:
+  group: parsa-fandoqi-official-baseline
+  cancel-in-progress: false
+
+jobs:
+  compile:
+    if: github.event.repository.private == true
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    permissions:
+      contents: read
+    outputs:
+      source: ${{ steps.source.outputs.sha }}
+      market: ${{ steps.source.outputs.market }}
+    steps:
+      - name: Choose only the verified official baseline
+        id: source
+        shell: bash
+        env:
+          MARKET: ${{ inputs.market }}
+        run: |
+          set -euo pipefail
+          case "$MARKET" in
+            bazaar) SHA=9c6234513248c064ec6a43cb73c37785ed671bfd ;;
+            myket) SHA=4256a863fd73865e881fcc3038a6283917bf32ef ;;
+            *) exit 1 ;;
+          esac
+          printf 'sha=%s\nmarket=%s\n' "$SHA" "$MARKET" >> "$GITHUB_OUTPUT"
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ steps.source.outputs.sha }}
+          persist-credentials: false
+      - name: Verify source and version
+        env:
+          SOURCE_SHA: ${{ steps.source.outputs.sha }}
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$SOURCE_SHA"
+          grep -Fxq 'version: 9.1.1+42' pubspec.yaml
+          test ! -f android/key.properties
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: '3.24.3'
+          channel: stable
+          cache: false
+      - name: Test without signing credentials
+        run: |
+          set -euo pipefail
+          flutter pub get
+          flutter analyze --no-fatal-infos --no-fatal-warnings
+          flutter test --reporter compact
+      - name: Build unsigned production intermediate
+        env:
+          MARKET: ${{ steps.source.outputs.market }}
+          FANDOQI_OWNER_SIGN_INTERMEDIATE: 'true'
+        run: |
+          set -euo pipefail
+          flutter build apk --release --flavor "$MARKET"
+          mkdir -p intermediate
+          APK="build/app/outputs/flutter-apk/app-$MARKET-release.apk"
+          if [ ! -s "$APK" ]; then APK="build/app/outputs/apk/$MARKET/release/app-$MARKET-release-unsigned.apk"; fi
+          test -s "$APK"
+          cp "$APK" intermediate/unsigned.apk
+          (cd intermediate; sha256sum unsigned.apk > SHA256SUMS)
+      - uses: actions/upload-artifact@v4
+        with:
+          name: unsigned-fandoqi-${{ steps.source.outputs.market }}
+          path: intermediate/
+          if-no-files-found: error
+          retention-days: 1
+
+  sign:
+    if: github.event.repository.private == true
+    needs: compile
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions: {}
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: unsigned-fandoqi-${{ needs.compile.outputs.market }}
+          path: intermediate
+      - name: Verify input and Android build tools
+        shell: bash
+        run: |
+          set -euo pipefail
+          (cd intermediate; sha256sum -c SHA256SUMS)
+          BT="$ANDROID_HOME/build-tools/35.0.0"
+          if [ ! -x "$BT/apksigner" ]; then sdkmanager 'build-tools;35.0.0'; fi
+          test -x "$BT/apksigner"
+          test -x "$BT/aapt"
+          test -x "$BT/zipalign"
+          badging=$("$BT/aapt" dump badging intermediate/unsigned.apk)
+          [[ "$badging" == *"name='com.parsaapps.amoozesh_fandoghi'"* ]]
+          [[ "$badging" == *"versionCode='42'"* ]]
+          [[ "$badging" == *"versionName='9.1.1'"* ]]
+          if "$BT/apksigner" verify intermediate/unsigned.apk >/dev/null 2>&1; then
+            echo 'Unexpected already-signed intermediate; stopped.'
+            exit 1
+          fi
+          "$BT/zipalign" -P 16 -f 4 intermediate/unsigned.apk intermediate/aligned.apk
+      - name: Sign on isolated runner; no app checkout or app code executed
+        shell: bash
+        env:
+          KS: ${{ secrets.KEYSTORE_B64 }}
+          PASS: ${{ secrets.KEYSTORE_PASSWORD }}
+          MARKET: ${{ needs.compile.outputs.market }}
+          SOURCE: ${{ needs.compile.outputs.source }}
+        run: |
+          set -euo pipefail
+          set +x
+          umask 077
+          test -n "$KS" && test -n "$PASS"
+          d=$(mktemp -d "$RUNNER_TEMP/parsa-sign.XXXXXX")
+          trap 'rm -rf -- "$d"' EXIT
+          printf '%s' "$KS" | base64 -d > "$d/release.jks"
+          unset KS
+          keytool -exportcert -alias fandoghi -keystore "$d/release.jks" -storepass:env PASS -file "$d/cert.der" >/dev/null 2>&1
+          expected=f34f0f6ba20fc3ad188d953c0f4ba85db82cfff1ec2d5c24e3f21281f9eb067b
+          test "$(sha256sum "$d/cert.der" | cut -d' ' -f1)" = "$expected"
+          mkdir -p final
+          BT="$ANDROID_HOME/build-tools/35.0.0"
+          APK="final/Jazire-Fandoqi-9.1.1-$MARKET-OFFICIAL.apk"
+          "$BT/apksigner" sign --ks "$d/release.jks" --ks-key-alias fandoghi --ks-pass env:PASS --key-pass env:PASS --out "$APK" intermediate/aligned.apk
+          unset PASS
+          "$BT/apksigner" verify --verbose --print-certs "$APK" > final/signature.txt
+          grep -Fq "Signer #1 certificate SHA-256 digest: $expected" final/signature.txt
+          grep -Eq '^Verified using v2 scheme.*: true$' final/signature.txt
+          "$BT/zipalign" -c -P 16 4 "$APK"
+          "$BT/aapt" dump badging "$APK" > final/package.txt
+          grep -Fq "name='com.parsaapps.amoozesh_fandoghi'" final/package.txt
+          grep -Fq "versionCode='42'" final/package.txt
+          grep -Fq "versionName='9.1.1'" final/package.txt
+          printf 'source=%s\nmarket=%s\nversion=9.1.1+42\nExisting-version signing baseline, not a new update. No store publication.\n' "$SOURCE" "$MARKET" > final/build-info.txt
+          (cd final; sha256sum *.apk > SHA256SUMS)
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Fandoqi-OFFICIAL-${{ needs.compile.outputs.market }}
+          path: final/
+          if-no-files-found: error
+          retention-days: 7
