@@ -1,0 +1,28 @@
+name: PARSA official certificate check
+on:
+  workflow_dispatch:
+permissions: {}
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Check existing shared Bazaar and Myket signer; no checkout
+        shell: bash
+        env:
+          KS: ${{ secrets.KEYSTORE_B64 }}
+          PASS: ${{ secrets.KEYSTORE_PASSWORD }}
+        run: |
+          set -euo pipefail
+          set +x
+          umask 077
+          test -n "$KS" && test -n "$PASS"
+          d=$(mktemp -d "$RUNNER_TEMP/parsa-cert.XXXXXX")
+          trap 'rm -rf -- "$d"' EXIT
+          printf '%s' "$KS" | base64 -d > "$d/release.jks"
+          unset KS
+          keytool -exportcert -alias fandoghi -keystore "$d/release.jks" -storepass:env PASS -file "$d/cert.der" >/dev/null 2>&1
+          actual=$(sha256sum "$d/cert.der" | cut -d' ' -f1 | tr '[:lower:]' '[:upper:]')
+          test "$actual" = F34F0F6BA20FC3AD188D953C0F4BA85DB82CFFF1EC2D5C24E3F21281F9EB067B || { echo "Official certificate mismatch"; exit 1; }
+          echo "Official Bazaar/Myket certificate confirmed: $actual"
+          echo "No APK signed or published during this check."
