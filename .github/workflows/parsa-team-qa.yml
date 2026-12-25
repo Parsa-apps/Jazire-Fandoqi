@@ -1,0 +1,70 @@
+name: Parsa Team QA preview
+run-name: parsa-qa-${{ inputs.request_id }}
+on:
+  workflow_dispatch:
+    inputs:
+      source_sha:
+        description: Exact reviewed source commit
+        required: true
+        type: string
+      request_id:
+        description: Team request ID
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+concurrency:
+  group: parsa-team-qa
+  cancel-in-progress: false
+
+jobs:
+  preview:
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    steps:
+      - name: Validate request
+        env:
+          SOURCE_SHA: ${{ inputs.source_sha }}
+          REQUEST_ID: ${{ inputs.request_id }}
+        run: |
+          set -euo pipefail
+          [[ "$SOURCE_SHA" =~ ^[0-9a-f]{40}$ ]]
+          [[ "$REQUEST_ID" =~ ^[0-9a-f]{24}$ ]]
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.source_sha }}
+          persist-credentials: false
+      - name: Verify source
+        env:
+          SOURCE_SHA: ${{ inputs.source_sha }}
+        run: test "$(git rev-parse HEAD)" = "$SOURCE_SHA"
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - name: Set up Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          flutter-version: '3.24.3'
+          channel: stable
+          cache: false
+      - run: flutter pub get
+      - run: flutter analyze --no-fatal-infos --no-fatal-warnings
+      - run: flutter test --reporter compact
+      - run: flutter build apk --debug --flavor myket
+      - name: Verify artifact and write checksum
+        run: |
+          set -euo pipefail
+          mkdir -p preview-artifacts
+          cp build/app/outputs/flutter-apk/app-myket-debug.apk preview-artifacts/
+          cd preview-artifacts
+          sha256sum *.apk > SHA256SUMS.txt
+          printf '%s\n' 'TEST/DEBUG APK ONLY. Not for store upload, production purchases, or release.' > README.txt
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Fandoqi-preview
+          path: preview-artifacts/
+          if-no-files-found: error
+          retention-days: 3
