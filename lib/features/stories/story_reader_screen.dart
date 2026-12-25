@@ -19,6 +19,8 @@ import '../../core/logger_service.dart';
 import '../../shared/widgets/child_touch_target.dart';
 import '../../shared/widgets/particle_celebration.dart';
 import '../../shared/widgets/star_field.dart';
+import 'cinematic_story_catalog.dart';
+import 'cinematic_story_player.dart';
 import 'widgets/story_page_illustration.dart';
 import 'widgets/story_quiz_modal.dart';
 
@@ -27,16 +29,42 @@ import 'widgets/story_quiz_modal.dart';
 /// متن صفحه ساکن و یکدست است (بدون هایلایت متحرک/انتخاب کلمه‌به‌کلمه) تا
 /// تمرکز کودک روی شنیدن روایت بماند؛ حالت قصه شب، پخش خودکار و مسابقه پابرجاست.
 /// ═══════════════════════════════════════════════════════════════
+/// Original story routes and entitlement gates remain unchanged.
+/// The 24 children's stories start with their bundled cinematic video.
+/// Decodable stories and a playback-error fallback keep the existing reader.
 class StoryReaderScreen extends StatefulWidget {
+  const StoryReaderScreen({super.key, required this.story});
   final ChildrenStory story;
 
-  const StoryReaderScreen({super.key, required this.story});
-
   @override
-  State<StoryReaderScreen> createState() => _StoryReaderScreenState();
+  State<StoryReaderScreen> createState() => _StoryExperienceState();
 }
 
-class _StoryReaderScreenState extends State<StoryReaderScreen> {
+class _StoryExperienceState extends State<StoryReaderScreen> {
+  bool _fallback = false;
+
+  @override
+  Widget build(BuildContext context) {
+    if (!_fallback && CinematicStoryCatalog.assetFor(widget.story.id) != null) {
+      return CinematicStoryPlayer(
+        story: widget.story,
+        onAudioFallback: () => setState(() => _fallback = true),
+      );
+    }
+    return _AudioStoryReaderScreen(story: widget.story);
+  }
+}
+
+class _AudioStoryReaderScreen extends StatefulWidget {
+  final ChildrenStory story;
+
+  const _AudioStoryReaderScreen({required this.story});
+
+  @override
+  State<_AudioStoryReaderScreen> createState() => _StoryReaderScreenState();
+}
+
+class _StoryReaderScreenState extends State<_AudioStoryReaderScreen> {
   late final PageController _pageController;
   int _currentPageIndex = 0;
   bool _isSpeaking = false;
