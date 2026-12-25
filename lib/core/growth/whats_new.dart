@@ -2,10 +2,21 @@ import 'package:flutter/material.dart';
 
 class WhatsNew {
   WhatsNew._();
-  static const String version = '۹.۱.۱';
-  static const String versionName = 'جزیرهٔ مرتب‌تر';
-  static const String buildNumber = '+۴۲';
+  static const String version = '۹.۲.۰';
+  static const String versionName = 'جزیرهٔ قصه‌های تصویری';
+  static const String buildNumber = '+۴۳';
   static const List<WhatsNewSection> sections = [
+    WhatsNewSection(
+        id: 'cinematic-offline',
+        title: 'قصه‌های تصویری آفلاین',
+        emoji: '🎬',
+        color: Color(0xff06685f),
+        items: [
+          WhatsNewItem(
+              emoji: '🌰',
+              title: '۲۴ قصهٔ سینمایی',
+              body: 'روی قصه بزن تا ویدیوی آن بدون اینترنت پخش شود. همان قصه‌های رایگان و نسخهٔ کامل، با ترتیب قبلی.')
+        ]),
     WhatsNewSection(
         id: 'release-polish',
         title: 'جزیرهٔ مرتب‌تر',
@@ -43,7 +54,7 @@ class WhatsNew {
               emoji: '📚',
               title: 'با هم گوش کنیم',
               body:
-                  'از دنیاهای جزیره، قصه‌ها، شعرها و قرآن را باز کن. برای ۲۴ قصه و ۲۴ شعر صدا داریم و می‌توانی تلاوت ۱۶ سوره را آفلاین بشنوی.')
+                  'از دنیاهای جزیره، قصه‌ها، شعرها و قرآن را باز کن. برای ۲۴ قصه ویدیو و برای ۲۴ شعر صدا داریم و می‌توانی تلاوت ۱۶ سوره را آفلاین بشنوی.')
         ]),
     WhatsNewSection(
         id: 'worlds',
