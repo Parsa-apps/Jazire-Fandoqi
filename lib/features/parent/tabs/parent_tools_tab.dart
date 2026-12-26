@@ -240,6 +240,44 @@ class _ParentToolsTabState extends State<ParentToolsTab> {
         ),
         const SizedBox(height: 16),
 
+        // کانال رسمی — فقط در مرکز قفل‌شدهٔ والدین
+        ParentCard(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              const SectionTitle(
+                emoji: '📣',
+                title: 'کانال رسمی پارسا اپس',
+                subtitle:
+                    'برای خبرهای تازه، آموزش و سرگرمی خانواده‌ها همراه ما باشید.',
+              ),
+              const SizedBox(height: 8),
+              const Text(
+                '@Parsa_Apps_ir',
+                textDirection: TextDirection.ltr,
+              ),
+              const SizedBox(height: 12),
+              SizedBox(
+                width: double.infinity,
+                child: FilledButton.icon(
+                  onPressed: _openTelegramChannel,
+                  icon: const Icon(Icons.send_rounded),
+                  label: const Text('عضویت در کانال تلگرام'),
+                  style: FilledButton.styleFrom(
+                    backgroundColor: const Color(0xFF116A9B),
+                    foregroundColor: Colors.white,
+                    padding: const EdgeInsets.symmetric(vertical: 14),
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(14),
+                    ),
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ),
+        const SizedBox(height: 16),
+
         // تماس
         ParentCard(
           child: Column(
@@ -351,6 +389,25 @@ class _ParentToolsTabState extends State<ParentToolsTab> {
       trailing: const Icon(Icons.chevron_left_rounded),
       onTap: () => Navigator.pushNamed(context, route),
     );
+  }
+
+  Future<void> _openTelegramChannel() async {
+    bool opened = false;
+    try {
+      opened = await launchUrl(
+        Uri.parse('https://t.me/Parsa_Apps_ir'),
+        mode: LaunchMode.externalApplication,
+      );
+    } catch (_) {
+      // The device may not have an app capable of opening the link.
+    }
+    if (!opened && mounted) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('باز کردن کانال ممکن نبود؛ آیدی: @Parsa_Apps_ir'),
+        ),
+      );
+    }
   }
 
   Future<String?> _confirmPin() async {
