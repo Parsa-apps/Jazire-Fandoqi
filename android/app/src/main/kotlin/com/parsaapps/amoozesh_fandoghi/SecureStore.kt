@@ -40,10 +40,10 @@ class SecureStore(private val context: Context) {
     fun read(key: String): String? = load()?.get(key)
 
     @Synchronized
-    fun write(key: String, value: String) {
-        val map = load() ?: mutableMapOf()
+    fun write(key: String, value: String): Boolean {
+        val map = (load() ?: mutableMapOf()).toMutableMap()
         map[key] = value
-        save(map)
+        return save(map)
     }
 
     @Synchronized
@@ -68,19 +68,21 @@ class SecureStore(private val context: Context) {
         return map
     }
 
-    private fun save(map: MutableMap<String, String>) {
+    private fun save(map: MutableMap<String, String>): Boolean {
         // JSONObject(Map) یک raw Java type است و Kotlin به‌صوت سخت‌گیرانه
         // MutableMap<String, String> را نمی‌پذیرد؛ پس فیلدها را صریح می‌گذاریم.
         val jsonObject = JSONObject()
         for ((key, value) in map) {
             jsonObject.put(key, value)
         }
-        val payload = encrypt(jsonObject.toString()) ?: return
-        cache = map
-        context.getSharedPreferences(prefsName, Context.MODE_PRIVATE)
+        val payload = encrypt(jsonObject.toString()) ?: return false
+        // commit() is synchronous: report success only after durable storage.
+        val committed = context.getSharedPreferences(prefsName, Context.MODE_PRIVATE)
             .edit()
             .putString(blobKey, payload)
-            .apply()
+            .commit()
+        if (committed) cache = map
+        return committed
     }
 
     private fun encrypt(plainText: String): String? {
