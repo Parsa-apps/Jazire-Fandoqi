@@ -2,10 +2,58 @@ import 'package:flutter_test/flutter_test.dart';
 
 import 'package:jazireh_fandoghi/core/ai_system.dart';
 import 'package:jazireh_fandoghi/core/game_data.dart';
+import 'package:jazireh_fandoghi/data/datasources/hive_player_store.dart';
 
 void main() {
+  TestWidgetsFlutterBinding.ensureInitialized();
   setUp(() {
     GameData.resetForTesting();
+  });
+
+  test('daily gift cannot be repeated even from different dialogs', () {
+    expect(GameData.claimDailyGift(rewardCoins: 75, rewardStars: 15), isTrue);
+    for (var i = 0; i < 20; i++) {
+      expect(GameData.claimDailyGift(rewardCoins: 99, rewardStars: 19), isFalse);
+    }
+    expect(GameData.coins, 75);
+    expect(GameData.stars, 15);
+    expect(GameData.canClaimDailyGift, isFalse);
+  });
+
+  test('daily gift survives snapshot save and reload', () async {
+    await HivePlayerStore.writeSnapshot(GameData.exportChildProgress());
+    await GameData.reload();
+    expect(GameData.persistenceAvailable, isTrue);
+    expect(GameData.claimDailyGift(rewardCoins: 75, rewardStars: 15), isTrue);
+    await GameData.save();
+    await GameData.reload();
+    expect(GameData.canClaimDailyGift, isFalse);
+    expect(GameData.claimDailyGift(rewardCoins: 75, rewardStars: 15), isFalse);
+    expect(GameData.coins, 75);
+    expect(GameData.stars, 15);
+  });
+
+  test('daily gift belongs to child and resets only for a later day', () {
+    expect(GameData.claimDailyGift(rewardCoins: 75, rewardStars: 15), isTrue);
+    final claimed = GameData.exportChildProgress();
+    GameData.resetChildProgressKeepingParent();
+    expect(GameData.canClaimDailyGift, isTrue);
+    GameData.importChildProgress(claimed);
+    expect(GameData.canClaimDailyGift, isFalse);
+    GameData.importChildProgress({...claimed, 'dailyGiftDay': '2999-01-01'});
+    expect(GameData.canClaimDailyGift, isFalse);
+    GameData.importChildProgress({...claimed, 'dailyGiftDay': '2000-01-01'});
+    expect(GameData.claimDailyGift(rewardCoins: 50, rewardStars: 10), isTrue);
+    expect(GameData.coins, 125);
+    expect(GameData.stars, 25);
+  });
+
+  test('invalid gift does not consume eligibility or grant currency', () {
+    expect(GameData.claimDailyGift(rewardCoins: 100, rewardStars: 10), isFalse);
+    expect(GameData.claimDailyGift(rewardCoins: 50, rewardStars: 0), isFalse);
+    expect(GameData.canClaimDailyGift, isTrue);
+    expect(GameData.coins, 0);
+    expect(GameData.stars, 0);
   });
 
   test('answer tracking updates missions, skills and success rate', () {

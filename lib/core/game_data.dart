@@ -101,6 +101,8 @@ class GameData {
   static String _missionDay = '';
   static String lastLuckyDate = '';
   static String lastSurpriseClaimDate = '';
+  // Daily gift is separate from the three-mission chest. Persist with balance.
+  static String _lastDailyGiftDay = '';
   static List<String> achievements = <String>[];
   static List<String> stickers = <String>[];
   static List<String> ownedItems = <String>[];
@@ -367,6 +369,7 @@ class GameData {
       quizHighScore = _readInt('qhs', 0);
       lastLuckyDate = prefs.getString('lld') ?? '';
       lastSurpriseClaimDate = prefs.getString('lscd') ?? '';
+      _lastDailyGiftDay = prefs.getString('dailyGiftDay') ?? '';
       aiBuddyUnlocked = prefs.getBool('aiBuddy') ?? false;
 
       currentStage =
@@ -657,6 +660,7 @@ class GameData {
     quizHighScore = asInt('qhs', 0).clamp(0, _maxStoredCounter);
     lastLuckyDate = asString('lld', '');
     lastSurpriseClaimDate = asString('lscd', '');
+    _lastDailyGiftDay = asString('dailyGiftDay', '');
     aiBuddyUnlocked = asBool('aiBuddy', false);
     currentStage = asInt('currentStage', 1).clamp(1, maxStageCount + 1);
     currentIsland = asInt('currentIsland', 0).clamp(0, maxStageCount);
@@ -760,6 +764,7 @@ class GameData {
         'qhs': quizHighScore,
         'lld': lastLuckyDate,
         'lscd': lastSurpriseClaimDate,
+        'dailyGiftDay': _lastDailyGiftDay,
         'aiBuddy': aiBuddyUnlocked,
         'currentStage': currentStage,
         'currentIsland': currentIsland,
@@ -881,6 +886,8 @@ class GameData {
       return;
     }
 
+    // In the legacy fallback, record the claim before writing currency.
+    await prefs.setString('dailyGiftDay', _lastDailyGiftDay);
     await prefs.setInt('stars', stars);
     await prefs.setInt('c', coins);
     await prefs.setInt('l', level);
@@ -1137,6 +1144,24 @@ class GameData {
       (missionProgress[id] ?? 0) >= (missionTargets[id] ?? 1);
 
   static int missionValue(String id) => missionProgress[id] ?? 0;
+
+  /// One gift per local calendar day per child; a backwards clock does not
+  /// reopen a claimed gift. All callers share this synchronous claim gate.
+  static bool get canClaimDailyGift =>
+      _isLoaded && _lastDailyGiftDay.compareTo(_dateKey()) < 0;
+
+  static bool claimDailyGift({required int rewardCoins, required int rewardStars}) {
+    if (!canClaimDailyGift || rewardCoins < 50 || rewardCoins > 99 ||
+        rewardStars < 10 || rewardStars > 19) return false;
+    _lastDailyGiftDay = _dateKey();
+    coins = min(_maxStoredCounter, coins + rewardCoins);
+    stars = min(_maxStoredCounter, stars + rewardStars);
+    level = min(_maxStoredCounter, (coins ~/ 100) + 1);
+    _autoAchieve();
+    _notify();
+    unawaited(save());
+    return true;
+  }
 
   /// صندوق مأموریت روزانه فقط یک بار در هر روز قابل دریافت است.
   static bool get canClaimDailyMissionChest =>
@@ -1691,6 +1716,7 @@ class GameData {
     'qhs',
     'lld',
     'lscd',
+    'dailyGiftDay',
     'aiBuddy',
     'currentStage',
     'currentIsland',
@@ -1741,6 +1767,7 @@ class GameData {
       ..remove('listen1')
       ..remove('room1')
       ..remove('ownedItems')
+      ..remove('dailyGiftDay')
       ..addAll(child);
     _applySnapshot(merged);
     // ⭐ نسخه ۷: کل پروفایل جایگزین شد (سوییچ خواهر/برادر یا بازیابی
@@ -1758,6 +1785,7 @@ class GameData {
     // ⭐ نسخه ۷: تعویض کل پروفایل — نسل بالا می‌رود تا جشن ارتقا فقط
     // برای پیشرفت واقعی کودک اجرا شود.
     profileGeneration++;
+    _lastDailyGiftDay = '';
     stars = 0;
     coins = 0;
     level = 1;
@@ -2067,6 +2095,7 @@ class GameData {
     _missionDay = '';
     lastLuckyDate = '';
     lastSurpriseClaimDate = '';
+    _lastDailyGiftDay = '';
     achievements = <String>[];
     stickers = <String>[];
     ownedItems = <String>[];
