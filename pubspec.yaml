@@ -1,7 +1,7 @@
 name: jazireh_fandoghi
 description: "جزیره فندقی - اپلیکیشن آموزشی آفلاین کودکان با شخصیت فندقی | سازنده: فرشاد پارسا"
 publish_to: 'none'
-version: 9.2.0+43
+version: 10.0.0+44
 
 environment:
   sdk: '>=3.0.0 <4.0.0'
