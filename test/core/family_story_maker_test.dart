@@ -7,7 +7,9 @@ import '../support/paywall_test_store.dart';
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
-  test('27 original combinations have a beginning, middle, ending and one answer', () {
+  test(
+      '80 original combinations have a beginning, middle, ending and one answer',
+      () {
     final combinations = <String>{};
     for (final hero in StoryHero.values) {
       for (final place in StoryPlace.values) {
@@ -23,12 +25,16 @@ void main() {
         }
       }
     }
-    expect(combinations, hasLength(27));
+    expect(combinations, hasLength(80));
   });
 
   late PaywallTestStore store;
-  setUp(() { store = PaywallTestStore()..install(); });
-  tearDown(() { store.dispose(); });
+  setUp(() {
+    store = PaywallTestStore()..install();
+  });
+  tearDown(() {
+    store.dispose();
+  });
 
   testWidgets('direct screen is locked for an unpaid user', (tester) async {
     await tester.pumpWidget(const MaterialApp(home: FamilyStoryMakerScreen()));
@@ -38,7 +44,45 @@ void main() {
     expect(find.textContaining('ویژه خریداران نسخه کامل'), findsOneWidget);
   });
 
-  testWidgets('previous verified owner can create, revocation hides story', (tester) async {
+  testWidgets('premium puzzle and bedtime work, revoke blocks both',
+      (tester) async {
+    tester.view.physicalSize = const Size(1080, 2500);
+    tester.view.devicePixelRatio = 2;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+    store.restoreResponse = PaywallTestStore.verifiedPurchase;
+    await tester.pumpWidget(const MaterialApp(home: FamilyStoryMakerScreen()));
+    await tester.pumpAndSettle();
+    Future<void> tapKey(String key) async {
+      final item = find.byKey(ValueKey(key));
+      await tester.ensureVisible(item);
+      await tester.tap(item);
+      await tester.pumpAndSettle();
+    }
+
+    await tapKey('family_tab_1');
+    await tapKey('family_puzzle_step_2');
+    expect(find.text('یه بار دیگه فکر کن :)'), findsOneWidget);
+    for (final i in [0, 1, 2]) {
+      await tapKey('family_puzzle_step_$i');
+    }
+    expect(find.byKey(const ValueKey('family_puzzle_done')), findsOneWidget);
+    await tapKey('family_puzzle_next');
+    expect(find.byKey(const ValueKey('family_puzzle_done')), findsNothing);
+    await tapKey('family_tab_2');
+    final poem = find.byKey(const ValueKey('family_bedtime_poem'));
+    final first = tester.widget<Text>(poem).data;
+    await tapKey('family_bedtime_next');
+    expect(tester.widget<Text>(poem).data, isNot(first));
+    store.restoreResponse = PaywallTestStore.notOwned;
+    expect(await Monetization.hasFullVersion(), isFalse);
+    await tester.pumpAndSettle();
+    expect(poem, findsNothing);
+    expect(find.byKey(const ValueKey('family_tab_1')), findsNothing);
+  });
+
+  testWidgets('previous verified owner can create, revocation hides story',
+      (tester) async {
     tester.view.physicalSize = const Size(1080, 2200);
     tester.view.devicePixelRatio = 2;
     addTearDown(tester.view.resetPhysicalSize);
@@ -47,6 +91,7 @@ void main() {
     await tester.pumpWidget(const MaterialApp(home: FamilyStoryMakerScreen()));
     await tester.pumpAndSettle();
     final button = find.byKey(const ValueKey('family_story_generate'));
+    await tester.scrollUntilVisible(button, 150);
     expect(button, findsOneWidget);
     await tester.ensureVisible(button);
     await tester.tap(button);
