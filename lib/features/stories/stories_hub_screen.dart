@@ -189,12 +189,42 @@ class _StoriesHubScreenState extends State<StoriesHubScreen>
                     // نگه می‌دارد تا آخرین سکو زیرش پنهان نشود.
                     bottom: MediaQuery.paddingOf(context).bottom + 92,
                   ),
-                  child: _StoryIslandMap(
-                    width: constraints.maxWidth,
-                    stories: stories,
-                    floatAnimation: _floatController,
-                    isLocked: _isLocked,
-                    onStoryTap: _openStory,
+                  child: Column(
+                    children: [
+                      Padding(
+                        padding: const EdgeInsets.fromLTRB(18, 8, 18, 14),
+                        child: SizedBox(
+                          width: double.infinity,
+                          child: FilledButton.icon(
+                            key: const ValueKey('family_story_maker_entry'),
+                            style: FilledButton.styleFrom(
+                              backgroundColor: IslandWorldPalette.deepOcean,
+                              foregroundColor: Colors.white,
+                              minimumSize: const Size.fromHeight(56),
+                            ),
+                            icon: Icon(_hasFullVersion
+                                ? Icons.auto_stories_rounded
+                                : Icons.lock_rounded),
+                            label: Text(
+                              'قصه‌ساز خانوادگی | ویژه نسخه کامل',
+                              textAlign: TextAlign.center,
+                              style: AppFonts.kids(color: Colors.white, fontSize: 17),
+                            ),
+                            onPressed: () async {
+                              await Navigator.of(context).pushNamed('/stories/create');
+                              if (mounted) await _refreshEntitlement();
+                            },
+                          ),
+                        ),
+                      ),
+                      _StoryIslandMap(
+                        width: constraints.maxWidth,
+                        stories: stories,
+                        floatAnimation: _floatController,
+                        isLocked: _isLocked,
+                        onStoryTap: _openStory,
+                      ),
+                    ],
                   ),
                 );
               },
