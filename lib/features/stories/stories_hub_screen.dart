@@ -206,7 +206,7 @@ class _StoriesHubScreenState extends State<StoriesHubScreen>
                                 ? Icons.auto_stories_rounded
                                 : Icons.lock_rounded),
                             label: Text(
-                              'قصه‌ساز خانوادگی | ویژه نسخه کامل',
+                              'قصه‌ساز، بازی و شعر شب | ویژه',
                               textAlign: TextAlign.center,
                               style: AppFonts.kids(color: Colors.white, fontSize: 17),
                             ),
