@@ -215,6 +215,23 @@ void main() {
     expect(await Monetization.hasFullVersion(), isFalse);
   });
 
+  test('failed native deletion cannot resurrect a revoked receipt offline', () async {
+    store.purchaseResponse = PaywallTestStore.verifiedPurchase;
+    expect(await Monetization.purchaseFullVersion(), isTrue);
+    store.restoreResponse = PaywallTestStore.notOwned;
+    store.dropSecureDeletes = true;
+    expect(await Monetization.hasFullVersion(), isFalse);
+    expect(store.values[Monetization.signedReceiptKey], contains('"revoked":true'));
+    // A genuine new store restore must still overwrite that invalid marker.
+    SecureStore.resetForTesting();
+    Monetization.resetForTesting();
+    store.offline = true;
+    expect(await Monetization.hasFullVersion(), isFalse);
+    store.offline = false;
+    store.restoreResponse = PaywallTestStore.verifiedPurchase;
+    expect(await Monetization.restoreFullVersion(), isTrue);
+  });
+
   test('a token-only success cannot create a signed receipt cache', () async {
     store.purchaseResponse = const <String, Object?>{
       'success': true,
