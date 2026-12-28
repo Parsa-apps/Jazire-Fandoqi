@@ -96,6 +96,8 @@ void main() {
     await tester.ensureVisible(button);
     await tester.tap(button);
     await tester.pumpAndSettle();
+    await tester.scrollUntilVisible(
+        find.byKey(const ValueKey('family_story_title')), 150);
     expect(find.byKey(const ValueKey('family_story_title')), findsOneWidget);
     store.restoreResponse = PaywallTestStore.notOwned;
     expect(await Monetization.hasFullVersion(), isFalse);
