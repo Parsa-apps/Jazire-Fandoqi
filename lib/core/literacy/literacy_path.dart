@@ -17,14 +17,30 @@ class LiteracyUnit {
   /// واحد درس از روی نشانه و کلمهٔ نمونهٔ همان درس.
   static LiteracyUnit forLesson(String letter, String word) {
     final key = firstLetter(letter);
-    return _units[key] ??
-        LiteracyUnit(
-          letter: letter,
-          soundHint: 'صدای «$key»',
-          syllable: key,
-          word: word,
-          sentence: '$word را بخوان.',
-        );
+    final base = _units[key];
+    if (base == null) {
+      return LiteracyUnit(
+        letter: letter,
+        soundHint: 'صدای «$key»',
+        syllable: key,
+        word: word,
+        sentence: '$word را بخوان.',
+      );
+    }
+    // The traditional and grade-one modes sometimes have different examples.
+    // Always read the actual displayed word, never an unrelated example.
+    final alternateSyllables = <String, String>{
+      'توت': 'تو', 'ژله': 'ژِ', 'وان': 'وا', 'هلو': 'هُ',
+      'یخ': 'یَ', 'استخر': 'اِس',
+    };
+    return LiteracyUnit(
+      letter: base.letter,
+      soundHint: '$key مثل $word',
+      syllable: base.word == word ? base.syllable :
+          alternateSyllables[word] ?? base.syllable,
+      word: word,
+      sentence: base.word == word ? base.sentence : '$word را بخوان.',
+    );
   }
 
   /// واژه‌های املا از خودِ مسیر سواد — نه میوه و نه ایموجی.
@@ -56,7 +72,7 @@ class LiteracyUnit {
 const Map<String, LiteracyUnit> _units = <String, LiteracyUnit>{
   'آ': LiteracyUnit(letter: 'آ', soundHint: 'آ مثل آب', syllable: 'آ', word: 'آب', sentence: 'بابا آب داد.'),
   'ا': LiteracyUnit(letter: 'ا', soundHint: 'ا مثل ابر', syllable: 'اَ', word: 'ابر', sentence: 'ابر آمد.'),
-  'اَ': LiteracyUnit(letter: 'اَ', soundHint: 'اَ مثل انار', syllable: 'اَن', word: 'انار', sentence: 'انار سرخ است.'),
+  'اَ': LiteracyUnit(letter: 'اَ', soundHint: 'اَ مثل انار', syllable: 'اَ', word: 'انار', sentence: 'انار سرخ است.'),
   'ب': LiteracyUnit(letter: 'ب', soundHint: 'ب مثل بابا', syllable: 'با', word: 'بابا', sentence: 'بابا آب داد.'),
   'د': LiteracyUnit(letter: 'د', soundHint: 'د مثل دست', syllable: 'دَ', word: 'دست', sentence: 'بابا دست داد.'),
   'م': LiteracyUnit(letter: 'م', soundHint: 'م مثل مادر', syllable: 'ما', word: 'مادر', sentence: 'مادر آمد.'),
@@ -146,6 +162,11 @@ class LiteracyLadder {
   bool get canWrite => heardCount >= stepsBeforeWrite;
 
   bool get finished => heardCount >= stepCount;
+
+  /// Remaining stages required before handwriting.
+  List<int> get remainingBeforeWrite => <int>[
+    for (var step = heardCount; step < stepsBeforeWrite; step++) step,
+  ];
 
   bool hear(int step) {
     if (!canHear(step)) return false;

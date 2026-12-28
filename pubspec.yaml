@@ -81,6 +81,7 @@ flutter:
     - assets/illustrations/memory_cards.webp
     - assets/illustrations/fruits_cards.webp
     - assets/illustrations/animals_cards.webp
+    - assets/illustrations/carnival/
     - assets/illustrations/alphabet_world.webp
     - assets/illustrations/drawing_stickers.webp
     - assets/illustrations/colors_cards.webp

@@ -55,12 +55,24 @@ class _AlphabetDictationGameState extends State<AlphabetDictationGame> {
   int _correct = 0;
   bool _locked = false;
   bool _finished = false;
+  bool _audioReady = false;
+  bool _speakingTarget = false;
   static const int _rounds = 5;
 
   void _syncFullVersionAccess() {
     if (!mounted) return;
     final has = Monetization.accessStatus.value.isVerified;
-    if (has != _hasFullVersion) setState(() => _hasFullVersion = has);
+    if (has != _hasFullVersion) {
+      setState(() {
+        _hasFullVersion = has;
+        _pool = has ? _allWords : _allWords.take(_allWords.length ~/ 2).toList();
+      });
+      // A revoked entitlement must not leave a premium word available.
+      if (!has && !_pool.contains(_target) && !_locked && !_finished) {
+        setState(_deal);
+        unawaited(_speak());
+      }
+    }
   }
 
   @override
@@ -69,13 +81,14 @@ class _AlphabetDictationGameState extends State<AlphabetDictationGame> {
     Monetization.accessStatus.addListener(_syncFullVersionAccess);
     _allWords = widget.words
         .map(AudioService.cleanSpokenText)
-        .where((w) => w.length >= 2)
+        .where((w) => w.length >= 2 && AudioService.wordAssetFor(w) != null)
         .toSet()
         .toList();
-    if (_allWords.length < 3) {
-      _allWords = LiteracyUnit.dictationWords();
+    if (_allWords.length < 6) {
+      _allWords = LiteracyUnit.dictationWords()
+          .where((w) => AudioService.wordAssetFor(w) != null).toList();
     }
-    if (_allWords.length < 3) {
+    if (_allWords.length < 6) {
       _allWords = List<String>.from(_fallback);
     }
     _pool = _allWords.take(_allWords.length ~/ 2).toList();
@@ -96,7 +109,6 @@ class _AlphabetDictationGameState extends State<AlphabetDictationGame> {
       _hasFullVersion = owned;
       _pool =
           owned ? _allWords : _allWords.take(_allWords.length ~/ 2).toList();
-      _deal();
     });
   }
 
@@ -108,6 +120,7 @@ class _AlphabetDictationGameState extends State<AlphabetDictationGame> {
   }
 
   void _deal() {
+    _audioReady = false;
     final rng = Random();
     final previous = _target;
     final candidates =
@@ -118,15 +131,27 @@ class _AlphabetDictationGameState extends State<AlphabetDictationGame> {
   }
 
   Future<void> _speak() async {
+    if (_speakingTarget || _locked || _finished) return;
+    final target = _target;
+    setState(() => _speakingTarget = true);
     HapticFeedback.lightImpact();
-    final spoken = await AudioService.speakWord(_target);
+    final spoken = await AudioService.speakWord(target);
+    if (!mounted) return;
+    setState(() {
+      _speakingTarget = false;
+      if (_target == target) _audioReady = spoken;
+    });
+    if (_target != target) {
+      unawaited(_speak());
+      return;
+    }
     if (!spoken) {
-      await AudioService.spellOut(_target);
+      FandoghiCoach.instruction('صدای کلمه پخش نشد؛ صدا را روشن کن و دوباره بشنو.');
     }
   }
 
   void _pick(String word) {
-    if (_locked || _finished) return;
+    if (_locked || _finished || !_audioReady || _speakingTarget) return;
     if (!canStartPlay(context)) return;
     final ok = word == _target;
     setState(() {
@@ -234,7 +259,7 @@ class _AlphabetDictationGameState extends State<AlphabetDictationGame> {
           ),
           const SizedBox(height: 12),
           FilledButton.icon(
-            onPressed: _speak,
+            onPressed: _speakingTarget || _locked ? null : _speak,
             icon: const Icon(Icons.volume_up_rounded),
             label: const Text('دوباره بشنو'),
             style: FilledButton.styleFrom(
@@ -242,6 +267,8 @@ class _AlphabetDictationGameState extends State<AlphabetDictationGame> {
               padding: const EdgeInsets.symmetric(horizontal: 22, vertical: 12),
             ),
           ),
+          if (_speakingTarget)
+            const Text('در حال پخش…', textAlign: TextAlign.center),
           const SizedBox(height: 24),
           for (final word in _options)
             Padding(
@@ -250,7 +277,8 @@ class _AlphabetDictationGameState extends State<AlphabetDictationGame> {
                 width: double.infinity,
                 height: 62,
                 child: FilledButton(
-                  onPressed: _locked ? null : () => _pick(word),
+                  onPressed: _locked || !_audioReady || _speakingTarget
+                      ? null : () => _pick(word),
                   style: FilledButton.styleFrom(
                     backgroundColor: Colors.white,
                     foregroundColor: const Color(0xFF2C3E50),
