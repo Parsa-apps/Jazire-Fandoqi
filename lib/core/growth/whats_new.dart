@@ -2,10 +2,30 @@ import 'package:flutter/material.dart';
 
 class WhatsNew {
   WhatsNew._();
-  static const String version = '۹.۲.۰';
-  static const String versionName = 'جزیرهٔ قصه‌های تصویری';
-  static const String buildNumber = '+۴۳';
+  static const String version = '۱۰.۰.۰';
+  static const String versionName = 'خانهٔ ماجراهای فندقی';
+  static const String buildNumber = '+۴۴';
   static const List<WhatsNewSection> sections = [
+    WhatsNewSection(
+        id: 'family-adventures',
+        title: 'خانهٔ ماجراهای فندقی',
+        emoji: '🌰',
+        color: Color(0xff174e43),
+        items: [
+          WhatsNewItem(emoji: '📖', title: 'قصه‌ساز خانوادگی', body: 'با چهار قهرمان، چهار مکان و پنج موضوع، هشتاد ترکیب قصهٔ آفلاین بسازید.'),
+          WhatsNewItem(emoji: '🧩', title: 'بازی ترتیب ماجرا', body: 'شش مرحلهٔ آموزشی؛ قدم‌ها را به ترتیب درست بچینید.'),
+          WhatsNewItem(emoji: '🌙', title: 'شعر شب', body: 'چهار شعر تازه برای خواندن همراه خانواده. همهٔ این امکانات ویژهٔ خریداران نسخهٔ کامل هستند.'),
+        ]),
+    WhatsNewSection(
+        id: 'purchase-reliability',
+        title: 'بهبود خرید و بازیابی',
+        emoji: '🛡️',
+        color: Color(0xff06685f),
+        items: [
+          WhatsNewItem(emoji: '🔐', title: 'حفظ خرید معتبر', body: 'مسیر اعتبارسنجی و نگهداری خرید معتبر بهبود یافته است؛ خرید قبلی نیاز به پرداخت دوباره ندارد.'),
+        ]),
+
+
     WhatsNewSection(
         id: 'cinematic-offline',
         title: 'قصه‌های تصویری آفلاین',
