@@ -169,8 +169,11 @@ class MainActivity : FlutterFragmentActivity() {
                     "write" -> {
                         val key = call.argument<String>("key") ?: ""
                         val value = call.argument<String>("value") ?: ""
-                        store.write(key, value)
-                        result.success(null)
+                        if (store.write(key, value)) {
+                            result.success(null)
+                        } else {
+                            result.error("secure_write_failed", "Secure storage write failed", null)
+                        }
                     }
                     "read" -> {
                         val key = call.argument<String>("key") ?: ""
