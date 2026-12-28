@@ -1160,24 +1160,27 @@ class _AlphabetAcademyState extends State<AlphabetAcademyGame> {
             }
             break;
           case LiteracyLadder.syllable:
-            FandoghiCoach.instruction('هجای «${unit.syllable}» را بلند بگو');
-            if (unit.syllable == 'آ') {
-              final asset = AudioService.letterAssetFor('آ');
-              if (asset != null) {
-                played = await AudioService.tryPlayVoiceAsset(asset);
+            final syllables = LiteracyUnit.syllablesFor(unit.word);
+            FandoghiCoach.instruction('بخش‌های کلمه: ${syllables.join(' / ')}');
+            played = true;
+            for (final syllable in syllables) {
+              if (!mounted || epoch != _audioLessonEpoch) return;
+              if (!await AudioService.speakWord(syllable)) {
+                played = false;
+                break;
               }
-            } else {
-              played = await AudioService.speakWord(unit.syllable);
+              if (syllables.length > 1) {
+                await Future<void>.delayed(const Duration(milliseconds: 220));
+              }
             }
             if (!played && mounted && epoch == _audioLessonEpoch) {
-              // No offline isolated syllable is available: use the real
-              // example word and disclose that the child practises the
-              // syllable with an adult, rather than inventing pronunciation.
+              // No offline isolated syllables: use the actual word and show
+              // its divisions for practice with an adult.
               played = await AudioService.speakWord(unit.word);
               if (played && mounted && epoch == _audioLessonEpoch) {
                 setState(() => _syllableWithAdult = true);
                 FandoghiCoach.instruction(
-                  'صدای جداگانهٔ هجا آماده نیست. «${unit.syllable}» را با بزرگ‌تر تمرین کن.',
+                  'بخش‌های «${syllables.join(' / ')}» را با بزرگ‌تر تمرین کن.',
                 );
               }
             }
@@ -1379,6 +1382,24 @@ class _AlphabetAcademyState extends State<AlphabetAcademyGame> {
                     ),
                     const SizedBox(height: 6),
                     _literacyPathStrip(),
+                    const SizedBox(height: 6),
+                    Wrap(
+                      spacing: 5,
+                      runSpacing: 4,
+                      children: [
+                        for (final part in LiteracyUnit.syllablesFor(_lesson.word))
+                          Container(
+                            padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 3),
+                            decoration: BoxDecoration(
+                              color: const Color(0xFFFFF1CA),
+                              borderRadius: BorderRadius.circular(9),
+                            ),
+                            child: Text(part, style: AppFonts.balooBhaijaan2(
+                              color: const Color(0xFF3E3524),
+                              fontSize: 14, fontWeight: FontWeight.w800)),
+                          ),
+                      ],
+                    ),
                     const SizedBox(height: 6),
                     Row(
                       children: [
