@@ -44,6 +44,7 @@ class PaywallTestStore {
   bool trustedRelease = true;
   Future<Object?> Function()? restoreOverride;
   bool offline = false;
+  bool dropSecureWrites = false;
   final values = <String, String>{};
   final calls = <String>[];
 
@@ -101,7 +102,7 @@ class PaywallTestStore {
         case 'read':
           return values[key];
         case 'write':
-          values[key] = args['value'] as String;
+          if (!dropSecureWrites) values[key] = args['value'] as String;
           return null;
         case 'delete':
           values.remove(key);
