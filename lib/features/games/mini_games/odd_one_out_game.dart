@@ -28,8 +28,7 @@ class OddOneOutGame extends StatelessWidget {
   );
 
   /// دسته‌های آشنا برای کودک — هر کدام حداقل ۴ عضو.
-  static const Map<String, List<String>> categories =
-      <String, List<String>>{
+  static const Map<String, List<String>> categories = <String, List<String>>{
     'میوه': ['🍎', '🍌', '🍇', '🍉', '🍓', '🍐'],
     'حیوان': ['🐱', '🐶', '🐰', '🐼', '🦁', '🐸'],
     'وسیلهٔ نقلیه': ['🚗', '🚌', '🚲', '✈️', '🚂', '🚁'],
@@ -48,8 +47,8 @@ class OddOneOutGame extends StatelessWidget {
     final rounds = <MiniGameRound>[];
     for (var i = 0; i < count; i++) {
       final mainCat = categoryNames[i % categoryNames.length];
-      final otherCats =
-          categories.keys.where((c) => c != mainCat).toList()..shuffle(random);
+      final otherCats = categories.keys.where((c) => c != mainCat).toList()
+        ..shuffle(random);
       final oddCat = otherCats.first;
       final mainMembers = [...categories[mainCat]!]..shuffle(random);
       final oddMember =
@@ -64,7 +63,7 @@ class OddOneOutGame extends StatelessWidget {
         scene: '🧐',
         sceneFontSize: 56,
         options: options,
-        hint: 'سه‌تای این‌ها «$mainCat» هستند؛ یکی از آن‌ها نیست! 😉',
+        hint: 'بیشتر این‌ها «$mainCat» هستند؛ یکی از آن‌ها نیست! 😉',
       ));
     }
     return rounds;

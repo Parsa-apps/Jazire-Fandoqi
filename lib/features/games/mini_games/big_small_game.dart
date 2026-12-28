@@ -38,7 +38,7 @@ class BigSmallGame extends StatelessWidget {
     ('🍉', '🍇'),
     ('🚂', '🚗'),
     ('🏔️', '🪨'),
-    ('🌕', '⭐'),
+    ('🌕', '⚽'),
     ('🦒', '🐢'),
   ];
 
@@ -63,8 +63,8 @@ class BigSmallGame extends StatelessWidget {
           MiniGameOption(askBig ? small : big),
         ]..shuffle(random),
         hint: askBig
-            ? 'به اندازه‌ها نگاه کن؛ یکی خیلی بزرگ‌تر دیده می‌شود 😉'
-            : 'کدام توی یک دست جا می‌شود؟ کوچک‌تر را پیدا کن 😉',
+            ? 'اندازهٔ واقعی این دو را تصور کن؛ کدام بزرگ‌تر است؟ 😉'
+            : 'اندازهٔ واقعی این دو را تصور کن؛ کوچک‌تر را پیدا کن 😉',
       ));
     }
     return rounds;

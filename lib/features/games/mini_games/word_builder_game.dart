@@ -106,6 +106,7 @@ class WordBuilderGame extends StatelessWidget {
       ]..shuffle(random);
       rounds.add(MiniGameRound(
         prompt: 'کدام حرف جا مانده است؟',
+        spokenPrompt: 'کلمهٔ $word را کامل کن. کدام حرف جا مانده است؟',
         scene: '$emoji\n$broken',
         sceneFontSize: 46,
         sceneIsText: true,

@@ -34,6 +34,9 @@ class MiniGameRound {
   /// سؤال بزرگ بالای صحنه، مثل «چند تا سیب است؟»
   final String prompt;
 
+  /// Optional spoken instruction, e.g. naming the pictured word.
+  final String? spokenPrompt;
+
   /// صحنهٔ مرکزی: ایموجی‌ها/متن بزرگ (مثل «🍎🍎🍎» یا «تـ _ پ»).
   final String scene;
 
@@ -56,16 +59,19 @@ class MiniGameRound {
 
   MiniGameRound({
     required this.prompt,
+    this.spokenPrompt,
     required this.scene,
     required this.options,
     required this.hint,
     this.sceneFontSize = 44,
     this.sceneIsText = false,
     this.multiSelect = false,
-  }) : assert(options.any((o) => o.correct), 'هر دور باید پاسخ درست داشته باشد');
+  }) : assert(
+            options.any((o) => o.correct), 'هر دور باید پاسخ درست داشته باشد');
 
   MiniGameRound copyWith({
     String? prompt,
+    String? spokenPrompt,
     String? scene,
     double? sceneFontSize,
     bool? sceneIsText,
@@ -75,6 +81,7 @@ class MiniGameRound {
   }) {
     return MiniGameRound(
       prompt: prompt ?? this.prompt,
+      spokenPrompt: spokenPrompt ?? this.spokenPrompt,
       scene: scene ?? this.scene,
       sceneFontSize: sceneFontSize ?? this.sceneFontSize,
       sceneIsText: sceneIsText ?? this.sceneIsText,

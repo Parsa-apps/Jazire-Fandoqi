@@ -11,6 +11,7 @@ import '../../../core/audio_service.dart';
 import '../../../core/fandoghi_coach.dart';
 import '../../../core/fandoghi_models.dart';
 import '../../../core/game_data.dart';
+import '../../../core/play_limit.dart';
 import '../../../core/growth/growth.dart';
 import '../../../core/xp_system.dart';
 import '../../../shared/widgets/child_touch_target.dart';
@@ -75,6 +76,10 @@ class _MiniGameScaffoldState extends State<MiniGameScaffold>
 
   /// Hint ظریف: پس از این مدت بی‌حرکتی فعال می‌شود.
   Timer? _hintTimer;
+  Timer? _advanceTimer;
+  final Set<String> _submittedWrongPicks = {};
+  bool _readingPrompt = false;
+  int _speechGeneration = 0;
   bool _hintActive = false;
   static const Duration _hintDelay = Duration(seconds: 10);
 
@@ -109,6 +114,9 @@ class _MiniGameScaffoldState extends State<MiniGameScaffold>
   @override
   void dispose() {
     _hintTimer?.cancel();
+    _advanceTimer?.cancel();
+    if (_readingPrompt) AudioService.stopSpeaking();
+    _speechGeneration++;
     _pulseCtrl.dispose();
     FandoghiCoach.clear();
     super.dispose();
@@ -141,6 +149,8 @@ class _MiniGameScaffoldState extends State<MiniGameScaffold>
   // ── جریان تک‌انتخابی ────────────────────────────────────────
   void _onTapOption(int index) {
     if (_finished || _transitioning || _solvedIndex != null) return;
+    if (!canStartPlay(context)) return;
+    _stopPrompt();
     if (_wrongTries.contains(index)) return;
     _hintTimer?.cancel();
     final option = round.options[index];
@@ -202,7 +212,8 @@ class _MiniGameScaffoldState extends State<MiniGameScaffold>
 
   void _advanceAfterSolved() {
     _transitioning = true;
-    Future<void>.delayed(const Duration(milliseconds: 950), () {
+    _advanceTimer?.cancel();
+    _advanceTimer = Timer(const Duration(milliseconds: 950), () {
       if (!mounted) return;
       setState(() => _transitioning = false);
       if (_roundIndex + 1 >= _rounds.length) {
@@ -214,6 +225,7 @@ class _MiniGameScaffoldState extends State<MiniGameScaffold>
           _solvedIndex = null;
           _wrongTries.clear();
           _picked.clear();
+          _submittedWrongPicks.clear();
         });
         _armHint();
       }
@@ -223,6 +235,7 @@ class _MiniGameScaffoldState extends State<MiniGameScaffold>
   // ── جریان چندانتخابی (طبقه‌بندی) ─────────────────────────────
   void _togglePick(int index) {
     if (_finished || _transitioning || _solvedIndex != null) return;
+    if (!canStartPlay(context)) return;
     _hintTimer?.cancel();
     setState(() {
       if (_picked.contains(index)) {
@@ -242,6 +255,8 @@ class _MiniGameScaffoldState extends State<MiniGameScaffold>
         _picked.isEmpty) {
       return;
     }
+    if (!canStartPlay(context)) return;
+    _stopPrompt();
     _hintTimer?.cancel();
     final correctSet = <int>{
       for (var i = 0; i < round.options.length; i++)
@@ -249,6 +264,14 @@ class _MiniGameScaffoldState extends State<MiniGameScaffold>
     };
     final isPerfect =
         _picked.length == correctSet.length && _picked.containsAll(correctSet);
+    // Identical incorrect selections are not new attempts or XP.
+    if (!isPerfect) {
+      final key = (_picked.toList()..sort()).join(',');
+      if (!_submittedWrongPicks.add(key)) {
+        _armHint();
+        return;
+      }
+    }
     GameData.recordAnswer(
         correct: isPerfect,
         skill: widget.spec.skill,
@@ -282,6 +305,9 @@ class _MiniGameScaffoldState extends State<MiniGameScaffold>
 
   // ── پایان بازی ──────────────────────────────────────────────
   void _finishGame() {
+    if (_finished) return;
+    _hintTimer?.cancel();
+    _pulseCtrl.stop();
     if (widget.spec.skill == 'counting' || widget.spec.skill == 'math') {
       GameData.markTodayStation('math');
     }
@@ -298,6 +324,10 @@ class _MiniGameScaffoldState extends State<MiniGameScaffold>
   }
 
   void _replay() {
+    if (!_finished || !canStartPlay(context)) return;
+    _advanceTimer?.cancel();
+    _stopPrompt();
+    GameData.recordGamePlayed(widget.spec.gameId);
     HapticFeedback.mediumImpact();
     setState(() {
       _rounds = widget.roundFactory();
@@ -310,9 +340,37 @@ class _MiniGameScaffoldState extends State<MiniGameScaffold>
       _transitioning = false;
       _wrongTries.clear();
       _picked.clear();
+      _submittedWrongPicks.clear();
       _levelAtStart = GameData.islandLevel;
     });
     _armHint();
+  }
+
+  void _stopPrompt() {
+    if (!_readingPrompt) return;
+    _speechGeneration++;
+    AudioService.stopSpeaking();
+    setState(() => _readingPrompt = false);
+  }
+
+  Future<void> _readPrompt() async {
+    if (_readingPrompt || _transitioning || _finished) return;
+    if (!canStartPlay(context)) return;
+    if (!AudioService.canPlayAudio) {
+      FandoghiCoach.say('صدا خاموش است؛ از تنظیمات صدا را روشن کن.');
+      return;
+    }
+    final generation = ++_speechGeneration;
+    setState(() => _readingPrompt = true);
+    final ok = await AudioService.trySpeakPersian(
+      round.spokenPrompt ?? round.prompt,
+    );
+    if (!mounted || generation != _speechGeneration) return;
+    setState(() => _readingPrompt = false);
+    if (!ok) {
+      FandoghiCoach.say(
+          'صدای فارسی دستگاه در دسترس نیست؛ از بزرگ‌تر کمک بگیر.');
+    }
   }
 
   // ── UI ───────────────────────────────────────────────────────
@@ -350,15 +408,29 @@ class _MiniGameScaffoldState extends State<MiniGameScaffold>
           padding: const EdgeInsets.symmetric(horizontal: 16),
           child: IslandPanel(
             padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 11),
-            child: Text(
-              r.prompt,
-              textAlign: TextAlign.center,
-              style: AppFonts.vazirmatn(
-                color: IslandWorldPalette.ink,
-                fontSize: 20,
-                fontWeight: FontWeight.w900,
-                height: 1.35,
-              ),
+            child: Row(
+              children: [
+                Expanded(
+                  child: Text(
+                    r.prompt,
+                    textAlign: TextAlign.center,
+                    style: AppFonts.vazirmatn(
+                      color: IslandWorldPalette.ink,
+                      fontSize: 20,
+                      fontWeight: FontWeight.w900,
+                      height: 1.35,
+                    ),
+                  ),
+                ),
+                IconButton(
+                  tooltip: 'شنیدن سؤال',
+                  onPressed:
+                      _readingPrompt || _transitioning ? null : _readPrompt,
+                  icon: Icon(
+                      _readingPrompt ? Icons.hearing : Icons.volume_up_rounded),
+                  color: IslandWorldPalette.ink,
+                ),
+              ],
             ),
           ),
         ),
@@ -675,13 +747,17 @@ class _MiniGameScaffoldState extends State<MiniGameScaffold>
     );
 
     Widget interactive = SizedBox(
+        key: ValueKey('mini-option-$i'),
         width: isColorGame ? 84 : (wide ? 220.0 : 86.0),
         child: ChildTouchTarget(
           onTap: r.multiSelect
               ? () => _togglePick(i)
               : (isWrongTry || isSolved ? null : () => _onTapOption(i)),
           minSize: 64,
-          child: child,
+          child: Semantics(
+              label: option.label,
+              selected: r.multiSelect ? isPicked : null,
+              child: child),
         ));
 
     if (isSolved) {

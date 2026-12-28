@@ -40,6 +40,7 @@ class ColorMixGame extends StatelessWidget {
     ('نارنجی', '🟠', Color(0xFFFB8C00)),
     ('بنفش', '🟣', Color(0xFF8E24AA)),
     ('صورتی', '🌸', Color(0xFFEC407A)),
+    ('سفید', '⚪', Colors.white),
     ('قهوه‌ای', '🟤', Color(0xFF6D4C41)),
   ];
 
@@ -63,7 +64,7 @@ class ColorMixGame extends StatelessWidget {
     for (final (n, e, _) in palette) {
       if (n == name) return e;
     }
-    return '⚫';
+    throw ArgumentError.value(name, 'name', 'Unknown color');
   }
 
   /// ساخت دورها — خالص و قابل تست واحد.
@@ -76,7 +77,7 @@ class ColorMixGame extends StatelessWidget {
     final rounds = <MiniGameRound>[];
     for (var i = 0; i < count; i++) {
       // نصف دورها شناخت رنگ، نصف دیگر ترکیب رنگ
-      final isMix = random.nextBool() && i % 2 == 1;
+      final isMix = i % 2 == 1;
       if (isMix) {
         final (a, b, result) = mixes[random.nextInt(mixes.length)];
         final distractNames = palette
@@ -97,7 +98,7 @@ class ColorMixGame extends StatelessWidget {
           hint: 'اگر $a و $b را با قلم‌مو قاطی کنی، رنگ «$result» می‌سازی 😉',
         ));
       } else {
-        final (name, emoji, color) = palette[random.nextInt(palette.length)];
+        final (name, emoji, _) = palette[random.nextInt(palette.length)];
         final distractNames = palette
             .map((p) => p.$1)
             .where((n) => n != name)
