@@ -27,21 +27,41 @@ class LiteracyUnit {
         sentence: '$word را بخوان.',
       );
     }
-    // The traditional and grade-one modes sometimes have different examples.
-    // Always read the actual displayed word, never an unrelated example.
-    final alternateSyllables = <String, String>{
-      'توت': 'تو', 'ژله': 'ژِ', 'وان': 'وا', 'هلو': 'هُ',
-      'یخ': 'یَ', 'استخر': 'اِس',
-    };
+    // Actual first spoken syllable, not simply the first two letters.
+    final parts = syllablesFor(word);
     return LiteracyUnit(
       letter: base.letter,
       soundHint: '$key مثل $word',
-      syllable: base.word == word ? base.syllable :
-          alternateSyllables[word] ?? base.syllable,
+      syllable: parts.first,
       word: word,
       sentence: base.word == word ? base.sentence : '$word را بخوان.',
     );
   }
+
+  /// Whole phonological syllables for the actual examples on the cards.
+  /// A one-syllable word (آب، توت، سیب) must not be split into letters.
+  static List<String> syllablesFor(String word) =>
+      _lessonSyllables[word] ?? <String>[word];
+
+  static const Map<String, List<String>> _lessonSyllables = {
+    'آب': ['آب'], 'ابر': ['ابر'], 'انار': ['اَ', 'نار'],
+    'بابا': ['با', 'با'], 'دست': ['دست'], 'مادر': ['ما', 'در'],
+    'ماه': ['ماه'], 'سیب': ['سیب'], 'توت': ['توت'],
+    'ورزش': ['وَر', 'زِش'], 'وان': ['وان'], 'تاب': ['تاب'],
+    'رنگ': ['رنگ'], 'نان': ['نان'], 'ایران': ['ای', 'ران'],
+    'یاس': ['یاس'], 'یخ': ['یخ'], 'زرد': ['زرد'],
+    'امروز': ['اِم', 'روز'], 'استخر': ['اِس', 'تَخر'],
+    'شیر': ['شیر'], 'اردک': ['اُر', 'دَک'], 'کفش': ['کفش'],
+    'پا': ['پا'], 'گل': ['گل'], 'فیل': ['فیل'], 'خرس': ['خرس'],
+    'قاشق': ['قا', 'شُق'], 'لب': ['لب'], 'جوجه': ['جو', 'جِه'],
+    'خواب': ['خواب'], 'چتر': ['چتر'], 'هوا': ['هَ', 'وا'],
+    'هواپیما': ['هَ', 'وا', 'پِی', 'ما'], 'هلو': ['هُ', 'لو'],
+    'ژاله': ['ژا', 'لِه'], 'ژله': ['ژِ', 'لِه'],
+    'صابون': ['صا', 'بون'], 'ذرت': ['ذُر', 'رَت'],
+    'عسل': ['عَ', 'سَل'], 'ثانیه': ['ثا', 'نی', 'یِه'],
+    'حباب': ['حُ', 'باب'], 'ضربه': ['ضَر', 'بِه'], 'ضبط': ['ضبط'],
+    'طبل': ['طبل'], 'غاز': ['غاز'], 'ظرف': ['ظرف'],
+  };
 
   /// واژه‌های املا از خودِ مسیر سواد — نه میوه و نه ایموجی.
   static List<String> dictationWords() {

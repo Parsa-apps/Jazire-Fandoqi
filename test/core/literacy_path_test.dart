@@ -15,7 +15,11 @@ void main() {
       expect(unit.word, entry.value);
       expect(unit.soundHint, contains(entry.value));
     }
-    expect(LiteracyUnit.forLesson('ت', 'توت').syllable, 'تو');
+    expect(LiteracyUnit.forLesson('ت', 'توت').syllable, 'توت');
+    expect(LiteracyUnit.syllablesFor('آب'), ['آب']);
+    expect(LiteracyUnit.syllablesFor('بابا'), ['با', 'با']);
+    expect(LiteracyUnit.syllablesFor('مادر'), ['ما', 'در']);
+    expect(LiteracyUnit.syllablesFor('هواپیما'), ['هَ', 'وا', 'پِی', 'ما']);
     expect(LiteracyUnit.forLesson('ژ', 'ژله').syllable, 'ژِ');
   });
 
