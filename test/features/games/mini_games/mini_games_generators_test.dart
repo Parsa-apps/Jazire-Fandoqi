@@ -38,8 +38,7 @@ void expectValidRounds(
       expect(correctCount, greaterThanOrEqualTo(2),
           reason: 'چندانتخابی باید چند پاسخ درست داشته باشد: ${round.prompt}');
     } else {
-      expect(correctCount, 1,
-          reason: 'دقیقاً یک پاسخ درست: ${round.prompt}');
+      expect(correctCount, 1, reason: 'دقیقاً یک پاسخ درست: ${round.prompt}');
     }
     final labels = round.options.map((o) => o.label).toSet();
     expect(labels.length, round.options.length,
@@ -60,11 +59,7 @@ void main() {
       for (final round in rounds) {
         final correct = round.options.firstWhere((o) => o.correct).label;
         // پرامپت شامل واژه است: «“توپ” با کدام حرف شروع می‌شود؟»
-        final word = round.prompt
-            .split('«')
-            .last
-            .split('»')
-            .first;
+        final word = round.prompt.split('«').last.split('»').first;
         expect(word.isNotEmpty, isTrue);
         expect(word.startsWith(correct), isTrue,
             reason: '$word باید با $correct شروع شود');
@@ -77,8 +72,8 @@ void main() {
       expect(a.length, b.length);
       for (var i = 0; i < a.length; i++) {
         expect(a[i].prompt, b[i].prompt);
-        expect(a[i].options.map((o) => o.label),
-            b[i].options.map((o) => o.label));
+        expect(
+            a[i].options.map((o) => o.label), b[i].options.map((o) => o.label));
       }
     });
   });
@@ -95,15 +90,10 @@ void main() {
         final correct = round.options.firstWhere((o) => o.correct).label;
         expect(correct.length, 1);
         // صحنه: «emoji\n□ جای‌دارده» — دقیقاً یک □
-        expect('□'.allMatches(round.scene).length, 1,
-            reason: round.scene);
+        expect('□'.allMatches(round.scene).length, 1, reason: round.scene);
         // با گذاشتن حرف درست، واژهٔ حقیقی ساخته می‌شود
-        final rebuilt = round.scene
-            .split('\n')
-            .last
-            .replaceAll('□', correct);
-        expect(WordBuilderGame.words.map((w) => w.$1).contains(rebuilt),
-            isTrue,
+        final rebuilt = round.scene.split('\n').last.replaceAll('□', correct);
+        expect(WordBuilderGame.words.map((w) => w.$1).contains(rebuilt), isTrue,
             reason: '$rebuilt باید یکی از واژه‌های معتبر باشد');
       }
     });
@@ -118,12 +108,10 @@ void main() {
       );
       expectValidRounds(rounds, expectedCount: 10);
       for (final round in rounds) {
-        final correct =
-            round.options.firstWhere((o) => o.correct).label;
+        final correct = round.options.firstWhere((o) => o.correct).label;
         final emojiCount =
             round.scene.split(' ').where((s) => s.isNotEmpty).length;
-        expect(PersianDigits.toFa(emojiCount), correct,
-            reason: round.scene);
+        expect(PersianDigits.toFa(emojiCount), correct, reason: round.scene);
       }
     });
   });
@@ -137,16 +125,14 @@ void main() {
       );
       expectValidRounds(rounds, expectedCount: 10);
       for (final round in rounds) {
-        final correct =
-            round.options.firstWhere((o) => o.correct).label;
+        final correct = round.options.firstWhere((o) => o.correct).label;
         final parts = round.scene.split('+');
         expect(parts.length, 2, reason: round.scene);
         // شمارش ایموجی با rune: هر ایموجی این بازی یک code point است ولی
         // در UTF-16 دو code unit دارد؛ «length» تعداد را دوبرابر می‌کرد.
         final left = parts[0].trim().runes.length;
         final right = parts[1].trim().runes.length;
-        expect(PersianDigits.toFa(left + right), correct,
-            reason: round.scene);
+        expect(PersianDigits.toFa(left + right), correct, reason: round.scene);
       }
     });
   });
@@ -168,8 +154,7 @@ void main() {
       expectValidRounds(rounds, expectedCount: 6, exactOptions: 4);
       for (final round in rounds) {
         final target = round.scene;
-        final correctEmoji =
-            round.options.firstWhere((o) => o.correct).label;
+        final correctEmoji = round.options.firstWhere((o) => o.correct).label;
         // هر دو باید در یک خانوادهٔ شکل باشند
         String family(String emoji) {
           for (final (name, emojis) in ShapeMatchGame.shapes) {
@@ -177,6 +162,7 @@ void main() {
           }
           return '?';
         }
+
         expect(family(target), isNot('?'));
         expect(family(correctEmoji), family(target),
             reason: '$target و $correctEmoji هم‌شکل نیستند');
@@ -195,10 +181,8 @@ void main() {
       );
       expectValidRounds(rounds, expectedCount: 12);
       for (final round in rounds) {
-        final correct =
-            round.options.firstWhere((o) => o.correct).label;
-        expect(ColorMixGame.palette.map((p) => p.$1).contains(correct),
-            isTrue);
+        final correct = round.options.firstWhere((o) => o.correct).label;
+        expect(ColorMixGame.palette.map((p) => p.$1).contains(correct), isTrue);
       }
     });
 
@@ -206,8 +190,7 @@ void main() {
       final rounds = ColorMixGame.buildRounds(count: 12, rng: Random(4));
       for (final round in rounds) {
         final isMix = round.prompt.contains('با هم چه رنگی');
-        expect(round.scene.contains('+'), isMix,
-            reason: round.prompt);
+        expect(round.scene.contains('+'), isMix, reason: round.prompt);
       }
     });
   });
@@ -218,8 +201,7 @@ void main() {
       expectValidRounds(rounds, expectedCount: 5);
       final answers = <int>[];
       for (final round in rounds) {
-        final correct =
-            round.options.firstWhere((o) => o.correct).label;
+        final correct = round.options.firstWhere((o) => o.correct).label;
         answers.add(int.parse(PersianDigits.toEn(correct)));
       }
       // توالی پاسخ‌ها باید صعودی و هر عدد یک‌بار باشد
@@ -232,17 +214,18 @@ void main() {
 
     test('هر دور فقط اعدادِ باقی‌مانده را نشان می‌دهد', () {
       final rounds = NumberOrderGame.buildRounds(rng: Random(21));
-      final seen = <int>{};
+      final remaining = rounds.first.options.map((o) => o.label).toSet();
       for (final round in rounds) {
-        final shown = round.options
-            .map((o) => int.parse(PersianDigits.toEn(o.label)))
-            .toSet();
-        // هیچ عددِ یافته‌شده دوباره ظاهر نمی‌شود
-        for (final s in shown) {
-          expect(seen.contains(s), isFalse, reason: '$s نباید دوباره بیاید');
-        }
-        seen.addAll(shown);
+        expect(round.options.map((o) => o.label).toSet(), remaining);
+        final correct = round.options.singleWhere((o) => o.correct).label;
+        final sorted = remaining
+            .map((s) => int.parse(PersianDigits.toEn(s)))
+            .toList()
+          ..sort();
+        expect(correct, PersianDigits.toFa(sorted.first));
+        remaining.remove(correct);
       }
+      expect(remaining.length, 1);
     });
   });
 
@@ -260,6 +243,7 @@ void main() {
         }
         return '?';
       }
+
       for (final round in rounds) {
         final odd = round.options.firstWhere((o) => o.correct).label;
         final others =
@@ -297,20 +281,49 @@ void main() {
     test('پرامپت نام دستهٔ هدف را دارد و اعضای درست واقعاً همان دسته‌اند', () {
       final rounds = SortBasketGame.buildRounds(rng: Random(31));
       for (final round in rounds) {
-        final target = round.prompt
-            .split('«')
-            .last
-            .split('»')
-            .first;
+        final target = round.prompt.split('«').last.split('»').first;
         expect(SortBasketGame.categories.containsKey(target), isTrue,
             reason: round.prompt);
         for (final o in round.options.where((o) => o.correct)) {
-          expect(SortBasketGame.categories[target]!.contains(o.label),
-              isTrue,
+          expect(SortBasketGame.categories[target]!.contains(o.label), isTrue,
               reason: '${o.label} عضو $target نیست');
         }
       }
     });
+  });
+
+  test('همهٔ ده بازی در ۱۰۰ seed و سه سطح دشواری', () {
+    for (var seed = 0; seed < 100; seed++) {
+      for (final n in [2, 3, 4]) {
+        final sets = [
+          FirstLetterGame.buildRounds(optionCount: n, rng: Random(seed)),
+          WordBuilderGame.buildRounds(optionCount: n, rng: Random(seed)),
+          CountingFunGame.buildRounds(optionCount: n, rng: Random(seed)),
+          VisualMathGame.buildRounds(optionCount: n, rng: Random(seed)),
+          BigSmallGame.buildRounds(rng: Random(seed)),
+          ShapeMatchGame.buildRounds(optionCount: n, rng: Random(seed)),
+          ColorMixGame.buildRounds(optionCount: n, rng: Random(seed)),
+          NumberOrderGame.buildRounds(rng: Random(seed)),
+          OddOneOutGame.buildRounds(optionCount: n, rng: Random(seed)),
+          SortBasketGame.buildRounds(rng: Random(seed)),
+        ];
+        for (final rounds in sets) {
+          expectValidRounds(rounds);
+        }
+        for (final r in sets[6]
+            .where((r) => r.prompt.contains('سفید') && r.scene.contains('+'))) {
+          expect(r.scene, contains('⚪'));
+          expect(r.scene, isNot(contains('⚫')));
+          expect(r.options.singleWhere((o) => o.correct).label, 'صورتی');
+        }
+        for (final r in sets[4]) {
+          final pair = BigSmallGame.pairs.singleWhere((p) =>
+              r.options.every((o) => o.label == p.$1 || o.label == p.$2));
+          expect(r.options.singleWhere((o) => o.correct).label,
+              r.prompt.contains('بزرگ') ? pair.$1 : pair.$2);
+        }
+      }
+    }
   });
 
   group('🎪 مشخصات مشترک بازی‌ها (ثبت در آمار و مأموریت)', () {
@@ -344,22 +357,44 @@ void main() {
         SortBasketGame.spec,
       ];
       const validSkills = <String>{
-        'math', 'alphabet', 'memory', 'colors', 'shapes', 'animals',
-        'counting', 'pattern', 'fruits', 'concepts', 'vocab', 'body',
-        'vehicles', 'time', 'weather', 'emotions', 'jobs', 'stories',
-        'lullaby', 'logic',
+        'math',
+        'alphabet',
+        'memory',
+        'colors',
+        'shapes',
+        'animals',
+        'counting',
+        'pattern',
+        'fruits',
+        'concepts',
+        'vocab',
+        'body',
+        'vehicles',
+        'time',
+        'weather',
+        'emotions',
+        'jobs',
+        'stories',
+        'lullaby',
+        'logic',
       };
       const validMissions = <String>{
-        'questions', 'alphabet', 'drawing', 'colors', 'math', 'memory',
-        'words', 'counting', 'logic',
+        'questions',
+        'alphabet',
+        'drawing',
+        'colors',
+        'math',
+        'memory',
+        'words',
+        'counting',
+        'logic',
       };
       for (final spec in specs) {
         expect(spec.title.isNotEmpty, isTrue);
         expect(spec.introCoach.isNotEmpty, isTrue);
         expect(spec.rewardCoach.isNotEmpty, isTrue);
         expect(spec.rounds, greaterThanOrEqualTo(4));
-        expect(validSkills.contains(spec.skill), isTrue,
-            reason: spec.title);
+        expect(validSkills.contains(spec.skill), isTrue, reason: spec.title);
         if (spec.missionId != null) {
           expect(validMissions.contains(spec.missionId!), isTrue,
               reason: spec.title);

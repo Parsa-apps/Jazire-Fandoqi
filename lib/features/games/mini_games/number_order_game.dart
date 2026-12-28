@@ -32,32 +32,32 @@ class NumberOrderGame extends StatelessWidget {
 
   /// ساخت دورها — خالص و قابل تست واحد.
   ///
-  /// هر جلسه ۱۵ عدد یکتا از بازهٔ ۱ تا ۲۰ انتخاب و مرتب می‌شود؛
-  /// هر دور یک دستهٔ سه‌تاییِ متوالی (از کوچک به بزرگ) را نشان می‌دهد
-  /// و کوچک‌ترینِ آن دسته پاسخ درست است. دسته‌ها تکرار نمی‌شوند، هر
-  /// دور همیشه ۳ گزینه دارد (هیچ دورِ تک‌گزینه‌ای ساخته نمی‌شود) و
-  /// توالی پاسخ‌های درست صعودی است.
+  /// هر جلسه شش عدد یکتا؛ پنج انتخاب کمترین و عدد پایانی
+  /// به‌طور طبیعی آخر صف قرار می‌گیرد.
   static List<MiniGameRound> buildRounds({Random? rng}) {
     final random = rng ?? Random();
-    final pool = List<int>.generate(20, (i) => i + 1)..shuffle(random);
-    final numbers = pool.take(15).toList()..sort();
-    const batchSize = 3;
+    final numbers = List<int>.generate(20, (i) => i + 1)..shuffle(random);
+    final remaining = numbers.take(6).toList()..sort();
     final rounds = <MiniGameRound>[];
-    for (var i = 0; i + batchSize <= numbers.length; i += batchSize) {
-      final batch = numbers.sublist(i, i + batchSize);
-      final smallest = batch.first;
+    final ordered = <int>[];
+    while (remaining.length > 1) {
+      final smallest = remaining.first;
       final options = <MiniGameOption>[
-        for (final n in batch)
+        for (final n in remaining)
           MiniGameOption(PersianDigits.toFa(n), correct: n == smallest),
       ]..shuffle(random);
       rounds.add(MiniGameRound(
         prompt: 'حالا کوچک‌ترین عدد کدام است؟',
-        scene: '🪜 از کوچک‌ترین شروع کن!',
-        sceneFontSize: 38,
+        scene: ordered.isEmpty
+            ? '🪜 از کوچک‌ترین شروع کن!'
+            : 'صف اعداد: ${ordered.map(PersianDigits.toFa).join('، ')}',
+        sceneFontSize: 32,
         sceneIsText: true,
         options: options,
-        hint: 'بین این عددها، «${PersianDigits.toFa(smallest)}» از همه کوچک‌تر است 😉',
+        hint:
+            'بین این عددها، «${PersianDigits.toFa(smallest)}» از همه کوچک‌تر است 😉',
       ));
+      ordered.add(remaining.removeAt(0));
     }
     return rounds;
   }

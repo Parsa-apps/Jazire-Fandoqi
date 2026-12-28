@@ -1,3 +1,4 @@
+import 'dart:math';
 import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -6,6 +7,16 @@ import 'package:google_fonts/google_fonts.dart';
 import 'package:jazireh_fandoghi/app/app_colors.dart';
 import 'package:jazireh_fandoghi/core/fandoghi_coach.dart';
 import 'package:jazireh_fandoghi/core/game_data.dart';
+import 'package:jazireh_fandoghi/features/games/mini_games/big_small_game.dart';
+import 'package:jazireh_fandoghi/features/games/mini_games/color_mix_game.dart';
+import 'package:jazireh_fandoghi/features/games/mini_games/counting_fun_game.dart';
+import 'package:jazireh_fandoghi/features/games/mini_games/first_letter_game.dart';
+import 'package:jazireh_fandoghi/features/games/mini_games/number_order_game.dart';
+import 'package:jazireh_fandoghi/features/games/mini_games/odd_one_out_game.dart';
+import 'package:jazireh_fandoghi/features/games/mini_games/shape_match_game.dart';
+import 'package:jazireh_fandoghi/features/games/mini_games/sort_basket_game.dart';
+import 'package:jazireh_fandoghi/features/games/mini_games/visual_math_game.dart';
+import 'package:jazireh_fandoghi/features/games/mini_games/word_builder_game.dart';
 import 'package:jazireh_fandoghi/features/games/mini_games/mini_game_models.dart';
 import 'package:jazireh_fandoghi/features/games/mini_games/mini_game_scaffold.dart';
 
@@ -228,4 +239,93 @@ void main() {
 
     await _drainTimers(tester);
   });
+  final cases = <(MiniGameSpec, List<MiniGameRound> Function())>[
+    (FirstLetterGame.spec, () => FirstLetterGame.buildRounds(rng: Random(9))),
+    (WordBuilderGame.spec, () => WordBuilderGame.buildRounds(rng: Random(9))),
+    (CountingFunGame.spec, () => CountingFunGame.buildRounds(rng: Random(9))),
+    (VisualMathGame.spec, () => VisualMathGame.buildRounds(rng: Random(9))),
+    (BigSmallGame.spec, () => BigSmallGame.buildRounds(rng: Random(9))),
+    (ShapeMatchGame.spec, () => ShapeMatchGame.buildRounds(rng: Random(9))),
+    (ColorMixGame.spec, () => ColorMixGame.buildRounds(rng: Random(9))),
+    (NumberOrderGame.spec, () => NumberOrderGame.buildRounds(rng: Random(9))),
+    (OddOneOutGame.spec, () => OddOneOutGame.buildRounds(rng: Random(9))),
+    (SortBasketGame.spec, () => SortBasketGame.buildRounds(rng: Random(9))),
+  ];
+  for (final (spec, factory) in cases) {
+    testWidgets('${spec.gameId}: هر دور، تلاش دوباره و پاداش یک‌بار',
+        (tester) async {
+      final rounds = factory();
+      await tester.pumpWidget(MaterialApp(
+        locale: const Locale('fa'),
+        supportedLocales: const [Locale('fa')],
+        localizationsDelegates: const [
+          GlobalMaterialLocalizations.delegate,
+          GlobalWidgetsLocalizations.delegate,
+          GlobalCupertinoLocalizations.delegate,
+        ],
+        home: MiniGameScaffold(spec: spec, roundFactory: () => rounds),
+      ));
+      await tester.pump(const Duration(milliseconds: 100));
+      for (final round in rounds) {
+        expect(find.text(round.prompt), findsOneWidget);
+        expect(find.byTooltip('شنیدن سؤال'), findsOneWidget);
+        final wrong = round.options.firstWhere((o) => !o.correct);
+        await _tap(
+            tester,
+            find.byKey(
+                ValueKey('mini-option-${round.options.indexOf(wrong)}')));
+        await tester.pump(const Duration(milliseconds: 200));
+        if (round.multiSelect) {
+          await _tap(tester, find.text('گذاشتم! ۱ تا 🧺'));
+          await tester.pump(const Duration(milliseconds: 100));
+        }
+        final xpAfterWrong = GameData.xp;
+        if (round.multiSelect) {
+          await _tap(tester, find.text('گذاشتم! ۱ تا 🧺'));
+          await tester.pump(const Duration(milliseconds: 100));
+          await _tap(
+              tester,
+              find.byKey(
+                  ValueKey('mini-option-${round.options.indexOf(wrong)}')));
+          await tester.pump(const Duration(milliseconds: 100));
+        } else {
+          await _tap(
+              tester,
+              find.byKey(
+                  ValueKey('mini-option-${round.options.indexOf(wrong)}')));
+          await tester.pump(const Duration(milliseconds: 100));
+        }
+        expect(GameData.xp, xpAfterWrong);
+        for (final o in round.options.where((o) => o.correct)) {
+          await _tap(tester,
+              find.byKey(ValueKey('mini-option-${round.options.indexOf(o)}')));
+          await tester.pump(const Duration(milliseconds: 100));
+        }
+        if (round.multiSelect) {
+          await _tap(tester, find.text('گذاشتم! ۳ تا 🧺'));
+        } else {
+          await _tap(
+              tester,
+              find.byKey(ValueKey(
+                  'mini-option-${round.options.indexWhere((o) => o.correct)}')));
+        }
+        await tester.pump(const Duration(milliseconds: 1200));
+        await tester.pump(const Duration(milliseconds: 400));
+      }
+      expect(find.text('دور جدید'), findsOneWidget);
+      expect(GameData.coins, rounds.length * 5);
+      final coins = GameData.coins;
+      final xp = GameData.xp;
+      await tester.pump(const Duration(seconds: 2));
+      expect(GameData.coins, coins);
+      expect(GameData.xp, xp);
+      await _tap(tester, find.text('دور جدید'));
+      await tester.pump(const Duration(milliseconds: 400));
+      expect(find.text(rounds.first.prompt), findsOneWidget);
+      expect(GameData.coins, coins);
+      expect(tester.takeException(), isNull);
+      await tester.pumpWidget(const SizedBox.shrink());
+      await _drainTimers(tester);
+    });
+  }
 }
