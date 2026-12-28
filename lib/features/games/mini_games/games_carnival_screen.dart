@@ -357,69 +357,65 @@ class _GamesCarnivalScreenState extends State<GamesCarnivalScreen> {
         ),
         child: Stack(
           children: [
-            Center(
-              child: Column(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  Container(
-                    padding: const EdgeInsets.all(10),
-                    decoration: BoxDecoration(
-                      shape: BoxShape.circle,
-                      color: game.glow.withOpacity(0.14),
-                      border:
-                          Border.all(color: game.glow.withOpacity(0.35)),
+            Positioned.fill(
+              child: Padding(
+                padding: const EdgeInsets.all(4),
+                child: Column(
+                  children: [
+                    Expanded(
+                      child: ClipRRect(
+                        borderRadius: BorderRadius.circular(20),
+                        child: Image.asset(
+                          'assets/illustrations/carnival/${game.route.split('/').last}.webp',
+                          width: double.infinity,
+                          fit: BoxFit.cover,
+                          excludeFromSemantics: true,
+                          errorBuilder: (context, error, stack) => ColoredBox(
+                            color: game.glow.withOpacity(0.13),
+                            child: Center(child: Text(game.emoji,
+                              style: const TextStyle(fontSize: 44))),
+                          ),
+                        ),
+                      ),
                     ),
-                    child: Text(game.emoji,
-                        style: const TextStyle(fontSize: 34)),
-                  ),
-                  const SizedBox(height: 6),
-                  Text(
-                    game.title,
-                    style: AppFonts.vazirmatn(
-                      color: IslandWorldPalette.ink,
-                      fontSize: 16,
-                      fontWeight: FontWeight.w900,
+                    Padding(
+                      padding: const EdgeInsets.fromLTRB(2, 4, 2, 3),
+                      child: Column(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Text(game.title, maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: AppFonts.vazirmatn(
+                              color: IslandWorldPalette.ink,
+                              fontSize: 15, fontWeight: FontWeight.w900)),
+                          Text(game.subtitle, maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: AppFonts.vazirmatn(
+                              color: IslandWorldPalette.ink.withOpacity(0.72),
+                              fontSize: 10)),
+                        ],
+                      ),
                     ),
-                  ),
-                  const SizedBox(height: 2),
-                  Text(
-                    game.subtitle,
-                    textAlign: TextAlign.center,
-                    style: AppFonts.vazirmatn(
-                      color: IslandWorldPalette.ink.withOpacity(0.55),
-                      fontSize: 11,
-                    ),
-                  ),
-                ],
-              ),
-            ),
-            if (locked)
-              Positioned.fill(
-                child: _LockBadge(),
-              ),
-            if (!locked && game.isFree)
-              Positioned(
-                top: 8,
-                left: 8,
-                child: Container(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 8,
-                    vertical: 3,
-                  ),
-                  decoration: BoxDecoration(
-                    color: const Color(0xFF2ECC71),
-                    borderRadius: BorderRadius.circular(AppRadii.pill),
-                  ),
-                  child: Text(
-                    'رایگان',
-                    style: AppFonts.vazirmatn(
-                      color: Colors.white,
-                      fontSize: 10,
-                      fontWeight: FontWeight.w800,
-                    ),
-                  ),
+                  ],
                 ),
               ),
+            ),
+            Positioned(
+              top: 8,
+              left: 8,
+              child: locked
+                  ? const _LockBadge()
+                  : Container(
+                      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                      decoration: BoxDecoration(
+                        color: game.isFree ? const Color(0xFF198754) : const Color(0xFF8A6100),
+                        borderRadius: BorderRadius.circular(AppRadii.pill),
+                      ),
+                      child: Text(game.isFree ? 'رایگان' : 'ویژه',
+                        style: AppFonts.vazirmatn(color: Colors.white,
+                          fontSize: 10, fontWeight: FontWeight.w800)),
+                    ),
+            ),
           ],
         ),
       ),
@@ -430,44 +426,28 @@ class _GamesCarnivalScreenState extends State<GamesCarnivalScreen> {
 /// نشان قفل نسخهٔ کامل — روی کارت‌های پریمیوم (تا زمان خرید).
 /// قفلِ واقعی با آیکون قفل و متن صریح، هم‌سبک با نشان هاب‌ها.
 class _LockBadge extends StatelessWidget {
+  const _LockBadge();
+
   @override
   Widget build(BuildContext context) {
     return Semantics(
       label: 'با نسخه کامل',
       child: Container(
+        padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 4),
         decoration: BoxDecoration(
-          color: const Color(0xFF294552).withOpacity(0.45),
-          borderRadius: BorderRadius.circular(AppRadii.xl),
+          color: const Color(0xFFFFF4CE),
+          borderRadius: BorderRadius.circular(AppRadii.pill),
+          boxShadow: const [BoxShadow(color: Color(0x33000000),
+            blurRadius: 5, offset: Offset(0, 2))],
         ),
-        alignment: Alignment.center,
-        child: Container(
-          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 7),
-          decoration: BoxDecoration(
-            color: const Color(0xFFFFF4CE),
-            borderRadius: BorderRadius.circular(18),
-            boxShadow: const [
-              BoxShadow(
-                color: Color(0x33000000),
-                blurRadius: 6,
-                offset: Offset(0, 2),
-              ),
-            ],
-          ),
-          child: const Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              AnimatedGoldLock(size: 44),
-              SizedBox(height: 4),
-              Text(
-                'نسخه کامل',
-                style: TextStyle(
-                  color: Color(0xFF714716),
-                  fontSize: 12,
-                  fontWeight: FontWeight.w800,
-                ),
-              ),
-            ],
-          ),
+        child: const Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            AnimatedGoldLock(size: 20),
+            SizedBox(width: 4),
+            Text('نسخه کامل', style: TextStyle(
+              color: Color(0xFF714716), fontSize: 10, fontWeight: FontWeight.w800)),
+          ],
         ),
       ),
     );

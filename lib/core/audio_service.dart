@@ -281,23 +281,66 @@ class AudioService {
 
   /// پخش محتوای اصلی شنیداری (تلفظ، سؤال یا صدای محیط) با Ducking خودکار.
   /// تا پایان فایل صبر می‌کند؛ بنابراین موسیقی دقیقاً در زمان درست برمی‌گردد.
+  static int _voiceRequest = 0;
+
   static Future<void> playVoiceAsset(
     String assetPath, {
     double volume = voiceVolume,
   }) async {
-    if (_muted) return;
+    await tryPlayVoiceAsset(assetPath, volume: volume);
+  }
+
+  /// True only after real playback finishes, not merely after asset lookup.
+  static Future<bool> tryPlayVoiceAsset(
+    String assetPath, {
+    double volume = voiceVolume,
+  }) async {
+    if (_muted) return false;
+    final request = ++_voiceRequest;
     await _ensureInitialized();
-    if (_muted) return;
+    if (_muted || request != _voiceRequest) return false;
     beginForegroundAudio();
     try {
       await _voicePlayer.stop();
+      if (request != _voiceRequest) return false;
       await _voicePlayer.setVolume(volume.clamp(0.0, 1.0));
+      if (request != _voiceRequest) return false;
       await _voicePlayer.setAsset(assetPath);
+      if (_muted || request != _voiceRequest) return false;
       await _voicePlayer.play();
+      return request == _voiceRequest &&
+          !_muted && _voicePlayer.processingState == ProcessingState.completed;
     } catch (error) {
       LoggerService.e('Voice asset missing: $assetPath', error);
+      return false;
     } finally {
       endForegroundAudio();
+    }
+  }
+
+  /// Wait for real Persian TTS completion; keep vowel marks in syllables.
+  static Future<bool> trySpeakPersian(String text) async {
+    if (_muted || text.trim().isEmpty) return false;
+    await _ensureInitialized();
+    if (_muted || !_ttsAvailable) return false;
+    _speechQueue.clear();
+    try {
+      await _tts.stop();
+      // The old drain must finish before directly speaking another phrase.
+      for (var i = 0; _speaking && i < 20; i++) {
+        await Future<void>.delayed(const Duration(milliseconds: 25));
+      }
+      if (_speaking || _muted) return false;
+      beginForegroundAudio();
+      try {
+        final result = await _tts.speak(text);
+        return result == 1 && !_muted;
+      } finally {
+        endForegroundAudio();
+      }
+    } catch (error) {
+      LoggerService.e('Persian voice failed', error);
+      return false;
     }
   }
 
@@ -651,15 +694,9 @@ class AudioService {
     _interruptSpeech();
 
     final asset = wordAssetFor(clean);
-    if (asset != null) {
-      await playVoiceAsset(asset, volume: voiceVolume);
-      return true;
-    }
+    if (asset != null && await tryPlayVoiceAsset(asset)) return true;
 
-    await _ensureInitialized();
-    if (_muted || !_ttsAvailable) return false;
-    await speak(clean);
-    return true;
+    return trySpeakPersian(word);
   }
 
   /// 🔡 هجی‌کردن آگاهانهٔ یک واژه: حرف‌ها **پشت سر هم** (نه هم‌زمان) با

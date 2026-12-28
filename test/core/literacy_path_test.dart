@@ -6,6 +6,34 @@ import 'package:jazireh_fandoghi/core/literacy/handwriting_eval.dart';
 import 'package:jazireh_fandoghi/core/literacy/literacy_path.dart';
 
 void main() {
+  test('actual card sample stays consistent with the spoken word', () {
+    for (final entry in <String, String>{
+      'ت': 'توت', 'م': 'ماه', 'ژ': 'ژله', 'ه': 'هلو',
+      'ی': 'یخ', 'اِ ِ ـه ه': 'استخر', 'ض': 'ضبط',
+    }.entries) {
+      final unit = LiteracyUnit.forLesson(entry.key, entry.value);
+      expect(unit.word, entry.value);
+      expect(unit.soundHint, contains(entry.value));
+    }
+    expect(LiteracyUnit.forLesson('ت', 'توت').syllable, 'تو');
+    expect(LiteracyUnit.forLesson('ژ', 'ژله').syllable, 'ژِ');
+  });
+
+  test('main listen button can finish remaining steps without skipping', () {
+    final ladder = LiteracyLadder();
+    expect(ladder.remainingBeforeWrite, [0, 1, 2]);
+    expect(ladder.hear(LiteracyLadder.word), isFalse);
+    expect(ladder.hear(LiteracyLadder.sound), isTrue);
+    expect(ladder.remainingBeforeWrite, [1, 2]);
+    for (final step in ladder.remainingBeforeWrite) {
+      expect(ladder.hear(step), isTrue);
+    }
+    expect(ladder.canWrite, isTrue);
+    expect(ladder.remainingBeforeWrite, isEmpty);
+    ladder.reset();
+    expect(ladder.remainingBeforeWrite, [0, 1, 2]);
+  });
+
   test('literacy path is sound then syllable then word then sentence', () {
     final unit = LiteracyUnit.forLesson('ب', 'بابا');
     expect(unit.syllable, 'با');

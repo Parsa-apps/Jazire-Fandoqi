@@ -58,6 +58,15 @@ class _AlphabetAcademyState extends State<AlphabetAcademyGame> {
   String _searchQuery = '';
   final TextEditingController _searchController = TextEditingController();
   final LiteracyLadder _ladder = LiteracyLadder();
+  bool _listening = false;
+  bool _syllableWithAdult = false;
+  int _audioLessonEpoch = 0;
+
+  void _resetListening() {
+    _ladder.reset();
+    _syllableWithAdult = false;
+    _audioLessonEpoch++;
+  }
 
   _Grade1Bundle get _currentBundle => _grade1Bundles[_selectedBundleIndex];
 
@@ -122,6 +131,7 @@ class _AlphabetAcademyState extends State<AlphabetAcademyGame> {
   /// می‌ماند؛ حالا طبق قانونِ «نیمهٔ رایگان، نیمهٔ نسخهٔ کامل» نیمهٔ اولِ بسته‌ها
   /// رایگان است (۴ بسته از ۸ بسته؛ در حالت الفبای سنتی ۱۶ نشانه از ۳۳).
   bool _isPaywalled(int index) {
+    if (_currentLessons.isEmpty) return true;
     if (_hasFullVersion) return false;
     if (_mode == _AlphabetMode.grade1) {
       return !ContentAccessPolicy.isAlphabetBundleFree(_selectedBundleIndex);
@@ -159,6 +169,7 @@ class _AlphabetAcademyState extends State<AlphabetAcademyGame> {
   }
 
   Future<bool> _ensureCurrentLessonAccess() async {
+    if (_currentLessons.isEmpty || _isTeacherLocked(_lessonIndex)) return false;
     if (!_isPaywalled(_lessonIndex)) return true;
     final allowed = await ensureContentAccess(
       context,
@@ -189,7 +200,7 @@ class _AlphabetAcademyState extends State<AlphabetAcademyGame> {
     if (!mounted) return;
     setState(() {
       _lessonIndex = index.clamp(0, _currentLessons.length - 1);
-      _ladder.reset();
+      _resetListening();
     });
     final lesson = _lesson;
     FandoghiCoach.instruction(
@@ -207,7 +218,11 @@ class _AlphabetAcademyState extends State<AlphabetAcademyGame> {
   /// اینترنت و موتور فارسی ندارد). اگر کلمه‌ای هنوز ضبط نشده باشد و TTS
   /// فارسی هم نباشد، به‌جای سکوت شمرده‌شمرده هجی می‌شود.
   Future<void> _readWord(String word) async {
-    if (!await _ensureCurrentLessonAccess() || !mounted) return;
+    if (_listening || !await _ensureCurrentLessonAccess() || !mounted) return;
+    if (!AudioService.canPlayAudio) {
+      FandoghiCoach.instruction('صدا خاموش است؛ از تنظیمات صدا را روشن کن 🔊');
+      return;
+    }
     HapticFeedback.lightImpact();
     final spoken = await AudioService.speakWord(word);
     if (spoken || !mounted) return;
@@ -222,7 +237,7 @@ class _AlphabetAcademyState extends State<AlphabetAcademyGame> {
 
   /// 🔡 هجی خواستهٔ کودک: حرف‌ها پشت سر هم، نه هم‌زمان.
   Future<void> _spellWord(String word) async {
-    if (!await _ensureCurrentLessonAccess() || !mounted) return;
+    if (_listening || !await _ensureCurrentLessonAccess() || !mounted) return;
     HapticFeedback.selectionClick();
     await AudioService.spellOut(word);
   }
@@ -249,7 +264,7 @@ class _AlphabetAcademyState extends State<AlphabetAcademyGame> {
     setState(() {
       _selectedBundleIndex = idx;
       _lessonIndex = 0;
-      _ladder.reset();
+      _resetListening();
     });
     FandoghiCoach.say(
       '${_grade1Bundles[idx].title} انتخاب شد! نشانه‌ها را یاد بگیر و کلمه‌های جدید بساز ✨',
@@ -265,7 +280,7 @@ class _AlphabetAcademyState extends State<AlphabetAcademyGame> {
       _lessonIndex = 0;
       _searchQuery = '';
       _searchController.clear();
-      _ladder.reset();
+      _resetListening();
     });
   }
 
@@ -299,10 +314,9 @@ class _AlphabetAcademyState extends State<AlphabetAcademyGame> {
   Future<void> _openTraceScreen() async {
     if (!await _ensureCurrentLessonAccess() || !mounted) return;
     if (_isLocked(_lessonIndex) || !canStartPlay(context)) return;
+    if (_listening) return;
     if (!_ladder.canWrite) {
-      FandoghiCoach.instruction(
-        'اول صدا، هجا و کلمه را از پله‌های درس بشنو؛ بعد روی خط کرسی بنویس 👂',
-      );
+      await _listenToLesson();
       return;
     }
     final finishedBundle = await Navigator.of(context).push<bool>(
@@ -418,9 +432,16 @@ class _AlphabetAcademyState extends State<AlphabetAcademyGame> {
                           _searchBar(),
                           const SizedBox(height: 12),
                         ],
-                        _lessonCard(),
-                        const SizedBox(height: 14),
-                        _allographsCard(),
+                        if (_currentLessons.isNotEmpty) ...[
+                          _lessonCard(),
+                          const SizedBox(height: 14),
+                          _allographsCard(),
+                        ] else
+                          const Padding(
+                            padding: EdgeInsets.all(24),
+                            child: Text('نشانه یا کلمه‌ای پیدا نشد. دوباره جستجو کن.',
+                                style: TextStyle(color: Colors.white)),
+                          ),
                         const SizedBox(height: 14),
                         _letterPicker(),
                       ],
@@ -686,37 +707,25 @@ class _AlphabetAcademyState extends State<AlphabetAcademyGame> {
                 ),
               ),
             ),
-            // تصویرِ سه‌بعدیِ زنبور و نمادِ کلمه در مرکز-راست
+            // فقط تصویرِ نمونهٔ همان درس؛ تصویر نامرتبط تمرکز را از نشانه می‌گیرد.
             Positioned(
-              top: 10,
-              right: 18,
-              bottom: 52,
-              child: Row(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Image.asset(
-                    'assets/theme_v2/bee_3d.webp',
-                    width: 88,
-                    height: 88,
-                    fit: BoxFit.contain,
+              top: 12,
+              right: 24,
+              bottom: 56,
+              child: Center(
+                child: Container(
+                  width: 88,
+                  height: 88,
+                  decoration: BoxDecoration(
+                    shape: BoxShape.circle,
+                    color: Colors.white.withOpacity(0.94),
+                    border: Border.all(color: const Color(0xFFFFD54F), width: 3),
+                    boxShadow: const [BoxShadow(color: Color(0x44000000),
+                      blurRadius: 12, offset: Offset(0, 5))],
                   ),
-                  const SizedBox(width: 6),
-                  Container(
-                    padding: const EdgeInsets.all(8),
-                    decoration: BoxDecoration(
-                      shape: BoxShape.circle,
-                      color: Colors.white.withOpacity(0.86),
-                      border: Border.all(
-                        color: const Color(0xFFFFD54F),
-                        width: 2,
-                      ),
-                    ),
-                    child: Text(
-                      lesson.emoji,
-                      style: const TextStyle(fontSize: 32),
-                    ),
-                  ),
-                ],
+                  child: Center(child: Text(lesson.emoji,
+                    style: const TextStyle(fontSize: 50))),
+                ),
               ),
             ),
             // پلاکِ سه‌بعدیِ طلاییِ پایین: «حرف - کلمه» (مطابقِ `03_alphabet_phone.png`)
@@ -1068,7 +1077,7 @@ class _AlphabetAcademyState extends State<AlphabetAcademyGame> {
         _searchController.clear();
         _mode = _AlphabetMode.alphabetical;
         _lessonIndex = lesson;
-        _ladder.reset();
+        _resetListening();
       });
       FandoghiCoach.instruction(
         'مرور: نشانه «${_alphabeticalLessons[lesson].letter}» را دوباره بنویس ✍️',
@@ -1092,44 +1101,113 @@ class _AlphabetAcademyState extends State<AlphabetAcademyGame> {
       _mode = _AlphabetMode.grade1;
       _selectedBundleIndex = bundle;
       _lessonIndex = lesson;
-      _ladder.reset();
+      _resetListening();
     });
     FandoghiCoach.instruction(
       'مرور: نشانه «${_grade1Bundles[bundle].lessons[lesson].letter}» را دوباره بنویس ✍️',
     );
   }
 
+  // One audio action at a time; the main button advances the same ladder
+  // as the individual controls. A different lesson invalidates stale results.
+  Future<void> _listenToLesson({bool replay = false}) async {
+    if (_listening || !await _ensureCurrentLessonAccess() || !mounted) return;
+    if (_listening) return;
+    final steps = replay
+        ? <int>[LiteracyLadder.sound, LiteracyLadder.syllable, LiteracyLadder.word]
+        : _ladder.remainingBeforeWrite;
+    await _runLiteracyAudio(steps);
+  }
+
   Future<void> _playLiteracyStep(int step) async {
-    if (!await _ensureCurrentLessonAccess() || !mounted) return;
-    final unit = LiteracyUnit.forLesson(_lesson.letter, _lesson.word);
-    if (!_ladder.isHeard(step) && !_ladder.canHear(step)) {
-      FandoghiCoach.instruction(
-        'اول پلهٔ «${LiteracyLadder.labels[_ladder.heardCount]}» را بشنو',
-      );
+    if (_listening || !await _ensureCurrentLessonAccess() || !mounted) return;
+    if (_listening) return;
+    // The word button must actually read the word even before its ladder turn.
+    // Only the expected step can advance progress; no bypass of handwriting.
+    await _runLiteracyAudio(<int>[step]);
+  }
+
+  Future<void> _runLiteracyAudio(List<int> steps) async {
+    if (_listening || steps.isEmpty || !mounted) return;
+    if (!AudioService.canPlayAudio) {
+      FandoghiCoach.instruction('صدا خاموش است؛ از تنظیمات صدا را روشن کن 🔊');
       return;
     }
-    final becameNew = _ladder.hear(step);
-    if (mounted) setState(() {});
-    switch (step) {
-      case LiteracyLadder.sound:
-        unawaited(AudioService.pronounceLetter(_lesson.letter));
-        FandoghiCoach.instruction(unit.soundHint);
-        break;
-      case LiteracyLadder.syllable:
-        unawaited(_readWord(unit.syllable));
-        FandoghiCoach.instruction('هجای «${unit.syllable}» را بلند بگو');
-        break;
-      case LiteracyLadder.word:
-        unawaited(_readWord(unit.word));
-        FandoghiCoach.instruction('کلمه «${unit.word}»');
-        break;
-      case LiteracyLadder.sentence:
-        unawaited(AudioService.speak(unit.sentence));
-        FandoghiCoach.instruction(unit.sentence);
-        break;
-    }
-    if (becameNew && _ladder.canWrite && step == LiteracyLadder.word) {
-      FandoghiCoach.instruction('حالا برو روی خط کرسی بنویس ✍️');
+    final epoch = _audioLessonEpoch;
+    final lesson = _lesson;
+    final unit = LiteracyUnit.forLesson(lesson.letter, lesson.word);
+    setState(() => _listening = true);
+    try {
+      for (final step in steps) {
+        if (!mounted || epoch != _audioLessonEpoch) return;
+        bool played = false;
+        switch (step) {
+          case LiteracyLadder.sound:
+            FandoghiCoach.instruction(unit.soundHint);
+            final key = LiteracyUnit.firstLetter(lesson.letter);
+            // Combined signs and vowel marks require the correct Persian
+            // sound, not the generic alef recording picked by its first rune.
+            if (<String>['او', 'ای', 'خوا', 'اَ', 'اِ', 'اُ'].contains(key)) {
+              played = await AudioService.trySpeakPersian(key);
+              if (!played) {
+                played = await AudioService.speakWord(unit.word);
+              }
+            } else {
+              final asset = AudioService.letterAssetFor(key);
+              if (asset != null) {
+                played = await AudioService.tryPlayVoiceAsset(asset);
+              }
+            }
+            break;
+          case LiteracyLadder.syllable:
+            FandoghiCoach.instruction('هجای «${unit.syllable}» را بلند بگو');
+            if (unit.syllable == 'آ') {
+              final asset = AudioService.letterAssetFor('آ');
+              if (asset != null) {
+                played = await AudioService.tryPlayVoiceAsset(asset);
+              }
+            } else {
+              played = await AudioService.speakWord(unit.syllable);
+            }
+            if (!played && mounted && epoch == _audioLessonEpoch) {
+              // No offline isolated syllable is available: use the real
+              // example word and disclose that the child practises the
+              // syllable with an adult, rather than inventing pronunciation.
+              played = await AudioService.speakWord(unit.word);
+              if (played && mounted && epoch == _audioLessonEpoch) {
+                setState(() => _syllableWithAdult = true);
+                FandoghiCoach.instruction(
+                  'صدای جداگانهٔ هجا آماده نیست. «${unit.syllable}» را با بزرگ‌تر تمرین کن.',
+                );
+              }
+            }
+            break;
+          case LiteracyLadder.word:
+            FandoghiCoach.instruction('کلمه «${unit.word}»');
+            played = await AudioService.speakWord(unit.word);
+            break;
+          case LiteracyLadder.sentence:
+            FandoghiCoach.instruction(unit.sentence);
+            played = await AudioService.trySpeakPersian(unit.sentence);
+            break;
+        }
+        if (!mounted || epoch != _audioLessonEpoch) return;
+        if (!played) {
+          FandoghiCoach.instruction(
+            'صدا پخش نشد؛ صدا را روشن کن و دوباره امتحان کن 🔊',
+          );
+          return;
+        }
+        setState(() => _ladder.hear(step));
+        if (steps.length > 1) {
+          await Future<void>.delayed(const Duration(milliseconds: 250));
+        }
+      }
+      if (mounted && epoch == _audioLessonEpoch && _ladder.canWrite) {
+        FandoghiCoach.instruction('حالا برو روی خط کرسی بنویس ✍️');
+      }
+    } finally {
+      if (mounted) setState(() => _listening = false);
     }
   }
 
@@ -1164,7 +1242,9 @@ class _AlphabetAcademyState extends State<AlphabetAcademyGame> {
                       children: [
                         Text(
                           _ladder.isHeard(step)
-                              ? '✓ ${step + 1} ${LiteracyLadder.labels[step]}'
+                              ? step == LiteracyLadder.syllable && _syllableWithAdult
+                                  ? 'تمرین هجا'
+                                  : '✓ ${step + 1} ${LiteracyLadder.labels[step]}'
                               : '${step + 1} ${LiteracyLadder.labels[step]}',
                           style: AppFonts.balooBhaijaan2(
                             color: Colors.white,
@@ -1203,7 +1283,7 @@ class _AlphabetAcademyState extends State<AlphabetAcademyGame> {
           setState(() {
             _searchQuery = val;
             _lessonIndex = 0;
-            _ladder.reset();
+            _resetListening();
           });
         },
         decoration: InputDecoration(
@@ -1218,7 +1298,7 @@ class _AlphabetAcademyState extends State<AlphabetAcademyGame> {
                       _searchController.clear();
                       _searchQuery = '';
                       _lessonIndex = 0;
-                      _ladder.reset();
+                      _resetListening();
                     });
                   },
                 )
@@ -1348,7 +1428,7 @@ class _AlphabetAcademyState extends State<AlphabetAcademyGame> {
           SizedBox(
             width: double.infinity,
             child: FilledButton.icon(
-              onPressed: locked
+              onPressed: _listening ? null : locked
                   ? () {
                       if (_isTeacherLocked(_lessonIndex)) {
                         FandoghiCoach.instruction(
@@ -1376,7 +1456,9 @@ class _AlphabetAcademyState extends State<AlphabetAcademyGame> {
                         ? 'بازگشایی نسخه کامل 🔒'
                         : _ladder.canWrite
                             ? 'تمرین نوشتن روی خط کرسی ✍️'
-                            : 'اول صدا، هجا و کلمه را بشنو 👂',
+                            : _listening
+                                ? 'در حال پخش درس…'
+                                : 'اول صدا، هجا و کلمه را بشنو 👂',
               ),
               style: FilledButton.styleFrom(
                 backgroundColor: Colors.white,
@@ -1392,6 +1474,18 @@ class _AlphabetAcademyState extends State<AlphabetAcademyGame> {
               ),
             ),
           ),
+          if (!locked && _ladder.canWrite) ...[
+            const SizedBox(height: 8),
+            OutlinedButton.icon(
+              onPressed: _listening ? null : () => _listenToLesson(replay: true),
+              icon: const Icon(Icons.replay_rounded, color: Colors.white),
+              label: const Text('دوباره صدا و کلمه را بشنو',
+                  style: TextStyle(color: Colors.white)),
+            ),
+          ],
+          if (_syllableWithAdult)
+            const Text('هجا را با کمک بزرگ‌تر تمرین کن؛ نمونهٔ صوتی کلمه پخش شده است.',
+                style: TextStyle(color: Colors.white70)),
           if (_mode == _AlphabetMode.grade1) ...[
             const SizedBox(height: 10),
             SizedBox(
@@ -1748,7 +1842,7 @@ class _TraceScreenState extends State<_TraceScreen>
   }
 
   Future<void> _selectLesson(int index) async {
-    if (index < 0 || index >= widget.lessons.length) return;
+    if (_checking || index < 0 || index >= widget.lessons.length) return;
     if (widget.grade1Mode &&
         index > 0 &&
         !GameData.isAlphabetMastered(_masteryKeyFor(index - 1))) {
@@ -1786,6 +1880,7 @@ class _TraceScreenState extends State<_TraceScreen>
   }
 
   void _startStroke(DragStartDetails details) {
+    if (_checking || _lastResult != null) return;
     HapticFeedback.selectionClick();
     setState(() {
       _strokes.add(<Offset>[details.localPosition]);
@@ -1794,12 +1889,12 @@ class _TraceScreenState extends State<_TraceScreen>
   }
 
   void _updateStroke(DragUpdateDetails details) {
-    if (_strokes.isEmpty) return;
+    if (_checking || _lastResult != null || _strokes.isEmpty) return;
     setState(() => _strokes.last.add(details.localPosition));
   }
 
   void _clearTrace() {
-    if (_strokes.isEmpty) return;
+    if (_checking || _lastResult != null || _strokes.isEmpty) return;
     setState(() {
       _strokes.clear();
       _lastResult = null;
@@ -1810,7 +1905,7 @@ class _TraceScreenState extends State<_TraceScreen>
   }
 
   void _undoTrace() {
-    if (_strokes.isEmpty) return;
+    if (_checking || _lastResult != null || _strokes.isEmpty) return;
     setState(() {
       _strokes.removeLast();
       _lastResult = null;
@@ -1821,7 +1916,7 @@ class _TraceScreenState extends State<_TraceScreen>
   /// 👩‍🏫 ارزیابی واقعی و سخت‌گیرانه معلم کلاس اول (Teacher Evaluation)
   /// ═══════════════════════════════════════════════════════════
   Future<void> _checkTrace() async {
-    if (_checking) return;
+    if (_checking || _lastResult != null || _strokes.isEmpty) return;
     if (GameData.isDailyLimitReached) {
       await showPlayLimitDialog(context);
       if (mounted) Navigator.pop(context);
@@ -2165,18 +2260,18 @@ class _TraceScreenState extends State<_TraceScreen>
         children: [
           IconButton.filledTonal(
             tooltip: 'برگرداندن آخرین خط',
-            onPressed: _strokes.isEmpty ? null : _undoTrace,
+            onPressed: _strokes.isEmpty || _checking ? null : _undoTrace,
             icon: const Icon(Icons.undo_rounded, size: 22),
           ),
           const SizedBox(width: 6),
           IconButton.filledTonal(
             tooltip: 'پاک کردن همه',
-            onPressed: _strokes.isEmpty ? null : _clearTrace,
+            onPressed: _strokes.isEmpty || _checking ? null : _clearTrace,
             icon: const Icon(Icons.delete_outline_rounded, size: 22),
           ),
           const Spacer(),
           FilledButton.icon(
-            onPressed: _strokes.isEmpty || _checking ? null : _checkTrace,
+            onPressed: _strokes.isEmpty || _checking || _lastResult != null ? null : _checkTrace,
             icon: const Icon(Icons.verified_rounded, size: 20),
             label: Text(_checking ? 'در حال بررسی معلم…' : 'تأیید معلم ✍️'),
             style: FilledButton.styleFrom(
@@ -2493,12 +2588,12 @@ const List<_Grade1Bundle> _grade1Bundles = [
     color: Color(0xFFD35400),
     lessons: [
       _LetterLesson('ج', 'جوجه', '🐥', allographs: ['جـ', 'ـجـ', 'ـج', 'ج'], allographNames: ['اول', 'وسط', 'آخر چسبان', 'تنها'], allographWords: ['جوجه', 'مسجد', 'پنج', 'کاج']),
-      _LetterLesson('خوا', 'خورشید', '☀️', allographs: ['خوا', 'ـخوا'], allographNames: ['اول', 'غیر اول'], allographWords: ['خواب', 'خواهر']),
+      _LetterLesson('خوا', 'خواب', '😴', allographs: ['خوا', 'ـخوا'], allographNames: ['اول', 'غیر اول'], allographWords: ['خواب', 'خواهر']),
       _LetterLesson('چ', 'چتر', '☂️', allographs: ['چـ', 'ـچـ', 'ـچ', 'چ'], allographNames: ['اول', 'وسط', 'آخر چسبان', 'تنها'], allographWords: ['چتر', 'قیچی', 'هیچ', 'کوچ']),
       _LetterLesson('هـ', 'هواپیما', '✈️', allographs: ['هـ', 'ـهـ', 'ـه', 'ه'], allographNames: ['اول', 'وسط', 'آخر چسبان', 'تنها'], allographWords: ['هوا', 'بهار', 'نامه', 'ماه']),
-      _LetterLesson('ژ', 'ژاله', '🍮', allographs: ['ژ', 'ـژ'], allographNames: ['تنها', 'چسبان'], allographWords: ['ژاله', 'مژده']),
+      _LetterLesson('ژ', 'ژاله', '💧', allographs: ['ژ', 'ـژ'], allographNames: ['تنها', 'چسبان'], allographWords: ['ژاله', 'مژده']),
     ],
-    createdWords: ['جوجه 🐥', 'خورشید ☀️', 'چتر ☂️', 'هواپیما ✈️', 'ژاله 🍮'],
+    createdWords: ['جوجه 🐥', 'خورشید ☀️', 'چتر ☂️', 'هواپیما ✈️', 'ژاله 💧'],
   ),
   // بسته ۸ (نشانه‌های ۲)
   _Grade1Bundle(
