@@ -28,7 +28,8 @@ class SecureStore {
       _cache[key] = value;
       return value;
     } catch (_) {
-      _cache[key] = null;
+      // A transient native read failure must not poison the cache.
+      _cache.remove(key);
       return null;
     }
   }
@@ -42,6 +43,28 @@ class SecureStore {
       );
     } catch (_) {
       // Best effort — a failing secure write must not crash the app.
+    }
+  }
+
+  /// Only a write read back from native storage counts as durable.
+  /// Never trust the in-memory cache as evidence of persistence.
+  static Future<bool> writeChecked(String key, String value) async {
+    _cache.remove(key);
+    try {
+      await _channel.invokeMethod<void>(
+        'write',
+        <String, Object?>{'key': key, 'value': value},
+      );
+      final stored = await _channel.invokeMethod<String>(
+        'read',
+        <String, Object?>{'key': key},
+      );
+      if (stored != value) return false;
+      _cache[key] = stored;
+      return true;
+    } catch (_) {
+      _cache.remove(key);
+      return false;
     }
   }
 
