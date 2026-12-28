@@ -47,9 +47,10 @@ class SecureStore(private val context: Context) {
     }
 
     @Synchronized
-    fun delete(key: String) {
-        val map = load() ?: return
-        if (map.remove(key) != null) save(map)
+    fun delete(key: String): Boolean {
+        val map = (load() ?: return true).toMutableMap()
+        if (map.remove(key) == null) return true
+        return save(map)
     }
 
     private fun load(): MutableMap<String, String>? {
