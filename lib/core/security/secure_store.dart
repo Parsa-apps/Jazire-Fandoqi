@@ -68,6 +68,21 @@ class SecureStore {
     }
   }
 
+  /// Confirm native removal; a cached null cannot prove durable revocation.
+  static Future<bool> deleteChecked(String key) async {
+    _cache.remove(key);
+    try {
+      await _channel.invokeMethod<void>('delete', <String, Object?>{'key': key});
+      final stored = await _channel.invokeMethod<String>('read', <String, Object?>{'key': key});
+      if (stored != null) return false;
+      _cache[key] = null;
+      return true;
+    } catch (_) {
+      _cache.remove(key);
+      return false;
+    }
+  }
+
   static Future<void> delete(String key) async {
     _cache[key] = null;
     try {
