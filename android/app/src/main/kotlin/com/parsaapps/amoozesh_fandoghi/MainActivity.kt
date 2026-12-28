@@ -181,8 +181,11 @@ class MainActivity : FlutterFragmentActivity() {
                     }
                     "delete" -> {
                         val key = call.argument<String>("key") ?: ""
-                        store.delete(key)
-                        result.success(null)
+                        if (store.delete(key)) {
+                            result.success(null)
+                        } else {
+                            result.error("secure_delete_failed", "Secure storage deletion failed", null)
+                        }
                     }
                     else -> result.notImplemented()
                 }
