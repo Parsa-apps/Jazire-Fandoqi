@@ -187,8 +187,18 @@ class Monetization {
     if (expectedRevision != _revision) return _lastDecision;
     final revision = ++_revision;
     _pendingCheck = null;
-    _lastDecision = false;
-    await SecureStore.delete(signedReceiptKey);
+    _publish(status);
+    // If deletion fails, a durable invalid marker also prevents the old
+    // signed receipt from being resurrected on the next offline startup.
+    final deleted = await SecureStore.deleteChecked(signedReceiptKey);
+    if (revision != _revision) return _lastDecision;
+    if (!deleted) {
+      await SecureStore.writeChecked(signedReceiptKey, jsonEncode(<String, Object?>{
+        'schema': receiptCacheSchema,
+        'revoked': true,
+      }));
+    }
+    if (revision != _revision) return _lastDecision;
     await _clearLegacyKeys();
     if (revision != _revision) return _lastDecision;
     return _publish(status);
