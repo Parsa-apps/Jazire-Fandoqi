@@ -46,6 +46,7 @@ import 'features/games/memory_match/memory_match_game.dart';
 import 'features/games/star_catch/star_catch_game.dart';
 import 'features/games/stories/story_screen.dart';
 import 'features/stories/stories_hub_screen.dart';
+import 'features/stories/family_story_maker.dart';
 import 'features/stories/story_reader_screen.dart';
 import 'core/learning_content/children_stories_data.dart';
 import 'core/literacy/decodable_stories.dart';
@@ -378,6 +379,11 @@ class _JazirehFandoghiAppState extends State<JazirehFandoghiApp>
             ),
         '/garden': (context) => const GardenGame(),
         '/stories': (context) => const StoriesHubScreen(),
+        '/stories/create': (context) => GameAccessGate.lazy(
+              gameName: 'قصه‌ساز خانوادگی',
+              isFree: false,
+              childBuilder: () => const FamilyStoryMakerScreen(),
+            ),
         '/stories/read': (context) {
           final story = DecodableStories.forToday().toChildrenStory();
           return GameAccessGate(
