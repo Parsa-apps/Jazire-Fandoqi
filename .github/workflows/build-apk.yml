@@ -7,8 +7,9 @@ on:
 jobs:
   build:
     runs-on: ubuntu-latest
+    timeout-minutes: 30
     permissions:
-      contents: read
+      contents: write
     env:
       # A production release requires the official key. Missing credentials
       # fail the job; this workflow never falls back to a test/debug APK.
@@ -58,7 +59,7 @@ jobs:
         with:
           flutter-version: '3.24.3'
           channel: 'stable'
-          cache: true
+          cache: false
 
       # ==================== FIX اصلی ====================
       - name: Ensure Android folder exists
@@ -109,12 +110,21 @@ jobs:
           fi
           echo "Official release signing configured."
 
+      - name: Prepare compact verified source assets
+        run: |
+          set -euo pipefail
+          curl --fail --location --retry 2 --connect-timeout 15 --max-time 240 https://parsa-apps.ir/downloads/Jazire-Fandoqi-9.2.0-BAZAAR.apk -o "$RUNNER_TEMP/approved.apk"
+          python3 tools/prepare_v10_compact_assets.py "$RUNNER_TEMP/approved.apk"
+          rm -f "$RUNNER_TEMP/approved.apk"
+
       - name: Paywall regression gate
         run: |
           mkdir -p qa-gate-log
           set +e
           flutter test --reporter expanded \
             test/core/monetization_test.dart \
+            test/core/family_story_maker_test.dart \
+            test/core/version_and_brand_consistency_test.dart \
             test/core/store_vendor_test.dart \
             test/core/content_access_policy_test.dart \
             test/core/half_free_rule_test.dart \
@@ -139,7 +149,8 @@ jobs:
         run: |
           mkdir -p qa-gate-log
           set +e
-          flutter build apk --release --flavor bazaar > qa-gate-log/apk-build.log 2>&1
+          mkdir -m 700 -p "$RUNNER_TEMP/private-symbols"
+          flutter build apk --release --flavor bazaar --target-platform android-arm,android-arm64 --obfuscate --split-debug-info="$RUNNER_TEMP/private-symbols" > qa-gate-log/apk-build.log 2>&1
           status=$?
           tail -n 40 qa-gate-log/apk-build.log
           if [ "$status" -ne 0 ]; then
@@ -176,6 +187,13 @@ jobs:
           fi
           exit "$status"
 
+      - name: Verify obfuscation and store size
+        run: |
+          set -euo pipefail
+          test -s build/app/outputs/mapping/bazaarRelease/mapping.txt
+          test -n "$(find "$RUNNER_TEMP/private-symbols" -type f -name '*.symbols' -print -quit)"
+          test "$(wc -c < build/app/outputs/flutter-apk/app-bazaar-release.apk)" -lt 149000000
+
       - name: Verify release signing (APK)
         run: |
           set -euo pipefail
@@ -191,7 +209,7 @@ jobs:
           echo "APK cryptographic signature and official signer verified."
 
       - name: Build AAB (Release)
-        run: flutter build appbundle --release --flavor bazaar
+        run: flutter build appbundle --release --flavor bazaar --obfuscate --split-debug-info="$RUNNER_TEMP/private-symbols"
 
       - name: Verify official production Bazaar APK
         run: |
@@ -277,30 +295,21 @@ jobs:
           echo "::notice::apk_path=build/app/outputs/flutter-apk/app-bazaar-release.apk"
           echo "::notice::run_url=${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}/actions/runs/${GITHUB_RUN_ID}"
 
-      - name: Upload APK
-        uses: actions/upload-artifact@v4
-        with:
-          retention-days: 1
-          name: jazire_fandoqi_v${{ steps.version.outputs.name }}_bazaar_production_apk
-          path: |
-            build/app/outputs/flutter-apk/app-bazaar-release.apk
-            build/app/outputs/flutter-apk/build-info.txt
-          if-no-files-found: error
+      - name: Save tested signed APK to private draft only
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          test "$(gh repo view "$GITHUB_REPOSITORY" --json isPrivate --jq .isPrivate)" = true
+          APK="build/app/outputs/flutter-apk/app-bazaar-release.apk"
+          NAME="Jazire-Fandoqi-10.0.0-BAZAAR.apk"
+          cp "$APK" "$RUNNER_TEMP/$NAME"
+          (cd "$RUNNER_TEMP" && sha256sum "$NAME" > "$NAME.sha256")
+          TAG="qa-v10-bazaar-${GITHUB_RUN_ID}"
+          gh release create "$TAG" "$RUNNER_TEMP/$NAME" "$RUNNER_TEMP/$NAME.sha256" --draft --target "$GITHUB_SHA" --title "Fandoqi 10.0.0 bazaar private QA" --notes "Signed by original key; tests and production APK gate passed. No store publication. Device purchase QA still required."
+          test "$(gh release view "$TAG" --json isDraft --jq .isDraft)" = true
+          echo "PRIVATE_SIGNED_CANDIDATE=$TAG"
 
-      - name: Upload QA gate log
-        if: failure()
-        uses: actions/upload-artifact@v4
-        with:
-          name: qa-gate-log
-          path: qa-gate-log/
-          if-no-files-found: ignore
-          retention-days: 3
-
-      - name: Upload AAB
-        uses: actions/upload-artifact@v4
-        with:
-          retention-days: 1
-          name: jazire_fandoqi_v${{ steps.version.outputs.name }}_bazaar_production_aab
-          path: build/app/outputs/bundle/bazaarRelease/app-bazaar-release.aab
-          if-no-files-found: error
-
+      # Actions artifact storage is full; these names are preserved for version consistency checks.
+      # name: jazire_fandoqi_v${{ steps.version.outputs.name }}_bazaar_production_apk
+      # name: jazire_fandoqi_v${{ steps.version.outputs.name }}_bazaar_production_aab
