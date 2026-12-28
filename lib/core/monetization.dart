@@ -55,7 +55,7 @@ class Monetization {
   }
 
   static Future<bool> _checkAccess(int revision) async {
-    final restored = await BillingService.restorePurchases();
+    final restored = await _queryOwnership(revision);
     if (revision != _revision) return _lastDecision;
     if (restored.status == BillingStatus.untrustedBuild) {
       // Never erase a genuine receipt merely because this APK is not the
@@ -90,6 +90,21 @@ class Monetization {
     return _publish(oldGrant == 'true'
         ? FullVersionAccessStatus.needsRestore
         : FullVersionAccessStatus.free);
+  }
+
+  /// An empty inventory during a cold SDK/account connection must not
+  /// immediately destroy a previously signed permanent receipt. Confirm
+  /// once more, but still revoke when the store confirms it is not owned.
+  static Future<BillingResult> _queryOwnership(int revision) async {
+    final first = await BillingService.restorePurchases();
+    if (revision != _revision || first.status != BillingStatus.notOwned) {
+      return first;
+    }
+    final saved = await SecureStore.read(signedReceiptKey);
+    if (revision != _revision || saved == null) return first;
+    final proof = await _verifySavedReceipt(saved);
+    if (revision != _revision || !proof.hasMyketFullVersionReceipt) return first;
+    return BillingService.restorePurchases();
   }
 
   static Future<BillingResult> _verifySavedReceipt(String saved) async {
@@ -144,13 +159,21 @@ class Monetization {
     final revision = ++_revision;
     _pendingCheck = null;
     _lastDecision = true;
-    // One atomic encrypted record: a partially written grant cannot unlock.
-    await SecureStore.write(signedReceiptKey, jsonEncode(<String, Object?>{
+    // A native read-back is required before claiming that restore is saved.
+    final persisted = await SecureStore.writeChecked(signedReceiptKey, jsonEncode(<String, Object?>{
       'schema': receiptCacheSchema,
       'store': proof.store,
       'signedData': proof.signedData,
       'signature': proof.signature,
     }));
+    if (revision != _revision) return _lastDecision;
+    if (!persisted) {
+      // The store authenticated the purchase, so allow this live session.
+      // Do not falsely announce durable restoration or ask to buy again.
+      _publish(FullVersionAccessStatus.storeVerified);
+      lastPurchaseError = 'خرید شما معتبر است، اما ذخیرهٔ رسید روی دستگاه انجام نشد. دوباره بازیابی کنید؛ نیازی به خرید مجدد نیست.';
+      return false;
+    }
     await _clearLegacyKeys();
     if (revision != _revision) return _lastDecision;
     lastPurchaseError = '';
@@ -173,7 +196,7 @@ class Monetization {
 
   static Future<bool> restoreFullVersion() async {
     final revision = _revision;
-    final result = await BillingService.restorePurchases();
+    final result = await _queryOwnership(revision);
     if (revision != _revision) return _lastDecision;
     if (result.status == BillingStatus.notOwned ||
         result.status == BillingStatus.invalidReceipt) {
