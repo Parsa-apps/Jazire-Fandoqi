@@ -34,36 +34,51 @@ class _DailyGiftsDialogWidget extends StatefulWidget {
 
 class _DailyGiftsDialogWidgetState extends State<_DailyGiftsDialogWidget> {
   bool _claimedToday = false;
+  bool _claiming = false;
+  final int _profileGeneration = GameData.profileGeneration;
   bool _showConfetti = false;
   int _rewardCoins = 0;
   int _rewardStars = 0;
 
-  void _claimGift() {
+  Future<void> _claimGift() async {
+    if (_claiming || _claimedToday ||
+        _profileGeneration != GameData.profileGeneration) return;
+    if (!GameData.canClaimDailyGift) {
+      setState(() {});
+      return;
+    }
+    final coins = 50 + Random().nextInt(50);
+    final stars = 10 + Random().nextInt(10);
+    setState(() => _claiming = true);
+    final claimed = GameData.claimDailyGift(rewardCoins: coins, rewardStars: stars);
+    await GameData.save();
+    if (!mounted) return;
+    setState(() {
+      _claiming = false;
+      _claimedToday = claimed && _profileGeneration == GameData.profileGeneration;
+      if (_claimedToday) {
+        _rewardCoins = coins;
+        _rewardStars = stars;
+        _showConfetti = true;
+      }
+    });
+    if (!_claimedToday) return;
     HapticFeedback.heavyImpact();
     AudioService.win();
-
-    setState(() {
-      _claimedToday = true;
-      _rewardCoins = 50 + Random().nextInt(50);
-      _rewardStars = 10 + Random().nextInt(10);
-      _showConfetti = true;
-    });
-
-    GameData.addCoins(_rewardCoins);
-    GameData.addStars(_rewardStars);
     widget.onRewardClaimed?.call();
-
     FandoghiCoach.celebrate('هوراا! $_rewardCoins سکه و $_rewardStars ستاره به کوله‌پشتیت اضافه شد! 🌟🪙');
   }
 
   @override
   Widget build(BuildContext context) {
+    final canClaim = GameData.canClaimDailyGift &&
+        _profileGeneration == GameData.profileGeneration;
     return Dialog(
       backgroundColor: Colors.transparent,
       insetPadding: const EdgeInsets.symmetric(horizontal: 20, vertical: 24),
       child: ConfettiOverlay(
         isActive: _showConfetti,
-        onComplete: () => setState(() => _showConfetti = false),
+        onComplete: () { if (mounted) setState(() => _showConfetti = false); },
         child: Container(
           constraints: const BoxConstraints(maxWidth: 420),
           padding: const EdgeInsets.all(24),
@@ -127,7 +142,11 @@ class _DailyGiftsDialogWidgetState extends State<_DailyGiftsDialogWidget> {
               Text(
                 _claimedToday
                     ? 'تبریک! جایزه امروزت رو گرفتی 🎉'
-                    : 'هر روز با باز کردن برنامه، جایزه‌های شگفت‌انگیز بگیر!',
+                    : _claiming
+                        ? 'در حال ثبت جایزه…'
+                        : canClaim
+                            ? 'هر روز با باز کردن برنامه، جایزه‌های شگفت‌انگیز بگیر!'
+                            : 'جایزه امروز قبلاً دریافت شده؛ فردا دوباره بیا! 🎁',
                 textAlign: TextAlign.center,
                 style: AppFonts.vazirmatn(
                   fontSize: 13.5,
@@ -169,7 +188,7 @@ class _DailyGiftsDialogWidgetState extends State<_DailyGiftsDialogWidget> {
                           const Text('⭐', style: TextStyle(fontSize: 24)),
                           const SizedBox(width: 6),
                           Text(
-                            '+${PersianDigits.toFa(_rewardCoins)} ستاره',
+                            '+${PersianDigits.toFa(_rewardStars)} ستاره',
                             style: AppFonts.vazirmatn(
                               fontSize: 16,
                               fontWeight: FontWeight.w900,
@@ -198,10 +217,10 @@ class _DailyGiftsDialogWidgetState extends State<_DailyGiftsDialogWidget> {
                     ),
                   ),
                 ),
-              ] else ...[
+              ] else if (canClaim || _claiming) ...[
                 // دکمه باز کردن صندوق
                 GestureDetector(
-                  onTap: _claimGift,
+                  onTap: _claiming || !canClaim ? null : _claimGift,
                   child: Container(
                     width: double.infinity,
                     height: 54,
@@ -241,6 +260,11 @@ class _DailyGiftsDialogWidgetState extends State<_DailyGiftsDialogWidget> {
                       fontWeight: FontWeight.w700,
                     ),
                   ),
+                ),
+              ] else ...[
+                ElevatedButton(
+                  onPressed: () => Navigator.pop(context),
+                  child: Text('باشه، تا فردا!', style: AppFonts.vazirmatn(fontSize: 16)),
                 ),
               ],
             ],
