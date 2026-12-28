@@ -10,7 +10,9 @@ void main() {
     GameData.resetForTesting();
   });
 
-  test('daily gift cannot be repeated even from different dialogs', () {
+  test('daily gift cannot be repeated even from different dialogs', () async {
+    await HivePlayerStore.writeSnapshot(GameData.exportChildProgress());
+    await GameData.reload();
     expect(GameData.claimDailyGift(rewardCoins: 75, rewardStars: 15), isTrue);
     for (var i = 0; i < 20; i++) {
       expect(GameData.claimDailyGift(rewardCoins: 99, rewardStars: 19), isFalse);
@@ -18,6 +20,7 @@ void main() {
     expect(GameData.coins, 75);
     expect(GameData.stars, 15);
     expect(GameData.canClaimDailyGift, isFalse);
+    await GameData.save();
   });
 
   test('daily gift survives snapshot save and reload', () async {
@@ -33,7 +36,9 @@ void main() {
     expect(GameData.stars, 15);
   });
 
-  test('daily gift belongs to child and resets only for a later day', () {
+  test('daily gift belongs to child and resets only for a later day', () async {
+    await HivePlayerStore.writeSnapshot(GameData.exportChildProgress());
+    await GameData.reload();
     expect(GameData.claimDailyGift(rewardCoins: 75, rewardStars: 15), isTrue);
     final claimed = GameData.exportChildProgress();
     GameData.resetChildProgressKeepingParent();
@@ -46,12 +51,23 @@ void main() {
     expect(GameData.claimDailyGift(rewardCoins: 50, rewardStars: 10), isTrue);
     expect(GameData.coins, 125);
     expect(GameData.stars, 25);
+    await GameData.save();
   });
 
-  test('invalid gift does not consume eligibility or grant currency', () {
+  test('invalid gift does not consume eligibility or grant currency', () async {
+    await HivePlayerStore.writeSnapshot(GameData.exportChildProgress());
+    await GameData.reload();
     expect(GameData.claimDailyGift(rewardCoins: 100, rewardStars: 10), isFalse);
     expect(GameData.claimDailyGift(rewardCoins: 50, rewardStars: 0), isFalse);
     expect(GameData.canClaimDailyGift, isTrue);
+    expect(GameData.coins, 0);
+    expect(GameData.stars, 0);
+  });
+
+  test('daily gift cannot be awarded without persistent storage', () {
+    GameData.useMemoryFallback();
+    expect(GameData.canClaimDailyGift, isFalse);
+    expect(GameData.claimDailyGift(rewardCoins: 75, rewardStars: 15), isFalse);
     expect(GameData.coins, 0);
     expect(GameData.stars, 0);
   });

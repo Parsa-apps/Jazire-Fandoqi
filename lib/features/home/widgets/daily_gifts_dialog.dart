@@ -146,7 +146,9 @@ class _DailyGiftsDialogWidgetState extends State<_DailyGiftsDialogWidget> {
                         ? 'در حال ثبت جایزه…'
                         : canClaim
                             ? 'هر روز با باز کردن برنامه، جایزه‌های شگفت‌انگیز بگیر!'
-                            : 'جایزه امروز قبلاً دریافت شده؛ فردا دوباره بیا! 🎁',
+                            : !GameData.persistenceAvailable
+                                ? 'فعلاً امکان ذخیره جایزه نیست؛ کمی بعد دوباره تلاش کن.'
+                                : 'جایزه امروز قبلاً دریافت شده؛ فردا دوباره بیا! 🎁',
                 textAlign: TextAlign.center,
                 style: AppFonts.vazirmatn(
                   fontSize: 13.5,
@@ -264,7 +266,7 @@ class _DailyGiftsDialogWidgetState extends State<_DailyGiftsDialogWidget> {
               ] else ...[
                 ElevatedButton(
                   onPressed: () => Navigator.pop(context),
-                  child: Text('باشه، تا فردا!', style: AppFonts.vazirmatn(fontSize: 16)),
+                  child: Text('باشه', style: AppFonts.vazirmatn(fontSize: 16)),
                 ),
               ],
             ],

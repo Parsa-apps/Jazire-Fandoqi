@@ -1148,7 +1148,8 @@ class GameData {
   /// One gift per local calendar day per child; a backwards clock does not
   /// reopen a claimed gift. All callers share this synchronous claim gate.
   static bool get canClaimDailyGift =>
-      _isLoaded && _lastDailyGiftDay.compareTo(_dateKey()) < 0;
+      _isLoaded && _persistenceAvailable &&
+      _lastDailyGiftDay.compareTo(_dateKey()) < 0;
 
   static bool claimDailyGift({required int rewardCoins, required int rewardStars}) {
     if (!canClaimDailyGift || rewardCoins < 50 || rewardCoins > 99 ||

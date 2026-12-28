@@ -123,6 +123,7 @@ jobs:
           set +e
           flutter test --reporter expanded \
             test/core/monetization_test.dart \
+            test/core/game_data_test.dart \
             test/core/family_story_maker_test.dart \
             test/core/version_and_brand_consistency_test.dart \
             test/core/store_vendor_test.dart \
