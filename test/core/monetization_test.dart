@@ -115,6 +115,71 @@ void main() {
     expect(store.values['entitlement.receipt_token'], isNull);
   });
 
+  test('restore confirms native storage and survives a cold offline launch', () async {
+    store.restoreResponse = PaywallTestStore.verifiedPurchase;
+    expect(await Monetization.restoreFullVersion(), isTrue);
+    final persisted = store.values[Monetization.signedReceiptKey];
+    expect(persisted, isNotNull);
+    SecureStore.resetForTesting();
+    Monetization.resetForTesting();
+    store.offline = true;
+    expect(await Monetization.hasFullVersion(), isTrue);
+    expect(Monetization.accessStatus.value,
+        FullVersionAccessStatus.offlineVerified);
+  });
+
+  test('a dropped secure write is not reported as durable restore', () async {
+    store.dropSecureWrites = true;
+    store.restoreResponse = PaywallTestStore.verifiedPurchase;
+    expect(await Monetization.restoreFullVersion(), isFalse);
+    expect(Monetization.lastPurchaseError, contains('ذخیره'));
+    expect(Monetization.accessStatus.value,
+        FullVersionAccessStatus.storeVerified);
+    expect(store.values[Monetization.signedReceiptKey], isNull);
+    expect(await SecureStore.read(Monetization.signedReceiptKey), isNull);
+    store.dropSecureWrites = false;
+    expect(await Monetization.restoreFullVersion(), isTrue);
+    SecureStore.resetForTesting();
+    Monetization.resetForTesting();
+    store.offline = true;
+    expect(await Monetization.hasFullVersion(), isTrue);
+  });
+
+  test('one cold empty inventory does not erase a verified receipt', () async {
+    store.restoreResponse = PaywallTestStore.verifiedPurchase;
+    expect(await Monetization.restoreFullVersion(), isTrue);
+    SecureStore.resetForTesting();
+    Monetization.resetForTesting();
+    var queries = 0;
+    store.restoreOverride = () async {
+      queries++;
+      return queries == 1
+          ? PaywallTestStore.notOwned
+          : PaywallTestStore.verifiedPurchase;
+    };
+    expect(await Monetization.hasFullVersion(), isTrue);
+    expect(queries, 2);
+    expect(store.values[Monetization.signedReceiptKey], isNotNull);
+  });
+
+  test('empty then unavailable inventory keeps only a verified offline receipt', () async {
+    store.restoreResponse = PaywallTestStore.verifiedPurchase;
+    expect(await Monetization.restoreFullVersion(), isTrue);
+    SecureStore.resetForTesting();
+    Monetization.resetForTesting();
+    var queries = 0;
+    store.restoreOverride = () async {
+      queries++;
+      return queries == 1
+          ? PaywallTestStore.notOwned
+          : const <String, Object?>{'success': false, 'status': 'unavailable'};
+    };
+    expect(await Monetization.hasFullVersion(), isTrue);
+    expect(queries, 2);
+    expect(Monetization.accessStatus.value,
+        FullVersionAccessStatus.offlineVerified);
+  });
+
   test('a stale sandbox Keystore grant is rejected offline too', () async {
     store.values.addAll(<String, String>{
       'entitlement.granted': 'true',
