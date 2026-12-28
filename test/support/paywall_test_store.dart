@@ -45,6 +45,7 @@ class PaywallTestStore {
   Future<Object?> Function()? restoreOverride;
   bool offline = false;
   bool dropSecureWrites = false;
+  bool dropSecureDeletes = false;
   final values = <String, String>{};
   final calls = <String>[];
 
@@ -105,7 +106,7 @@ class PaywallTestStore {
           if (!dropSecureWrites) values[key] = args['value'] as String;
           return null;
         case 'delete':
-          values.remove(key);
+          if (!dropSecureDeletes) values.remove(key);
           return null;
       }
       return null;
