@@ -1,4 +1,6 @@
+import 'dart:async';
 import 'dart:math';
+import 'package:video_player/video_player.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_animate/flutter_animate.dart';
@@ -39,6 +41,7 @@ class _DailyGiftsDialogWidgetState extends State<_DailyGiftsDialogWidget> {
   int _rewardStars = 0;
 
   void _claimGift() {
+    if (_claimedToday) return;
     HapticFeedback.heavyImpact();
     AudioService.win();
 
@@ -53,6 +56,13 @@ class _DailyGiftsDialogWidgetState extends State<_DailyGiftsDialogWidget> {
     GameData.addStars(_rewardStars);
     widget.onRewardClaimed?.call();
 
+    if (mounted && !MediaQuery.of(context).disableAnimations) {
+      showDialog<void>(
+        context: context,
+        barrierLabel: 'رد کردن انیمیشن',
+        builder: (_) => const _AcornCelebration(),
+      );
+    }
     FandoghiCoach.celebrate('هوراا! $_rewardCoins سکه و $_rewardStars ستاره به کوله‌پشتیت اضافه شد! 🌟🪙');
   }
 
@@ -246,6 +256,93 @@ class _DailyGiftsDialogWidgetState extends State<_DailyGiftsDialogWidget> {
             ],
           ),
         ),
+      ),
+    );
+  }
+}
+
+class _AcornCelebration extends StatefulWidget {
+  const _AcornCelebration();
+
+  @override
+  State<_AcornCelebration> createState() => _AcornCelebrationState();
+}
+
+class _AcornCelebrationState extends State<_AcornCelebration> {
+  final _player = VideoPlayerController.asset(
+    'assets/premium/golden-acorn.mp4',
+    videoPlayerOptions: VideoPlayerOptions(mixWithOthers: true),
+  );
+  Timer? _timeout;
+  bool _closing = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _timeout = Timer(const Duration(seconds: 4), _finish);
+    _play();
+  }
+
+  Future<void> _play() async {
+    try {
+      await _player.initialize();
+      if (!mounted || _closing) return;
+      // Leave the existing spoken reward and sound preferences intact.
+      await _player.setVolume(0);
+      if (!mounted || _closing) return;
+      _player.addListener(_checkPlayback);
+      _timeout?.cancel();
+      _timeout = Timer(_player.value.duration + const Duration(seconds: 2), _finish);
+      setState(() {});
+      await _player.play();
+    } catch (_) {
+      _finish();
+    }
+  }
+
+  void _checkPlayback() {
+    final value = _player.value;
+    if (value.hasError || value.isCompleted) _finish();
+  }
+
+  void _finish() {
+    if (!mounted || _closing || ModalRoute.of(context)?.isCurrent != true) return;
+    _closing = true;
+    Navigator.of(context).pop();
+  }
+
+  @override
+  void dispose() {
+    _timeout?.cancel();
+    _player.removeListener(_checkPlayback);
+    _player.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Dialog(
+      backgroundColor: Colors.black,
+      clipBehavior: Clip.antiAlias,
+      child: AspectRatio(
+        aspectRatio: 9 / 16,
+        child: Stack(fit: StackFit.expand, children: [
+          if (_player.value.isInitialized)
+            VideoPlayer(_player)
+          else
+            const Center(child: CircularProgressIndicator()),
+          Positioned(
+            top: 8, right: 8,
+            child: Material(
+              color: Colors.black54, shape: const CircleBorder(),
+              child: IconButton(
+                tooltip: 'رد کردن انیمیشن',
+                icon: const Icon(Icons.close, color: Colors.white),
+                onPressed: _finish,
+              ),
+            ),
+          ),
+        ]),
       ),
     );
   }
