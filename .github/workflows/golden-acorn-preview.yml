@@ -1,0 +1,48 @@
+name: Golden Acorn offline preview
+on:
+  push:
+    branches: ['qa/golden-acorn-c438a1e9']
+permissions:
+  contents: read
+jobs:
+  preview:
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: c438a1e910582036161775c772316cbfe3b20ba6
+          persist-credentials: false
+      - name: Check exact source and media
+        run: |
+          test "$(git rev-parse HEAD)" = "c438a1e910582036161775c772316cbfe3b20ba6"
+          test "$(git hash-object assets/premium/golden-acorn.mp4)" = "ec5d1d9e238965661879de97e31ae93893793821"
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - name: Set up Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          flutter-version: '3.24.3'
+          channel: stable
+          cache: false
+      - run: flutter pub get
+      - run: flutter analyze --no-fatal-infos --no-fatal-warnings lib/features/home/widgets/daily_gifts_dialog.dart
+      - run: flutter test --reporter compact
+      - run: flutter build apk --debug --flavor myket
+      - name: Verify artifact and write checksum
+        run: |
+          set -euo pipefail
+          mkdir -p preview-artifacts
+          cp build/app/outputs/flutter-apk/app-myket-debug.apk preview-artifacts/
+          unzip -p preview-artifacts/app-myket-debug.apk assets/flutter_assets/assets/premium/golden-acorn.mp4 | cmp - assets/premium/golden-acorn.mp4
+          cd preview-artifacts
+          sha256sum *.apk > SHA256SUMS.txt
+          printf '%s\n' 'TEST/DEBUG APK ONLY. Not for store upload, production purchases, or release.' > README.txt
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Fandoqi-preview
+          path: preview-artifacts/
+          if-no-files-found: error
+          retention-days: 3
